@@ -39,7 +39,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
-		'/dev': ['makefile-shell-quoting.md'],
+		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -81,7 +81,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/aws/cloudformation':
 			'CloudFormation: declarative infra with change sets and rollback-first deployment.',
 		'/dev/makefile-shell-quoting':
-			'Makefile/shell quoting: why a backslash escape inside $(...) broke the release log.'
+			'Makefile/shell quoting: why a backslash escape inside $(...) broke the release log.',
+		'/dev/mdsvex':
+			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.'
 	},
 	internalRoutes: {
 		home: '',
@@ -121,7 +123,8 @@ export const shellTerminalProfile: TerminalProfile = {
 		'cloudformation.md': 'aws/cloudformation.md',
 		'/aws/cloudformation.md': 'aws/cloudformation.md',
 		'makefile-shell-quoting.md': 'dev/makefile-shell-quoting.md',
-		'/dev/makefile-shell-quoting.md': 'dev/makefile-shell-quoting.md'
+		'/dev/makefile-shell-quoting.md': 'dev/makefile-shell-quoting.md',
+		'/dev/mdsvex.md': 'dev/mdsvex.md'
 	},
 	helpExamples: [
 		'whoami',

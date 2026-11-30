@@ -9,5 +9,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'dev/makefile-shell-quoting.md' satisfies TocPath,
 		label: 'Makefile 里 echo 版本为空：shell 命令替换的引号上下文'
+	},
+	{
+		path: 'dev/mdsvex.md' satisfies TocPath,
+		label: 'mdsvex：把 Svelte 写进 Markdown 的编译器'
 	}
 ];
