@@ -18,7 +18,7 @@
 		"content:watch": "node scripts/sync-content.ts --watch"
 	},
 	"devDependencies": {
-		"@eslint/compat": "^2.1.0",
+		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^9.39.5",
 		"@fontsource/fira-mono": "^5.3.0",
 		"@neoconfetti/svelte": "^2.2.2",
