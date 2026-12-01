@@ -8,6 +8,7 @@
 </svelte:head>
 
 # Agent 行为设计
+::toc(min_depth=2)
 
 Agent 和普通聊天机器人的核心区别在于：Agent 能主动使用工具、持续执行多步骤任务。这对提示词提出了更高的要求。
 

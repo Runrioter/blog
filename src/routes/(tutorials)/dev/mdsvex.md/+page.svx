@@ -8,6 +8,7 @@
 </svelte:head>
 
 # mdsvex：把 Svelte 写进 Markdown 的编译器
+::toc(min_depth=2)
 
 mdsvex 是 Svelte 生态的 Markdown 预处理器，官方一句话定义：*"markdown with Svelte in it"*，或者更直白一点——**MDX 的 Svelte 版**。它允许你在 Markdown 里直接使用 Svelte 组件，也允许在 Svelte 组件里写 Markdown。
 
@@ -93,6 +94,16 @@ mdsvex 的插件哲学很克制：**插件不创造新语法**。官方文档的
 | 引用交叉引用（3） | references、citations、numbering |
 | 页面元数据（2） | page-data 等 |
 | 兜底质检（1） | link-check（坏锚点/死链在构建期报警或失败） |
+
+本仓库现在也实际接入了一个官方插件：`@mdsvex/plugin-callouts`。vault 里用 Obsidian 语法写的提示块（`> [!note]`）由 `scripts/sync-content.ts` 转译成 PFM 容器指令（`:::note`），构建期渲染成带图标的静态提示框——写作语法与发布语法终于一致，而且不加载任何客户端 JS：
+
+:::tip[这是个活例子]
+你在 Obsidian 里写 `> [!tip]`，发布后由 mdsvex 渲染成这个带图标的提示框。五种款式（note/tip/important/warning/caution）各有专属图标和色盲安全配色。
+:::
+
+:::warning[边界]
+sync 只识别单层 `>` 的 callout：嵌套 `>>` 和未收录的类型会保持原样输出（渲染为普通文本）。
+:::
 
 注意这些插件里相当一部分就是**本博客站的 CSS 教程式交互**的通用答案：steps 代替手写编号、tabs 做代码组、figures 做图文、link-check 在发布前抓死链。
 

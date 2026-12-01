@@ -69,6 +69,45 @@
 		border-radius: 0.25rem;
 	}
 
+	/* In-document table of contents (@mdsvex/plugin-toc, rendered into the
+	 * article body by the `::toc` directive). Wrapped in :global because the
+	 * nav tree is generated page markup, not a component of this library. */
+	.doc-prose :global(nav.toc) {
+		margin: 0 0 1.75rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--bg-panel);
+		font-size: 0.9em;
+	}
+
+	.doc-prose :global(nav.toc ul) {
+		list-style: none;
+		margin: 0;
+		padding-left: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.doc-prose :global(nav.toc > ul) {
+		padding-left: 0;
+	}
+
+	.doc-prose :global(nav.toc ul ul) {
+		margin-top: 0.3rem;
+	}
+
+	.doc-prose :global(nav.toc a) {
+		text-decoration: none;
+		color: var(--link);
+	}
+
+	.doc-prose :global(nav.toc a:hover) {
+		color: var(--link-hover);
+		text-decoration: underline;
+	}
+
 	:global(.doc-prose :target) {
 		scroll-margin-top: 6rem;
 		background: color-mix(in oklab, var(--link) 18%, transparent);

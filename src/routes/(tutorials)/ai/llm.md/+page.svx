@@ -11,6 +11,7 @@
 <ArticleTags tags={['llm', '原理', 'token', '采样']} />
 
 # LLM 是什么：理解大语言模型的工作方式
+::toc(min_depth=2)
 
 ## 为什么值得花时间理解它
 

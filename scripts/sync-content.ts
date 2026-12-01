@@ -35,6 +35,63 @@ import path from 'node:path';
 import process from 'node:process';
 import { headingSlug } from './heading-slug.js';
 
+/**
+ * Translate Obsidian callout blocks to PFM container directives.
+ *
+ * `> [!kind] Title` (with optional `+`/`-` fold marker) opens a callout;
+ * subsequent lines starting with `>` (after optional leading whitespace)
+ * belong to it and lose the marker. Kinds map to the five GitHub-alert
+ * kinds @mdsvex/plugin-callouts knows, with Obsidian aliases folded in:
+ * note, tip, important, warning, caution.
+ */
+const CALLOUT_KINDS: Record<string, string> = {
+	note: 'note',
+	tip: 'tip',
+	important: 'important',
+	warning: 'warning',
+	caution: 'caution',
+	info: 'note',
+	question: 'note',
+	abstract: 'note',
+	example: 'note',
+	quote: 'note',
+	details: 'note',
+	faq: 'note',
+	success: 'tip',
+	error: 'warning',
+	failure: 'warning',
+	danger: 'warning'
+};
+
+function transformCallouts(source: string): string {
+	const lines = source.split('\n');
+	const out: string[] = [];
+	let i = 0;
+	while (i < lines.length) {
+		const line = lines[i];
+		const m = line.match(/^(\s*)>\s*\[!([a-zA-Z]+)\]\s*([+-])?\s*/);
+		if (m && CALLOUT_KINDS[m[2].toLowerCase()]) {
+			const kind = CALLOUT_KINDS[m[2].toLowerCase()];
+			const title = line.slice(m[0].length).trim();
+			out.push(title ? `:::${kind}[${title}]` : `:::${kind}`);
+			i += 1;
+			// Collect the callout body: lines that keep the `>` marker.
+			const body: string[] = [];
+			while (i < lines.length) {
+				const inner = lines[i].match(/^\s*>(?: ?)(.*)$/);
+				if (!inner) break;
+				body.push(inner[1]);
+				i += 1;
+			}
+			out.push(...body, ':::');
+		} else {
+			out.push(line);
+			i += 1;
+		}
+	}
+	return out.join('\n');
+}
+
 const VAULT_DIR = path.resolve(process.cwd(), 'content');
 const ROUTES_DIR = path.resolve(process.cwd(), 'src', 'routes', '(tutorials)');
 const UPLOADS_DIR = path.resolve(process.cwd(), 'static', 'uploads');
@@ -299,11 +356,12 @@ function transformBody(note: Note, notes: Note[], config: SvelteConfig): string 
 
 	let body = note.body;
 
-	// Obsidian callouts: "> [!note] Title" → plain blockquote
-	body = body.replace(
-		/(^|\n)(\s*>)\s*\[!(?:note|tip|info|question|warning|danger|example|quote|details|faq|abstract)\][+-]?\s*/g,
-		'$1$2 '
-	);
+	// Obsidian callouts: "> [!kind] Title" → PFM container directives
+	// (`:::kind[Title]`), rendered by @mdsvex/plugin-callouts instead of being
+	// degraded to plain blockquotes. Only single-level `> [!kind]` lines are
+	// translated; nested (>>) and unknown kinds are left untouched and render
+	// as plain text, as before.
+	body = transformCallouts(body);
 
 	// Embeds and wikilinks: ![[x]] / [[x]] / [[x|alias]] / [[x#heading]]
 	body = body.replace(/(!?)\[\[(?:[^]|(?!\]\)).)+?\]\]/g, (whole, bang: string) => {
@@ -380,7 +438,11 @@ function generatePage(note: Note, markdown: string): string {
 		const list = note.tags.map((tag) => jsString(tag)).join(', ');
 		lines.push(`<ArticleTags tags={[${list}]} />`, '');
 	}
-	lines.push(markdown.endsWith('\n') || markdown === '' ? markdown : markdown + '\n');
+	// Insert the in-document table of contents (@mdsvex/plugin-toc) right after
+	// the H1 title. min_depth=2 skips the title itself; documents without any
+	// H2+ heading render an empty nav (the plugin warns instead of failing).
+	const tocMarkdown = markdown.replace(/^(# [^\n]+\n)/, '$1::toc(min_depth=2)\n');
+	lines.push(tocMarkdown.endsWith('\n') || tocMarkdown === '' ? tocMarkdown : tocMarkdown + '\n');
 	return lines.join('\n');
 }
 

@@ -5,6 +5,10 @@ import type { Config } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { callouts } from '@mdsvex/plugin-callouts';
+import { code_blocks } from '@mdsvex/plugin-code-blocks';
+import { link_check } from '@mdsvex/plugin-link-check';
+import { toc } from '@mdsvex/plugin-toc';
 import tailwindcss from '@tailwindcss/vite';
 // import attributes keep vite 8's native config loader happy (no warning)
 import pkg from './package.json' with { type: 'json' };
@@ -63,7 +67,40 @@ export default defineConfig({
 	// built-in heading_ids (github-style slugs via @mdsvex/parse heading_slug,
 	// matching scripts/heading-slug.js) replaces the old rehype plugin API so
 	// anchors stay stable.
-	plugins: [tailwindcss(), mdsvex({ heading_ids: true }), sveltekit(kitConfig)],
+	// First-party plugins (each ships its own stylesheet unless noted):
+	//  - callouts: `:::kind` container directives → static .callout blocks
+	//    (the vault's `> [!kind]` syntax is translated by sync-content.ts)
+	//  - toc: `::toc` in-document heading list (inserted by sync-content.ts);
+	//    the .toc styles live in DocProse.svelte
+	//  - code_blocks: fenced code gets a copy button, title, caption
+	//  - link_check: build-time warnings for dead #anchors and routes.
+	//    Route/article links are file-style URLs (/ai/basics.md, no trailing
+	//    slash) and sync-content.ts emits bare-name hrefs ("basics.md") whose
+	//    browser base is the section dir, not the +page.svx dir — link_check's
+	//    directory-based document model cannot resolve them, so those are
+	//    ignored here (sync already guarantees the target note exists via its
+	//    byName index); #anchor checks stay on.
+	//  - highlight.languages aliases map `make` fences to the bash tokenizer
+	//    (the tree-sitter language set has no Makefile grammar)
+	plugins: [
+		tailwindcss(),
+		mdsvex({
+			heading_ids: true,
+			highlight: { languages: { make: 'bash' } },
+			links: { routes: 'src/routes' },
+			plugins: [
+				callouts(),
+				toc(),
+				code_blocks(),
+				link_check({
+					routes: 'src/routes',
+					// bare `Name.md` hrefs emitted by content:sync (file-style URLs)
+					ignore: (href) => !href.includes('/') && /^[^#?]+\.md(?:[#?].*)?$/.test(href)
+				})
+			]
+		}),
+		sveltekit(kitConfig)
+	],
 
 	define: {
 		// Injected at compile time, like __SVELTEKIT_PATHS_BASE__; declared in

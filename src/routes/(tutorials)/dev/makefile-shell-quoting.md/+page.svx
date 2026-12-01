@@ -11,6 +11,7 @@
 <ArticleTags tags={['makefile', 'shell', '语法']} />
 
 # Makefile 里 echo 版本为空：shell 命令替换的引号上下文
+::toc(min_depth=2)
 
 ## 背景
 

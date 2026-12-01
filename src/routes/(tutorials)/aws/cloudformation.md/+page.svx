@@ -8,6 +8,7 @@
 </svelte:head>
 
 # CloudFormation
+::toc(min_depth=2)
 
 ## Resources
 
