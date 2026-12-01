@@ -10,6 +10,8 @@
 	import { page } from '$app/state';
 	import { fade } from 'svelte/transition';
 	import { browser, building, dev, version } from '$app/env';
+	import { version as svelteVersion } from 'svelte/package.json' with { type: 'json' };
+	import { version as kitVersion } from '@sveltejs/kit/package.json' with { type: 'json' };
 
 	let { children } = $props();
 
@@ -168,8 +170,14 @@
 		</div>
 	</section>
 
-	<footer class="flex w-full items-center justify-center">
+	<footer class="flex w-full items-center justify-center gap-3">
 		<SvelteKitDashboard active={terminalVisible} onclick={toggleTerminal} />
+		<span class="build-info" aria-label="Build information">
+			v{__APP_VERSION__}
+			<span class="build-info-runtime hidden md:inline">
+				· svelte {svelteVersion} · kit {kitVersion}
+			</span>
+		</span>
 		<Avatar logo={svelte} alt="SvelteKit" href="https://sveltejs.dev" />
 	</footer>
 </div>
@@ -345,6 +353,13 @@
 
 	footer {
 		padding-bottom: 0.35rem;
+	}
+
+	.build-info {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		color: var(--fg-muted);
 	}
 
 	@media (max-width: 820px) {
