@@ -1,3 +1,9 @@
+---
+title: Contain
+description: CSS containment — layout, paint, strict, content
+order: 2
+---
+
 <script lang="ts">
 	import Square from '#lib/components/Square.svelte';
 </script>
@@ -7,17 +13,15 @@
 	<meta name="description" content="CSS: Contain" />
 </svelte:head>
 
-<h1 class="w-full text-center text-[2rem] font-normal">Contain</h1>
+# Contain
 
-<p>
-	`contain: layout`: The internal layout of the element is isolated from the rest of the page. This
-	means nothing outside the element affects its internal layout, and vice versa.
-</p>
+`contain: layout`: The internal layout of the element is isolated from the rest of the page. This
+means nothing outside the element affects its internal layout, and vice versa.
 
-<blockquote class="rounded-sm bg-blue-200 p-4 text-sm">
-	Using `layout`, `paint`, `strict` or `content` values for this property creates: A new containing
-	block (for the descendants whose position property is absolute or fixed).
-</blockquote>
+:::note
+Using `layout`, `paint`, `strict` or `content` values for this property creates: A new containing
+block (for the descendants whose position property is absolute or fixed).
+:::
 
 <div class="mx-auto my-10">
 	<div class="border-2 border-dotted border-amber-800">
@@ -50,5 +54,3 @@
 		</div>
 	</div>
 </div>
-
-<style></style>

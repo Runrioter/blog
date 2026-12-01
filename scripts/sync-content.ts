@@ -106,6 +106,7 @@ type Note = {
 	description: string;
 	order: number;
 	tags: string[]; // frontmatter `tags` (rendered as pills on the page)
+	updated?: string; // frontmatter `updated` (YYYY-MM-DD, rendered as a date line)
 	body: string;
 };
 
@@ -239,10 +240,12 @@ function collectNotes(): Note[] {
 					typeof meta.title === 'string' ? meta.title : path.posix.basename(entryRel, '.md');
 				const order = typeof meta.order === 'number' ? meta.order : 1000;
 				const tags = Array.isArray(meta.tags) ? meta.tags.map(String) : [];
+				const updated = typeof meta.updated === 'string' ? meta.updated : undefined;
 				notes.push({
 					rel: entryRel,
 					dir: path.posix.dirname(entryRel),
 					name: path.posix.basename(entryRel, '.md'),
+					updated,
 					title,
 					description: typeof meta.description === 'string' ? meta.description : '',
 					order,
@@ -425,6 +428,9 @@ function generatePage(note: Note, markdown: string): string {
 	if (note.tags.length > 0) {
 		scriptLines.push("\timport ArticleTags from '#lib/components/ArticleTags.svelte';");
 	}
+	if (note.updated) {
+		scriptLines.push("\timport ArticleUpdated from '#lib/components/ArticleUpdated.svelte';");
+	}
 	scriptLines.push('</script>', '');
 	const lines: string[] = [MARKER, ...scriptLines];
 	if (note.title || note.description) {
@@ -437,6 +443,9 @@ function generatePage(note: Note, markdown: string): string {
 	if (note.tags.length > 0) {
 		const list = note.tags.map((tag) => jsString(tag)).join(', ');
 		lines.push(`<ArticleTags tags={[${list}]} />`, '');
+	}
+	if (note.updated) {
+		lines.push(`<ArticleUpdated date=${jsString(note.updated)} />`, '');
 	}
 	// Insert the in-document table of contents (@mdsvex/plugin-toc) right after
 	// the H1 title. min_depth=2 skips the title itself; documents without any

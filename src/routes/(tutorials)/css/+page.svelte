@@ -1,13 +1,6 @@
 <script lang="ts">
 	import SectionToc from '#lib/components/SectionToc.svelte';
-	import type { Path } from '$app/types';
-
-	const items = [
-		{ path: 'css/bfc.md', label: 'Block Formatting Context' },
-		{ path: 'css/contain.md', label: 'Contain' },
-		{ path: 'css/flex.md', label: 'Flex' },
-		{ path: 'css/position.md', label: 'Position' }
-	] as const satisfies { path: Path; label: string }[];
+	import { tocItems as items } from './toc';
 </script>
 
 <svelte:head>

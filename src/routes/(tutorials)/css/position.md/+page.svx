@@ -1,3 +1,9 @@
+---
+title: Position
+description: CSS positioning — static, relative, absolute, fixed, sticky
+order: 4
+---
+
 <script lang="ts">
 	import Square from '#lib/components/Square.svelte';
 </script>
@@ -7,19 +13,17 @@
 	<meta name="description" content="CSS: Position" />
 </svelte:head>
 
-<h1 class="w-full text-center text-[2rem] font-normal">CSS: Position</h1>
+# CSS: Position
 
-<p>
-	The `absolute` element is removed from the normal document flow, and no space is created for the
-	element in the page layout. The element is positioned relative to its closest <b>positioned</b> ancestor
-	(if any) or to the initial containing block. Its final position is determined by the values of top,
-	right, bottom, and left.
-</p>
+The `absolute` element is removed from the normal document flow, and no space is created for the
+element in the page layout. The element is positioned relative to its closest **positioned** ancestor
+(if any) or to the initial containing block. Its final position is determined by the values of top,
+right, bottom, and left.
 
-<blockquote class="mt-6 rounded-sm bg-blue-200 p-4 text-sm">
-	A <b>positioned</b> element is an element whose computed position value is either relative, absolute,
-	fixed, or sticky. (In other words, it's anything except static.)
-</blockquote>
+:::note
+A **positioned** element is an element whose computed position value is either relative, absolute,
+fixed, or sticky. (In other words, it's anything except static.)
+:::
 
 <div class="my-12 flex flex-col items-center gap-16">
 	<div class="mt-2">

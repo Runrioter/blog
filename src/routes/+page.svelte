@@ -3,14 +3,8 @@
 	import type { Path } from '$app/types';
 	import { tocItems as aiToc } from './(tutorials)/ai/toc';
 	import { tocItems as awsToc } from './(tutorials)/aws/toc';
+	import { tocItems as cssToc } from './(tutorials)/css/toc';
 	import { tocItems as devToc } from './(tutorials)/dev/toc';
-
-	const cssToc = [
-		{ path: 'css/bfc.md', label: 'Block Formatting Context' },
-		{ path: 'css/contain.md', label: 'Contain' },
-		{ path: 'css/flex.md', label: 'Flex' },
-		{ path: 'css/position.md', label: 'Position' }
-	] as const satisfies { path: Path; label: string }[];
 
 	type TocItem = { path: Path; label: string };
 

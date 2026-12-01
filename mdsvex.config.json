@@ -1,0 +1,13 @@
+{
+	"heading_ids": true,
+	"plugins": [
+		{
+			"module": "@mdsvex/plugin-callouts/directives",
+			"directives": ["note", "tip", "important", "warning", "caution"]
+		},
+		{
+			"module": "@mdsvex/plugin-toc/directives",
+			"directives": ["toc"]
+		}
+	]
+}
