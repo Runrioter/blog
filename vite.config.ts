@@ -5,8 +5,10 @@ import type { Config } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { anchors } from '@mdsvex/plugin-anchors';
 import { callouts } from '@mdsvex/plugin-callouts';
 import { code_blocks } from '@mdsvex/plugin-code-blocks';
+import { emoji } from '@mdsvex/plugin-emoji';
 import { link_check } from '@mdsvex/plugin-link-check';
 import { toc } from '@mdsvex/plugin-toc';
 import tailwindcss from '@tailwindcss/vite';
@@ -92,6 +94,11 @@ export default defineConfig({
 				callouts(),
 				toc(),
 				code_blocks(),
+				// anchors makes each heading with an id a self-link (needs
+				// heading_ids, which is on); emoji expands :shortcode: at build
+				// time from the built-in gemoji table.
+				anchors(),
+				emoji(),
 				link_check({
 					routes: 'src/routes',
 					// bare `Name.md` hrefs emitted by content:sync (file-style URLs)

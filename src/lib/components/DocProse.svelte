@@ -64,6 +64,21 @@
 		color: var(--link-hover);
 	}
 
+	/* Heading self-links (@mdsvex/plugin-anchors wraps each headed text in
+	 * <a href="#id">); the prose underline would shout on every heading. */
+	.doc-prose :global(h1 > a),
+	.doc-prose :global(h2 > a),
+	.doc-prose :global(h3 > a) {
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.doc-prose :global(h1 > a:hover),
+	.doc-prose :global(h2 > a:hover),
+	.doc-prose :global(h3 > a:hover) {
+		color: var(--link);
+	}
+
 	.doc-prose :global(pre) {
 		border: 1px solid var(--border);
 		border-radius: 0.25rem;
