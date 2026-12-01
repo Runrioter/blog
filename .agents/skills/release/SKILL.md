@@ -45,4 +45,4 @@ Watch the `GitHub Pages` run for the new tag (Actions tab or `gh run list --work
 
 - Never push a tag before the `BASE_PATH` build passes.
 - Never hand-edit `build/` or `.svelte-kit/` — they are regenerated artifacts.
-- After a green deploy, spot-check the live site (`/skill:visual-check` against the deployed URL, or a quick browser check of a deep route like `/blog/ai/basics`).
+- Acceptance is the green `GitHub Pages` Actions run — no live-site spot-check (the repo uses a custom domain whose DNS may lag the deploy; the github.io URLs redirect accordingly).
