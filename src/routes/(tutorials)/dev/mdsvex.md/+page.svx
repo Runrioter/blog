@@ -145,7 +145,7 @@ Inline `:`、Leaf `::`、Container `:::`。
 
 **document 家族（4 个）—— 站点架构者的主场**
 
-Frontmatter `---`、Import `↑`、Live code `` {`} ``、Template `▭`。
+Frontmatter `---`、Import `↑`、Live code `` {`} ``、Template `template:`。
 
 > 场景：文档即数据。frontmatter 导出元数据（本仓库 toc 的来源）；import 在文档里复用其他模块；live code 让代码块在浏览器里真正运行（可编辑示例）；template 用组件包裹整篇文档（`template: blog` 开、`template: false` 退出）。
 
