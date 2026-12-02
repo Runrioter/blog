@@ -84,6 +84,23 @@
 		border-radius: 0.25rem;
 	}
 
+	/* Inline code: the typography plugin styles only the text colour, GitHub
+	 * keeps a background — the theme has the --code-bg token for exactly this
+	 * (accent-tinted, scheme-aware). `:where` keeps the specificity flat so
+	 * prose styles still win where intended. The plugin also draws fake
+	 * typewriter ticks via code::before/::after (content: "`"); GitHub shows
+	 * none, so both pseudo-elements are cleared. */
+	.doc-prose :global(:where(code):not(:where(pre *))) {
+		background: var(--code-bg);
+		padding: 0.15em 0.35em;
+		border-radius: 0.25rem;
+	}
+
+	.doc-prose :global(:where(code):not(:where(pre *))::before),
+	.doc-prose :global(:where(code):not(:where(pre *))::after) {
+		content: none;
+	}
+
 	/* In-document table of contents (@mdsvex/plugin-toc, rendered into the
 	 * article body by the `::toc` directive). Wrapped in :global because the
 	 * nav tree is generated page markup, not a component of this library. */
