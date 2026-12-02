@@ -104,13 +104,26 @@
 	/* In-document table of contents (@mdsvex/plugin-toc, rendered into the
 	 * article body by the `::toc` directive). Wrapped in :global because the
 	 * nav tree is generated page markup, not a component of this library. */
+	/* Paper TOC (option A): no card — the home-page table-of-contents language
+	 * (hairline rules + mono labels + ▸ links on the paper background). The
+	 * heading is injected via ::before because the toc plugin renders a bare
+	 * <nav class="toc"><ul> with no title of its own. */
 	.doc-prose :global(nav.toc) {
-		margin: 0 0 1.75rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--border);
-		border-radius: 0.5rem;
-		background: var(--bg-panel);
+		margin: 0 0 2rem;
+		padding: 0;
 		font-size: 0.9em;
+	}
+
+	.doc-prose :global(nav.toc::before) {
+		content: '目录';
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		letter-spacing: 0.12em;
+		color: var(--color-muted);
+		padding-bottom: 0.4rem;
+		margin-bottom: 0.6rem;
+		border-bottom: 1px solid var(--border-soft);
 	}
 
 	.doc-prose :global(nav.toc ul) {
@@ -119,11 +132,31 @@
 		padding-left: 1rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.15rem;
 	}
 
 	.doc-prose :global(nav.toc > ul) {
 		padding-left: 0;
+	}
+
+	/* Prose gives list items their own margins; the flex gap already handles
+	 * rhythm here, so zero them for the compact home-TOC density. */
+	.doc-prose :global(nav.toc li) {
+		margin: 0;
+	}
+
+	/* Monospace, regular weight — same link voice as the home TOC (prose
+	 * would otherwise render these bold sans). Font-family also fixes the
+	 * CJK-collapsed space after the marker. */
+	.doc-prose :global(nav.toc a) {
+		font-family: var(--font-mono);
+		font-weight: 400;
+	}
+
+	.doc-prose :global(nav.toc a::before) {
+		content: '▸';
+		margin-right: 0.4em;
+		color: var(--color-muted);
 	}
 
 	.doc-prose :global(nav.toc ul ul) {

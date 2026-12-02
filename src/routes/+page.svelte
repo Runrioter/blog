@@ -131,11 +131,14 @@
 	.section h3 a {
 		color: var(--fg);
 		text-decoration: none;
-		border-bottom: 1px dashed var(--border);
+		/* Dashed underline stays (document flavour) but at muted strength —
+		 * --border was so faint it read as a rendering artifact. */
+		border-bottom: 1px dashed color-mix(in oklab, var(--color-muted) 55%, transparent);
 	}
 
 	.section h3 a:hover {
 		color: var(--link);
+		border-bottom-color: var(--accent);
 	}
 
 	.section-desc {

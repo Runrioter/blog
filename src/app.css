@@ -18,6 +18,10 @@
 	--bg-panel: #f6f8fa;
 	--bg-header: #eef1f4;
 	--bg-deep: #ffffff;
+	/* Terminal pane paper: warm accent tint so the xterm block reads as a
+	 * separate panel against the white document pane (light scheme).
+	 * Kept in sync with xtermPalettes.light.background in theme.svelte.ts. */
+	--term-bg: #fbf6f2;
 	--border: #d0d7de;
 	--border-soft: #d8dee4;
 	--fg: #1f2328;
@@ -54,6 +58,8 @@
 	--bg-panel: #161b22;
 	--bg-header: #1f242c;
 	--bg-deep: #0d1117;
+	/* Dark scheme already separates panes by luminance; match xterm exactly. */
+	--term-bg: #0d1117;
 	--border: #30363d;
 	--border-soft: #3d444d;
 	--fg: #c9d1d9;

@@ -94,8 +94,8 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - While hidden the terminal stays **mounted** (`.agent-terminal.collapsed { display: none }`) — never conditionally destroy it, the xterm session (buffer/history) must survive toggles. The fit/resize machinery already handles the display:none → visible refit.
 - The terminal is persistent across routes: do NOT wrap it in `{#key page.url.pathname}` or route it through per-page components. Navigation must not reset or remount the terminal session.
 - The docs container renders `{@render children()}` (the current route) inside `.agent-docs`; the macOS window is the only outer frame.
-- The horizontal `pane-divider` drags the terminal height (`terminalPct`, clamp 25–70%). Keep the xterm pane clipped (`.agent-terminal { overflow: hidden }` — xterm's renderer can overflow its container and intercept clicks meant for the document pane).
-- On mobile (<820px) an open terminal covers the whole viewport (`position: fixed; inset: 0; z-index: 40`); the status bar ✕ is the only way out. The divider is hidden on mobile.
+- The horizontal `pane-divider` drags the terminal height (`terminalPct`, clamp 25–70%, default 32). Keep the xterm pane clipped (`.agent-terminal { overflow: hidden }` — xterm's renderer can overflow its container and intercept clicks meant for the document pane).
+- On mobile (<820px) there is no overlay: `.app` locks to `100vh/100dvh` and the document pane scrolls inside it, so an open terminal always sits in the viewport at desktop-equivalent height (in-flow inline `terminalPct%`) regardless of article length. Close via the status bar ✕ or the footer toggle. The divider is hidden on mobile.
 - The global footer (SvelteKit dashboard toggle + avatars) stays below the window.
 
 ### Navigation Contract
@@ -120,6 +120,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - The vault is wired as the `obsidian` MCP server (project config `.pi/mcp.json`, vault id `blog`; `obsidian-mcp` reads/writes the markdown files directly — the Obsidian app need not run). Use `mcp__obsidian__*` tools to read/write/search vault notes. Notes with `draft: true` frontmatter stay in the vault but are **skipped** by `content:sync` (no route) — correct for journal/agent notes.
 - Section landing pages (`/ai`, `/css`, `/aws`) are table-of-contents documents built with `#lib/components/SectionToc.svelte`; the AI/AWS lists come from the generated `toc.ts`, the CSS list is handwritten (CSS tutorials are interactive, not vault-generated).
 - Article pages reuse `#lib/components/DocProse.svelte` for prose styling; reuse instead of duplicating typography wrappers. Section route layouts (`ai`/`css`/`aws`) wrap articles in `DocProse` but pass the section landing (TOC) through unwrapped — keep that split.
+- Article chrome styles live in DocProse, not pages: inline code pills use `--code-bg` and must keep clearing typography's fake backticks (`code::before/::after { content: none }`); the plugin-generated `nav.toc` (from `::toc`) is styled as the paper TOC (no card; heading injected via `::before`).
 
 ## Styling Guidelines
 
@@ -197,6 +198,9 @@ Reusable workflows live in `.agents/skills/` (pi discovers them automatically; f
 - Input is rendered with append + erase/DCH primitives (shell-`read` style). Never rewrite the whole input line per keystroke — on wrapped lines it corrupts the buffer and balloons history. Input is capped at one display row.
 - The cursor cell renders as a _space_ in DOM `textContent` — don't treat it as phantom content.
 - The grid must re-fit on host resize: `ResizeObserver` plus a settle loop after `document.fonts.ready` (async fonts change cell size without changing the host box). Keep the terminal host `overflow: hidden`.
+- Programmatic writes pin late: `term.write()` parses asynchronously, so `scrollToBottom()`/`refresh()` called synchronously after a write act on the pre-parse buffer — with a pane shorter than the written content the viewport strands above the new lines (prompt / echoed commands invisible; only real keystrokes rescued it). Flag writes (`pinAfterParse`) and pin from the `onWriteParsed` hook.
+- Terminal intro/hint copy keeps every line ≤ ~40 chars: a font-settle refit can narrow the grid, and xterm re-splits already-wrapped lines at the hard column edge (mid-word); `wrapToCols()` word-wraps wider grids but cannot undo later narrowing.
+- Light terminal paper is a trio that must stay in sync: `--term-bg` (app.css) == `xtermPalettes.light.background` (theme.svelte.ts), also painted under `.agent-terminal` and the xterm viewport to kill pre-paint white flash.
 
 ## E2E Locator Patterns
 

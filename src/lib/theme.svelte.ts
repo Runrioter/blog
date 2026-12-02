@@ -97,7 +97,9 @@ export const xtermPalettes: Record<'light' | 'dark', XtermPalette> = {
 		brightBlack: '#6e7681'
 	},
 	light: {
-		background: '#ffffff',
+		// Warm accent-tinted paper (keeps the terminal visually distinct from
+		// the white document pane). Must match --term-bg in src/app.css.
+		background: '#fbf6f2',
 		foreground: '#1f2328',
 		cursor: '#c2410c',
 		black: '#24292f',

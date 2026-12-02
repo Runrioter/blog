@@ -44,8 +44,9 @@ test('terminal is hidden by default and toggled by the footer button', async ({ 
 
 	// Close via the status bar ✕; the session survives a reopen (same rows).
 	const before = await page.locator('.terminal-host .xterm-rows > div').count();
-	await page.locator('.term-toggle').click();
+	await page.locator('.term-close').click();
 	await expect(page.locator('.agent-terminal')).toHaveClass(/collapsed/);
+	await expect(page.locator('.term-toggle')).toHaveAttribute('aria-pressed', 'false');
 	await openTerminal(page);
 	await expect(page.locator('.terminal-host .xterm-rows > div')).toHaveCount(before);
 });
@@ -185,10 +186,10 @@ test('on mobile the shell fills the viewport and the terminal shows in flow', as
 		width: 0,
 		height: 0
 	};
-	// in-flow block below the document, ~42% of the shell body like desktop
+	// in-flow block below the document, ~32% of the shell body like desktop
 	expect(rect.y).toBeGreaterThanOrEqual(body.y - 1);
-	expect(rect.height).toBeGreaterThan(body.height * 0.4);
-	expect(rect.height).toBeLessThan(body.height * 0.45 + 2);
+	expect(rect.height).toBeGreaterThan(body.height * 0.28);
+	expect(rect.height).toBeLessThan(body.height * 0.36);
 	// the document pane still has room and scrolls inside the viewport
 	const docs = (await page.locator('.agent-docs').boundingBox()) ?? {
 		x: 0,

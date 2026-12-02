@@ -48,7 +48,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'',
 			'- Topics: CSS / AWS / AI prompt engineering',
 			'- Style: terminal-inspired, practical, source-driven',
-			'- Navigate with `open <route>`, or click the document pane',
+			"- Navigate with 'open <route>', or click the document pane",
 			"- Try 'help' for available commands"
 		].join('\n'),
 		'/profile.txt': [
@@ -135,15 +135,21 @@ export const shellTerminalProfile: TerminalProfile = {
 		'open about.md',
 		'open github'
 	],
-	hint: 'Try: help, whoami, cat README.md, open about.md, open github — or click the document pane',
+	// ≤40 chars for the same no-wrap-on-mobile rule as introLines.
+	hint: 'Try: help, open about.md, open github',
 	introLines: (date) => [
 		// Version = the released `v*` git tag, injected at compile time
 		// (see vite.config.ts → __APP_VERSION__, app.d.ts).
 		`Runrioter Blog Agent v${__APP_VERSION__}`,
 		`Date: ${date}`,
 		'',
-		'Navigate with commands (`open`, `cd`), or click links in the document pane.',
-		'The document pane follows every navigation.',
+		// Keep every line ≤ ~40 chars: narrow (mobile) grids must never wrap
+		// them, because a later font-settle refit re-splits wrapped lines at
+		// the hard column edge (mid-word "clic│k"). wrapToCols stays as the
+		// safety net for wider-but-still-tight grids.
+		'Navigate: open <target>, cd <dir>,',
+		'or just click links in the docs.',
+		'Docs follow every navigation.',
 		'Type help to list available commands.'
 	]
 };

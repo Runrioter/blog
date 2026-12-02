@@ -33,7 +33,9 @@
 	// Terminal block height, in percent of the shell body. Draggable via the
 	// horizontal divider below the document pane; the xterm re-fits as it
 	// resizes.
-	let terminalPct = $state(42);
+	// Default pane split: the intro is ~9 lines, so a slimmer terminal avoids
+	// a large dead area below the prompt (still above clamp minimum 25).
+	let terminalPct = $state(32);
 	let dragging = $state(false);
 	let body: HTMLElement;
 
@@ -165,6 +167,12 @@
 					<span>Building: {building ? 'yes' : 'no'}</span>
 					<span>Dev: {dev ? 'yes' : 'no'}</span>
 					<span>Kit: {new Date(parseInt(version)).toISOString().slice(0, 10)}</span>
+					<button
+						class="term-close"
+						aria-label="Close terminal"
+						title="Close terminal"
+						onclick={() => (terminalVisible = false)}>✕</button
+					>
 				</div>
 			</aside>
 		</div>
@@ -306,10 +314,13 @@
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -50%);
-		width: 2.25rem;
-		height: 3px;
+		width: 2.75rem;
+		height: 4px;
 		border-radius: 2px;
-		background: var(--border-soft);
+		background: var(--border);
+		transition:
+			background 120ms ease,
+			width 120ms ease;
 	}
 
 	.pane-divider:hover .divider-grip,
@@ -324,13 +335,16 @@
 	}
 
 	.agent-terminal {
-		height: 42%;
+		height: 32%;
 		flex-shrink: 0;
 		min-height: 0;
 		overflow: hidden;
 		border-top: 1px solid var(--border);
 		display: flex;
 		flex-direction: column;
+		/* Paper underlay: covers the frame before xterm paints its first grid
+		 * (open / theme switch), killing the transient white flash band. */
+		background: var(--term-bg);
 	}
 
 	.agent-terminal.collapsed {
@@ -349,6 +363,24 @@
 		font-size: 0.64rem;
 		color: var(--color-muted);
 		letter-spacing: 0.03em;
+	}
+
+	.term-close {
+		margin-left: auto;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		font-size: 0.72rem;
+		line-height: 1;
+		color: var(--color-muted);
+		cursor: pointer;
+		padding: 0.1rem 0.3rem;
+		border-radius: 0.25rem;
+	}
+
+	.term-close:hover {
+		color: var(--accent);
+		background: color-mix(in oklab, var(--accent) 10%, transparent);
 	}
 
 	footer {

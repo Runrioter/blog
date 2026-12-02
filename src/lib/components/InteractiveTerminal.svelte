@@ -79,8 +79,43 @@
 
 	const prompt = () => `\x1b[32m${currentDir === '/' ? '~' : `~${currentDir}`}\x1b[0m $ `;
 
+	// term.write() parses asynchronously and scrollToBottom() is a one-shot
+	// sync call — pinning right after a write scrolls to the *pre-parse* bottom
+	// and strands the viewport above newly parsed lines (prompt / echoed
+	// commands invisible on short panes). Flag writes instead and pin from the
+	// onWriteParsed hook, when the new rows actually exist.
+	let pinAfterParse = false;
+
+	function pinBottom() {
+		pinAfterParse = true;
+	}
+
 	function writeLine(text = '') {
 		term?.writeln(text);
+		pinBottom();
+	}
+
+	/**
+	 * Break plain text at space boundaries so long intro/hint lines wrap like
+	 * prose instead of xterm's hard column cut (which splits words mid-word on
+	 * narrow/mobile grids: "clic│k"). Measured against the live grid width at
+	 * write time — static history never re-wraps, matching real terminal output.
+	 */
+	function wrapToCols(text: string): string[] {
+		if (!text) return [''];
+		const width = Math.max(24, term?.cols ?? 80);
+		const lines: string[] = [];
+		let current = '';
+		for (const word of text.split(' ')) {
+			if (current && current.length + 1 + word.length > width) {
+				lines.push(current);
+				current = word;
+			} else {
+				current = current ? `${current} ${word}` : word;
+			}
+		}
+		lines.push(current);
+		return lines;
 	}
 
 	/**
@@ -146,6 +181,7 @@
 		if (rightChars > 0) {
 			term.write(`\x1b[${rightChars}D`);
 		}
+		pinBottom();
 	}
 
 	function echoCommand(line: string) {
@@ -493,17 +529,23 @@
 			});
 
 			term.open(host);
+			term.onWriteParsed(() => {
+				if (!pinAfterParse) return;
+				pinAfterParse = false;
+				term?.scrollToBottom();
+			});
 			term.focus();
 			fit();
 			registerApi({ echoCommand });
 			for (const line of introLines) {
-				writeLine(line);
+				for (const seg of wrapToCols(line)) writeLine(seg);
 			}
 			if (hint) {
-				writeLine(`\x1b[2m${hint}\x1b[0m`);
+				for (const seg of wrapToCols(hint)) writeLine(`\x1b[2m${seg}\x1b[0m`);
 			}
 			if (introLines.length > 0 || hint) writeLine('');
 			term.write(prompt());
+			pinBottom();
 
 			resizeObserver = new ResizeObserver(() => fit());
 			resizeObserver.observe(host);
@@ -702,12 +744,12 @@
 	:global(.terminal-host .xterm-viewport) {
 		/* xterm.css hard-codes background-color: #000 here; it fills the whole
 		 * pane behind .xterm-screen, so the sliver below the fitted grid shows
-		 * as a black band (glaring in light mode). Paint it with the theme's
-		 * deep background instead — it matches the xterm palette background
-		 * (--bg-deep: #ffffff light / #0d1117 dark), so a short grid blends
+		 * as a black band (glaring in light mode). Paint it with the terminal-
+		 * pane paper instead — it matches the xterm palette background
+		 * (--term-bg: #fbf6f2 light / #0d1117 dark), so a short grid blends
 		 * seamlessly. The element itself is xterm's scroll container and must
 		 * stay. */
-		background-color: var(--bg-deep);
+		background-color: var(--term-bg);
 		overflow-y: auto !important;
 	}
 </style>
