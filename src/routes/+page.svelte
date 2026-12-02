@@ -35,7 +35,7 @@
 		{
 			name: 'Dev 工程实践',
 			path: 'dev',
-			description: 'Makefile 与 shell 语法边界的工程排错笔记。',
+			description: '构建链、编译器与工具打包的工程实践笔记。',
 			items: devToc
 		}
 	];

@@ -424,13 +424,41 @@ function jsString(value: string): string {
 }
 
 function generatePage(note: Note, markdown: string): string {
+	// PFM's Import construct only parses at the top of the document; because
+	// this generator prefixes header markup above the body, leading import
+	// lines are hoisted into the instance script — which is exactly what
+	// mdsvex documents it does with them ("an import line at the top of the
+	// document, moved into the component's script").
+	const bodyLines = markdown.split('\n');
+	const docImports: string[] = [];
+	while (bodyLines.length > 0 && /^import\s/.test(bodyLines[0])) {
+		docImports.push((bodyLines.shift() as string).trim());
+	}
+	// Same top-of-document treatment for a leading <script> block: a note may
+	// carry instance state (`let x = $state(0)`), and the component may only
+	// have one instance script — merge it into the generated header script.
+	const docScript: string[] = [];
+	while (bodyLines.length > 0 && bodyLines[0].trim() === '') bodyLines.shift();
+	if (/^<script(\s[^>]*)?>/.test(bodyLines[0] ?? '')) {
+		bodyLines.shift();
+		while (bodyLines.length > 0 && !/^<\/script>/.test(bodyLines[0])) {
+			docScript.push((bodyLines.shift() as string).replace(/^\t/, ''));
+		}
+		if (bodyLines.length > 0) bodyLines.shift(); // </script>
+	}
+	while (bodyLines.length > 0 && bodyLines[0].trim() === '') bodyLines.shift();
+	const body = bodyLines.join('\n');
 	const scriptLines = ['<script lang="ts">'];
+	for (const line of docImports) {
+		scriptLines.push(`\t${line}`);
+	}
 	if (note.tags.length > 0) {
 		scriptLines.push("\timport ArticleTags from '#lib/components/ArticleTags.svelte';");
 	}
 	if (note.updated) {
 		scriptLines.push("\timport ArticleUpdated from '#lib/components/ArticleUpdated.svelte';");
 	}
+	if (docScript.length > 0) scriptLines.push('', ...docScript.map((line) => `\t${line}`));
 	scriptLines.push('</script>', '');
 	const lines: string[] = [MARKER, ...scriptLines];
 	if (note.title || note.description) {
@@ -450,7 +478,7 @@ function generatePage(note: Note, markdown: string): string {
 	// Insert the in-document table of contents (@mdsvex/plugin-toc) right after
 	// the H1 title. min_depth=2 skips the title itself; documents without any
 	// H2+ heading render an empty nav (the plugin warns instead of failing).
-	const tocMarkdown = markdown.replace(/^(# [^\n]+\n)/, '$1::toc(min_depth=2)\n');
+	const tocMarkdown = body.replace(/^(# [^\n]+\n)/, '$1::toc(min_depth=2)\n');
 	lines.push(tocMarkdown.endsWith('\n') || tocMarkdown === '' ? tocMarkdown : tocMarkdown + '\n');
 	return lines.join('\n');
 }

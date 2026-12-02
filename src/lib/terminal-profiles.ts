@@ -39,7 +39,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
-		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md'],
+		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -83,7 +83,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/makefile-shell-quoting':
 			'Makefile/shell quoting: why a backslash escape inside $(...) broke the release log.',
 		'/dev/mdsvex':
-			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.'
+			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.',
+		'/dev/pi-packages':
+			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.'
 	},
 	internalRoutes: {
 		home: '',
@@ -124,7 +126,10 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/aws/cloudformation.md': 'aws/cloudformation.md',
 		'makefile-shell-quoting.md': 'dev/makefile-shell-quoting.md',
 		'/dev/makefile-shell-quoting.md': 'dev/makefile-shell-quoting.md',
-		'/dev/mdsvex.md': 'dev/mdsvex.md'
+		'mdsvex.md': 'dev/mdsvex.md',
+		'/dev/mdsvex.md': 'dev/mdsvex.md',
+		'pi-packages.md': 'dev/pi-packages.md',
+		'/dev/pi-packages.md': 'dev/pi-packages.md'
 	},
 	helpExamples: [
 		'whoami',

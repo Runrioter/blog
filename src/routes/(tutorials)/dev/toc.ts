@@ -13,5 +13,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'dev/mdsvex.md' satisfies TocPath,
 		label: 'mdsvex：把 Svelte 写进 Markdown 的编译器'
+	},
+	{
+		path: 'dev/pi-packages.md' satisfies TocPath,
+		label: '怎么写一个 Pi Package——从目录约定到发布上线'
 	}
 ];

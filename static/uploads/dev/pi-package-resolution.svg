@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200" role="img" aria-label="pi package 资源解析示意图">
+	<style>
+		text {
+			font-family: 'Fira Mono', Menlo, monospace;
+			fill: currentColor;
+		}
+		.box {
+			fill: none;
+			stroke: currentColor;
+			stroke-opacity: 0.55;
+			rx: 8;
+		}
+		.accent {
+			stroke: #ff3e00;
+		}
+		.lbl {
+			font-size: 12px;
+		}
+		.sm {
+			font-size: 10.5px;
+			opacity: 0.75;
+		}
+		.arrow {
+			fill: none;
+			stroke: currentColor;
+			stroke-opacity: 0.5;
+			marker-end: url(#arr);
+		}
+	</style>
+	<defs>
+		<marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+			<path d="M0 0 L7 3.5 L0 7 z" fill="currentColor" fill-opacity="0.6" />
+		</marker>
+	</defs>
+	<rect class="box accent" x="14" y="78" width="150" height="44" rx="8" />
+	<text class="lbl" x="34" y="96">package.json</text>
+	<text class="sm" x="34" y="112">keywords + pi 清单</text>
+	<rect class="box" x="250" y="12" width="150" height="34" rx="8" />
+	<text class="lbl" x="266" y="34">extensions/</text>
+	<rect class="box" x="250" y="58" width="150" height="34" rx="8" />
+	<text class="lbl" x="266" y="80">skills/</text>
+	<rect class="box" x="250" y="104" width="150" height="34" rx="8" />
+	<text class="lbl" x="266" y="126">prompts/</text>
+	<rect class="box" x="250" y="150" width="150" height="34" rx="8" />
+	<text class="lbl" x="266" y="172">themes/</text>
+	<path class="arrow" d="M164 92 C 200 80, 215 45, 246 30" />
+	<path class="arrow" d="M164 96 C 200 92, 215 78, 246 75" />
+	<path class="arrow" d="M164 106 C 200 110, 215 120, 246 121" />
+	<path class="arrow" d="M164 112 C 205 128, 215 160, 246 167" />
+	<rect class="box accent" x="470" y="78" width="152" height="44" rx="8" />
+	<text class="lbl" x="492" y="96">pi agent</text>
+	<text class="sm" x="492" y="112">settings 收窄后装载</text>
+	<path class="arrow" d="M400 30 C 440 34, 450 84, 466 94" />
+	<path class="arrow" d="M400 75 C 432 78, 440 90, 466 96" />
+	<path class="arrow" d="M400 121 C 432 118, 440 106, 466 104" />
+	<path class="arrow" d="M400 167 C 440 162, 450 116, 466 108" />
+</svg>
