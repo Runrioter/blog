@@ -363,8 +363,13 @@
 	}
 
 	@media (max-width: 820px) {
+		/* Desktop-like shell on mobile: the app fills the viewport and the
+		 * document pane scrolls inside it, so an open terminal always shows in
+		 * the viewport at the same height as on desktop (inline terminalPct%),
+		 * no matter how long the article is. 100dvh beats iOS url-bar jumps. */
 		.app {
-			height: auto;
+			height: 100vh;
+			height: 100dvh;
 		}
 
 		.terminal-shell {
@@ -375,31 +380,18 @@
 			display: none;
 		}
 
-		/* On mobile the open terminal overlays the shell body (the document area)
-		 * — not the whole page, so the footer toggle stays reachable and is the
-		 * only way to close it. */
-		.agent-body {
-			position: relative;
-		}
-
-		.agent-terminal:not(.collapsed) {
-			position: absolute;
-			inset: 0;
-			height: 100% !important;
-			z-index: 30;
-			border-top: none;
-		}
-
-		.pane-divider {
-			display: none;
-		}
-
 		.agent-docs {
-			overflow-y: visible;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			-webkit-overflow-scrolling: touch;
 		}
 
 		.doc-scroll {
 			padding: 1rem 1rem 2rem;
+		}
+
+		.pane-divider {
+			display: none;
 		}
 	}
 </style>

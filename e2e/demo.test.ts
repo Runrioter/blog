@@ -163,18 +163,16 @@ test('dragging the divider resizes the terminal pane', async ({ page }) => {
 	expect(dims.screen).toBeLessThanOrEqual(dims.host + 2);
 });
 
-test('on mobile the open terminal overlays the shell body, not the page', async ({ page }) => {
+test('on mobile the shell fills the viewport and the terminal shows in flow', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
+	// The app is viewport-height on mobile (document pane scrolls inside it)
+	// so an open terminal always appears in the viewport, never pushed out of
+	// sight by a long article.
+	const app = (await page.locator('.app').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+	expect(app.height).toBeGreaterThanOrEqual(843);
+	expect(app.height).toBeLessThanOrEqual(845);
 	await openTerminal(page);
-	// The terminal covers the shell body (document area) but stays inside the
-	// window — the header and the footer toggle remain visible/reachable.
-	const shell = (await page.locator('.terminal-shell').boundingBox()) ?? {
-		x: 0,
-		y: 0,
-		width: 0,
-		height: 0
-	};
 	const body = (await page.locator('.agent-body').boundingBox()) ?? {
 		x: 0,
 		y: 0,
@@ -187,9 +185,18 @@ test('on mobile the open terminal overlays the shell body, not the page', async 
 		width: 0,
 		height: 0
 	};
-	expect(rect.x).toBeGreaterThanOrEqual(shell.x - 1);
+	// in-flow block below the document, ~42% of the shell body like desktop
 	expect(rect.y).toBeGreaterThanOrEqual(body.y - 1);
-	expect(rect.y + rect.height).toBeLessThanOrEqual(body.y + body.height + 1);
+	expect(rect.height).toBeGreaterThan(body.height * 0.4);
+	expect(rect.height).toBeLessThan(body.height * 0.45 + 2);
+	// the document pane still has room and scrolls inside the viewport
+	const docs = (await page.locator('.agent-docs').boundingBox()) ?? {
+		x: 0,
+		y: 0,
+		width: 0,
+		height: 0
+	};
+	expect(docs.height).toBeGreaterThan(100);
 	// The footer toggle is still visible and closes the terminal.
 	await expect(page.locator('.term-toggle')).toBeVisible();
 	await page.locator('.term-toggle').click();
