@@ -26,6 +26,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'css',
 			'aws',
 			'dev',
+			'linear-algebra',
 			'about',
 			'about.md',
 			'topics',
@@ -35,18 +36,19 @@ export const shellTerminalProfile: TerminalProfile = {
 			'writing-style.txt',
 			'links.txt'
 		],
-		'/topics': ['ai', 'css', 'aws', 'dev', 'about.md'],
+		'/topics': ['ai', 'css', 'aws', 'dev', 'linear-algebra', 'about.md'],
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
+		'/linear-algebra': ['vectors.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
 		'/README.md': [
 			'Runrioter Blog',
 			'',
-			'- Topics: CSS / AWS / AI prompt engineering',
+			'- Topics: linear algebra / AI / CSS / AWS',
 			'- Style: terminal-inspired, practical, source-driven',
 			"- Navigate with 'open <route>', or click the document pane",
 			"- Try 'help' for available commands"
@@ -68,6 +70,8 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/css/intro': 'CSS layout: BFC, contain, flexbox, positioning, predictable behavior.',
 		'/aws/intro': 'AWS: deployable and rollback-friendly infrastructure notes.',
 		'/dev/intro': 'Dev engineering: build tooling, make/shell syntax boundaries, debugging notes.',
+		'/linear-algebra/intro':
+			'Linear algebra, 3Blue1Brown order: vectors, span, transformations, matrices, eigenvalues.',
 		'/ai/basics': 'Prompt basics: objective, constraints, context, and expected output.',
 		'/ai/system-instructions':
 			'System instructions: define authority, safety boundary, and response contract.',
@@ -85,7 +89,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/mdsvex':
 			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.',
 		'/dev/pi-packages':
-			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.'
+			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.',
+		'/linear-algebra/vectors':
+			'Vectors: three readings (arrow / ordered list / abstract), coordinates, addition, scaling.'
 	},
 	internalRoutes: {
 		home: '',
@@ -95,11 +101,13 @@ export const shellTerminalProfile: TerminalProfile = {
 		css: 'css',
 		aws: 'aws',
 		dev: 'dev',
+		'linear-algebra': 'linear-algebra',
 		about: 'about.md',
 		'/ai': 'ai',
 		'/css': 'css',
 		'/aws': 'aws',
 		'/dev': 'dev',
+		'/linear-algebra': 'linear-algebra',
 		'/about': 'about.md',
 		// articles are .md files — bare article names are NOT accepted (0 compat)
 		'about.md': 'about.md',
@@ -129,7 +137,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'mdsvex.md': 'dev/mdsvex.md',
 		'/dev/mdsvex.md': 'dev/mdsvex.md',
 		'pi-packages.md': 'dev/pi-packages.md',
-		'/dev/pi-packages.md': 'dev/pi-packages.md'
+		'/dev/pi-packages.md': 'dev/pi-packages.md',
+		'vectors.md': 'linear-algebra/vectors.md',
+		'/linear-algebra/vectors.md': 'linear-algebra/vectors.md'
 	},
 	helpExamples: [
 		'whoami',

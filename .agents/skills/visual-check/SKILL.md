@@ -24,6 +24,11 @@ BASE_PATH="/<repo>" npm run build
 sleep 3
 ```
 
+**Restart preview after every rebuild.** A long-lived `vite preview` keeps serving the previous
+build's hashed entry chunk, so the page loads but hydration dies
+(`Failed to fetch dynamically imported module …/entry/app.<hash>.js`) and every click/type/drag
+probe silently does nothing. `pkill -f "vite preview"` before starting it again.
+
 ## 3. Probe + screenshot
 
 ```sh
@@ -39,6 +44,13 @@ node .agents/skills/visual-check/scripts/shot.mjs \
 ```
 
 The probe navigates (exits 1 on a failed status), applies waits/clicks/types/hover, prints each `--eval` result, saves the screenshot, and closes. Read the screenshot and judge the actual claim.
+
+**Article routes need the `.html` suffix under preview.** Their URLs end in `.md`, and preview then
+answers `/ai/basics.md` with `Content-Type: text/markdown` — Chromium _downloads_ the response, so
+the probe gets a blank page (no title, no elements, no error). Probe articles as
+`--url /ai/basics.md.html` (`<route>.md.html`); section landings and `/` stay bare. Scroll first,
+too: `boundingBox()` does not scroll, so a mouse drag on an off-screen element hits nothing — use
+`scrollIntoViewIfNeeded()` (or an `--eval "…scrollIntoView()"`) before measuring/clicking.
 
 ## 4. What to assert (known failure classes in this repo)
 

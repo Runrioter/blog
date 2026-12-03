@@ -237,3 +237,54 @@ test('theme switcher toggles light/dark and persists', async ({ page }) => {
 	await expect(page.locator('html')).not.toHaveClass(/dark/);
 	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
 });
+
+test('linear algebra chapter: nav, real MathML, interactive plane and quiz', async ({ page }) => {
+	await page.goto('/');
+	// home TOC → section landing → article (document-pane navigation)
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.getByRole('link', { name: '向量：从箭头到有序数字' }).first();
+	await expect(chapter).toBeVisible();
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/vectors\.md$/);
+
+	// math is rendered by temml to MathML (no raw LaTeX leaking into the page)
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('math').count()).toBeGreaterThan(40);
+	await expect(page.locator('.agent-docs')).not.toContainText('\\vec');
+
+	// interactive plane: arrow-keying a tip updates the algebraic readout
+	const plane = page.locator('figure.plane').first();
+	await plane.scrollIntoViewIfNeeded();
+	const readout = plane.locator('.readout');
+	await expect(readout).toContainText('a + b = (4, 1)');
+	await plane.locator('circle.handle').first().focus();
+	await page.keyboard.press('ArrowUp');
+	await expect(readout).toContainText('a + b = (4, 2)');
+
+	// quiz: a wrong pick is marked, the right answer reveals the explanation
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /A \(-4, 7\)/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /C \(7, -4\)/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+	await expect(quiz.locator('.explain')).toContainText('第一个数是 7');
+
+	// math + tables + diagrams must never widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
+test('terminal opens an article of the new section by name', async ({ page }) => {
+	await page.goto('/');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open vectors.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/linear-algebra\/vectors\.md$/);
+});

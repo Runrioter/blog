@@ -5,6 +5,7 @@
 	import { tocItems as awsToc } from './(tutorials)/aws/toc';
 	import { tocItems as cssToc } from './(tutorials)/css/toc';
 	import { tocItems as devToc } from './(tutorials)/dev/toc';
+	import { tocItems as linearAlgebraToc } from './(tutorials)/linear-algebra/toc';
 
 	type TocItem = { path: Path; label: string };
 
@@ -37,6 +38,12 @@
 			path: 'dev',
 			description: '构建链、编译器与工具打包的工程实践笔记。',
 			items: devToc
+		},
+		{
+			name: '线性代数',
+			path: 'linear-algebra',
+			description: '按 3Blue1Brown《线性代数的本质》的排布推进：向量、张成与基、变换与矩阵。',
+			items: linearAlgebraToc
 		}
 	];
 </script>
@@ -45,7 +52,7 @@
 	<title>Runrioter Blog</title>
 	<meta
 		name="description"
-		content="AI prompt engineering, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
+		content="Linear algebra, AI prompt engineering, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
 	/>
 </svelte:head>
 

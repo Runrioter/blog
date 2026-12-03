@@ -11,7 +11,7 @@ Built with Svelte & ❤️
 - Route pages render inside the shared terminal content area.
 - Homepage (`src/routes/+page.svelte`) uses `@xterm/xterm` for interactive terminal content, but does not own a separate outer terminal frame.
 - The global terminal shell uses macOS-like window cues (rounded corners + clipped content + subtle depth shadow/highlight).
-- Terminal entry pages (`/`, `/about`, `/ai`, `/css`, `/aws`) are profile-driven via `src/lib/terminal-profiles.ts`.
+- Terminal entry pages (`/`, `/about`, `/ai`, `/css`, `/aws`, `/dev`, `/linear-algebra`) are profile-driven via `src/lib/terminal-profiles.ts`.
 
 ### Contributor Notes
 
