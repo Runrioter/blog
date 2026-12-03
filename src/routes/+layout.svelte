@@ -7,7 +7,8 @@
 	import { shellTerminalProfile } from '#lib/terminal-profiles.ts';
 	import svelte from '#lib/images/svelte-logo.svg';
 	import SvelteKitDashboard from '#lib/components/SvelteKitDashboard.svelte';
-	import { page } from '$app/state';
+	import { page, updated } from '$app/state';
+	import { beforeNavigate } from '$app/navigation';
 	import { fade } from 'svelte/transition';
 	import { browser, building, dev, version } from '$app/env';
 	import { version as svelteVersion } from 'svelte/package.json' with { type: 'json' };
@@ -16,6 +17,14 @@
 	let { children } = $props();
 
 	const now = new Date().toISOString().slice(0, 10);
+
+	// `$app/env` version is the configured app-version name (see vite.config:
+	// the build commit sha for deterministic upgrade detection). Render it as a
+	// short sha; fall back to the build date for kit's default timestamp form.
+	function versionLabel(v: string): string {
+		const ms = Number.parseInt(v, 10);
+		return Number.isNaN(ms) ? v.slice(0, 7) : new Date(ms).toISOString().slice(0, 10);
+	}
 
 	type NavSource = 'terminal' | 'history' | null;
 
@@ -28,6 +37,18 @@
 	// The terminal is hidden by default; the Dashboard button in the footer
 	// toggles it (see SvelteKitDashboard). The pane stays mounted while hidden
 	// (only display-hidden), so the xterm session survives the toggle.
+	// Kit's built-in upgrade detection (version.json polling + tab-focus and
+	// response-header checks). Once a newer build is seen, navigation goes
+	// through a full page load instead of client-side routing — the stale
+	// bundle would otherwise fail to fetch route chunks that the deploy
+	// replaced (the mid-deploy "500" on article clicks) — and a banner
+	// invites a reload even when the reader never navigates.
+	beforeNavigate(({ willUnload, to }) => {
+		if (updated.current && !willUnload && to?.url) {
+			location.href = to.url.href;
+		}
+	});
+
 	let terminalVisible = $state(false);
 
 	// Terminal block height, in percent of the shell body. Draggable via the
@@ -111,6 +132,13 @@
 </script>
 
 <div class="app">
+	{#if updated.current}
+		<div class="update-banner" role="status" transition:fade={{ duration: 140 }}>
+			<span class="dot green"></span>
+			<span>新版本已发布，链接将直接打开最新页面。</span>
+			<button type="button" class="update-reload" onclick={() => location.reload()}>刷新</button>
+		</div>
+	{/if}
 	<Header />
 
 	<section class="terminal-shell">
@@ -166,7 +194,7 @@
 					<span>Browser: {browser ? 'yes' : 'no'}</span>
 					<span>Building: {building ? 'yes' : 'no'}</span>
 					<span>Dev: {dev ? 'yes' : 'no'}</span>
-					<span>Kit: {new Date(parseInt(version)).toISOString().slice(0, 10)}</span>
+					<span>Kit: {versionLabel(version)}</span>
 					<button
 						class="term-close"
 						aria-label="Close terminal"
@@ -197,6 +225,38 @@
 		height: 100vh;
 		min-height: 100vh;
 		gap: 0.5rem;
+	}
+
+	/* New-build notice (kit's `updated` detection); mono, terminal-flavored. */
+	.update-banner {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0.5rem;
+		padding: 0.32rem 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: var(--bg-panel);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: var(--color-text);
+	}
+
+	.update-reload {
+		margin-left: auto;
+		padding: 0.1rem 0.6rem;
+		border: 1px solid var(--accent);
+		border-radius: 8px;
+		background: transparent;
+		color: var(--accent);
+		font-family: inherit;
+		font-size: inherit;
+		cursor: pointer;
+	}
+
+	.update-reload:hover {
+		background: var(--accent);
+		color: var(--bg-panel);
 	}
 
 	.terminal-shell {

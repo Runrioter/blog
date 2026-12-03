@@ -202,6 +202,18 @@ Reusable workflows live in `.agents/skills/` (pi discovers them automatically; f
 - Terminal intro/hint copy keeps every line ≤ ~40 chars: a font-settle refit can narrow the grid, and xterm re-splits already-wrapped lines at the hard column edge (mid-word); `wrapToCols()` word-wraps wider grids but cannot undo later narrowing.
 - Light terminal paper is a trio that must stay in sync: `--term-bg` (app.css) == `xtermPalettes.light.background` (theme.svelte.ts), also painted under `.agent-terminal` and the xterm viewport to kill pre-paint white flash.
 
+## Release-Detection Contract (stale-tab "500" defense)
+
+A GitHub Pages deploy replaces the hashed `_app/immutable` chunks; tabs opened before it crash on client-side navigation once their route chunks vanish (users saw errors clicking articles after a release). Three layers defend against this — keep all three:
+
+- **Detection** (`vite.config.ts`): `version.name = buildSha()` (deterministic git sha so CI re-runs never false-positive) + `version.pollInterval: 60_000`. Kit polls `_app/version.json` and also checks on tab-focus and via response headers, flipping `updated.current`.
+- **Reaction** (`+layout.svelte`): reads `updated` from `$app/state`; a banner offers reload, and the official `beforeNavigate` recipe reroutes every soft navigation through `location.href` once a new build is known. Never downgrade to store imports — `$app/stores` was removed in kit 3.
+- **Recovery** (`src/hooks.client.ts`): dynamic-import failures trigger exactly one `location.reload()` per path (sessionStorage guard) so races that beat polling still self-heal; import for typing comes from `@sveltejs/kit/hooks` (`HandleClientError` is not on the root export).
+
+Gotcha: `$app/env` `version` equals the configured version name — the status bar renders it via `versionLabel()` (sha → short sha, timestamp fallback). Do not assume it is numeric.
+
+Testing this needs a **preview** build (polling and `updated.check()` are hard-disabled in DEV): temporarily lower `pollInterval`, mutate `.svelte-kit/output/client/_app/version.json` (the file `vite preview` serves — NOT `build/`), wait one poll interval.
+
 ## E2E Locator Patterns
 
 - `getByRole('link', { name })` matches _substring_ names and can match several nodes — disambiguate with `.first()` or `filter({ hasText })`.
