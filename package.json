@@ -19,7 +19,7 @@
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.1",
-		"@eslint/js": "^9.39.5",
+		"@eslint/js": "^10.0.1",
 		"@fontsource/fira-mono": "^5.3.0",
 		"@mdsvex/plugin-anchors": "^0.1.1",
 		"@mdsvex/plugin-callouts": "^0.1.1",
