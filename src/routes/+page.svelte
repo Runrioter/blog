@@ -147,13 +147,14 @@
 		font-size: 0.88rem;
 	}
 
+	/* vertical list — one article per line, matching the in-article TOC */
 	ul {
 		margin: 0;
-		padding: 0;
+		padding: 0 0 0.15rem;
 		list-style: none;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 1.1rem;
+		flex-direction: column;
+		gap: 0.38rem;
 	}
 
 	li a {
