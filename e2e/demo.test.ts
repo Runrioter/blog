@@ -252,6 +252,9 @@ test('linear algebra chapter: nav, real MathML, interactive plane and quiz', asy
 	await expect(page.locator('math').first()).toBeVisible();
 	expect(await page.locator('math').count()).toBeGreaterThan(40);
 	await expect(page.locator('.agent-docs')).not.toContainText('\\vec');
+	// mdsvex inline math is a dollar-wrapped code span; a bare $…$ silently
+	// renders as literal text, so no dollar sign may survive into the page.
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
 
 	// interactive plane: arrow-keying a tip updates the algebraic readout
 	const plane = page.locator('figure.plane').first();
