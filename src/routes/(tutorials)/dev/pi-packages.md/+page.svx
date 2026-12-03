@@ -187,7 +187,7 @@ settings 里的对象形式可以对包做**资源收窄**，语义就四种，�
 
 （上方徽章样式来自文首那个 `<style>` 构造——Svelte 只充一个顶层 style，两个区块共用它。）
 
-收窄只减不增：过滤器永远暴露不出包清单里没有的资源。个人配置（`~/.pi/agent/settings.json`）和项目配置（`.pi/settings.json`，需先授信任）可以出现同一个包——默认项目条目**整体替换**个人条目;带 `autoload: false` 时反过来变成叠加在个人配置上的过滤增量[^2]。去重按身份判定：npm 包看包名、git 包看去掉 ref 的仓库 URL、本地包看解析后的绝对路径——否则等价声明把同一个包加载两遍，配置的排列组合复杂度直接堆到 O(n^2^)。
+收窄只减不增：过滤器永远暴露不出包清单里没有的资源。个人配置（`~/.pi/agent/settings.json`）和项目配置（`.pi/settings.json`，需先授信任）可以出现同一个包——默认项目条目**整体替换**个人条目;带 `autoload: false` 时反过来变成叠加在个人配置上的过滤增量[^2]。去重按身份判定：npm 包看包名、git 包看去掉 ref 的仓库 URL、本地包看解析后的绝对路径——否则等价声明把同一个包加载两遍，配置的排列组合复杂度直接堆到 $`O(n^2)`$。
 
 ## Changelog 协议：让用户知道装到了什么
 
@@ -211,7 +211,7 @@ settings 里的对象形式可以对包做**资源收窄**，语义就四种，�
 
 最后过一遍流程：本地试装（`pi install ./my-pi-package`）→ `pi list` 确认发现结果 → 用对象形式收窄测一轮过滤边界 → 发 npm（或推 tag）→ 去 gallery 提交收录。目录约定管住 90% 的场景，剩下的 10% 都是这份清单能覆盖的显式控制。祝你的第一个包一次点亮 :rocket:
 
-最后诚实交代演练成绩：36 个构造里本篇弃用了六个——Math（本站解析器默认把 `$…$` 归给上标，需要单独开启）、Template（本文的 vault 同步管线白名单不收 `template:` 键）、Live code（run fence 编译成兄弟模块，引用接线在本仓库首次没接通）、inline directive（本站只注册了容器和叶子指令）、找不到自然语境的 Subscript，以及 Markdown 原生的 Image——mdsvex 会把相对路径图片编译成资源 import，而 uploads 管线第一次用到图还没闭环，示意图只好由 Element 构造代劳。其余全部在正文真实上岗；为接住 Import/Script 这两个正统构造，`content:sync` 也长出了对应的顶部提升逻辑——教程本身反过来把流水线磨快了一格，这才是演练场该有的样子。
+最后诚实交代演练成绩：36 个构造里本篇弃用了五个——Template（本文的 vault 同步管线白名单不收 `template:` 键）、Live code（run fence 编译成兄弟模块，引用接线在本仓库首次没接通）、inline directive（本站只注册了容器和叶子指令）、找不到自然语境的 Subscript，以及 Markdown 原生的 Image——mdsvex 会把相对路径图片编译成资源 import，而 uploads 管线第一次用到图还没闭环，示意图只好由 Element 构造代劳。Math 是截稿后才转正的：给站点注册了 mdsvex 自带的 temml 渲染器（纯 MathML，零客户端运行时）后，上一节那个上标就换成了真的行内公式——mdsvex 的写法不是常规 LaTeX 的裸 dollar，而是用 dollar 包裹 code span 的 `` $`…`$ ``（块级则是 info 为 `math` 的代码围栏）。其余全部在正文真实上岗；为接住 Import/Script 这两个正统构造，`content:sync` 也长出了对应的顶部提升逻辑——教程本身反过来把流水线磨快了一格，这才是演练场该有的样子。
 
 [pkg-docs]: https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md 'Pi Packages — 官方文档'
 [gallery]: https://pi.dev/packages 'Pi Package Gallery'

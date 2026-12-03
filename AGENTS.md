@@ -117,6 +117,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 ## Content and Tutorial Layout Conventions
 
 - Tutorials are grouped under `src/routes/(tutorials)` (route group — no URL segment).
+- Math is enabled via the temml renderer registered in `vite.config.ts` (ships with mdsvex; pure MathML, no client runtime). mdsvex syntax is NOT plain LaTeX dollars: inline math is a dollar-wrapped code span ``$`O(n^2)`$``, display math is a code fence with info `math`. Bare `$…$` stays literal text — do not "fix" prose that relies on that (shell `$VAR` prose outside code spans would be safe anyway, but re-check when adding dollar-heavy content).
 - Prose content for `ai`/`aws` is **generated** from the Obsidian vault in `content/` (git-ignored) via `npm run content:sync` — edit the source notes there, never the generated `+page.svx`/`toc.ts`. See `docs/content-workflow.md`.
 - The vault is wired as the `obsidian` MCP server (project config `.pi/mcp.json`, vault id `blog`; `obsidian-mcp` reads/writes the markdown files directly — the Obsidian app need not run). Use `mcp__obsidian__*` tools to read/write/search vault notes. Notes with `draft: true` frontmatter stay in the vault but are **skipped** by `content:sync` (no route) — correct for journal/agent notes.
 - Section landing pages (`/ai`, `/css`, `/aws`) are table-of-contents documents built with `#lib/components/SectionToc.svelte`; the AI/AWS lists come from the generated `toc.ts`, the CSS list is handwritten (CSS tutorials are interactive, not vault-generated).

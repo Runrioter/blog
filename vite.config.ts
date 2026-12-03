@@ -4,6 +4,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import type { Config } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
+import { temml_math } from 'mdsvex/math';
+import temml from 'temml';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { anchors } from '@mdsvex/plugin-anchors';
 import { callouts } from '@mdsvex/plugin-callouts';
@@ -125,6 +127,9 @@ export default defineConfig({
 		tailwindcss(),
 		mdsvex({
 			heading_ids: true,
+			// `$…$` / `$$…$$` become math, rendered to MathML by temml (ships
+			// with mdsvex, no client runtime; browsers speak MathML Core).
+			math: temml_math(temml),
 			highlight: {
 				languages: {
 					make: 'bash',
