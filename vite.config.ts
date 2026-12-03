@@ -34,6 +34,34 @@ function appVersion(): string {
 	}
 }
 
+/** Deterministic app-version name: the built commit (CI re-runs of the same
+ *  commit must not trigger everyone's "new version" banner). Undefined when
+ *  git is unavailable, falling back to kit's build-time default. */
+function buildSha(): string | undefined {
+	try {
+		return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+			.toString()
+			.trim();
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * A self-rendering mdsvex language that emits its code escaped and verbatim
+ * (an HtmlHighlighter). Used for `text`/`plaintext` fences: twinkleplop ships
+ * no plain-text grammar, so an unregistered `text` fence warns once per
+ * compile and file while already rendering plain. Braces need no escaping
+ * here — mdsvex escapes highlighter output before it reaches the component.
+ * The shell mirrors what twinkleplop itself emits (`pre.twinkleplop > code`),
+ * so plain fences keep the exact typography of highlighted ones — without the
+ * wrapper the code would collapse into inline text flow.
+ */
+function plain_language(code: string): string {
+	const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	return `<pre class="twinkleplop language-text" data-language="text"><code>${escaped}</code></pre>`;
+}
+
 /**
  * SvelteKit 3 reads configuration from the `sveltekit(...)` plugin —
  * `svelte.config.js` is no longer used.
@@ -61,6 +89,13 @@ const kitConfig: Config = {
 			throw new Error(message);
 		}
 	},
+	// Upgrade detection for readers with the site open across a deploy: kit
+	// polls _app/version.json (plus tab-focus and response-header checks),
+	// sets `updated.current`, and the layout reacts (see +layout.svelte).
+	version: {
+		name: buildSha(),
+		pollInterval: 60_000
+	},
 	extensions: ['.svelte', '.svx']
 };
 
@@ -83,12 +118,20 @@ export default defineConfig({
 	//    ignored here (sync already guarantees the target note exists via its
 	//    byName index); #anchor checks stay on.
 	//  - highlight.languages aliases map `make` fences to the bash tokenizer
-	//    (the tree-sitter language set has no Makefile grammar)
+	//    (the tree-sitter language set has no Makefile grammar) and register
+	//    `text`/`plaintext` as self-rendering plain languages, silencing the
+	//    per-file "no highlighter for the language text" dev warning
 	plugins: [
 		tailwindcss(),
 		mdsvex({
 			heading_ids: true,
-			highlight: { languages: { make: 'bash' } },
+			highlight: {
+				languages: {
+					make: 'bash',
+					text: plain_language,
+					plaintext: plain_language
+				}
+			},
 			links: { routes: 'src/routes' },
 			plugins: [
 				callouts(),
