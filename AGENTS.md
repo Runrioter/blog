@@ -96,6 +96,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - The docs container renders `{@render children()}` (the current route) inside `.agent-docs`; the macOS window is the only outer frame.
 - The horizontal `pane-divider` drags the terminal height (`terminalPct`, clamp 25–70%, default 32). Keep the xterm pane clipped (`.agent-terminal { overflow: hidden }` — xterm's renderer can overflow its container and intercept clicks meant for the document pane).
 - On mobile (<820px) there is no overlay: `.app` locks to `100vh/100dvh` and the document pane scrolls inside it, so an open terminal always sits in the viewport at desktop-equivalent height (in-flow inline `terminalPct%`) regardless of article length. Close via the status bar ✕ or the footer toggle. The divider is hidden on mobile.
+- **iOS 26 Liquid Glass**: Safari's floating bottom toolbar overlays web content instead of reserving space, and with `viewport-fit=cover` (app.html) reports the overlay through `env(safe-area-inset-bottom)`. Three strips must keep that much extra room — the document scroll end (`.doc-scroll`), the terminal status bar (✕ lives there), and the in-flow footer. Insets are 0 everywhere else; never remove the `env()` terms when touching mobile layout.
 - The global footer (SvelteKit dashboard toggle + avatars) stays below the window.
 
 ### Navigation Contract

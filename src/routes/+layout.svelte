@@ -228,6 +228,15 @@
 	}
 
 	/* New-build notice (kit's `updated` detection); mono, terminal-flavored. */
+	/* iOS 26's floating Liquid Glass toolbar overlays web content instead of
+	 * reserving space; with viewport-fit=cover (app.html) the overlay area is
+	 * reported through env(safe-area-inset-bottom), so the document end and
+	 * every interactive strip get that much extra room. Elsewhere the inset is
+	 * 0 and nothing moves. */
+	.app > footer {
+		padding-bottom: calc(0.35rem + env(safe-area-inset-bottom, 0px));
+	}
+
 	.update-banner {
 		display: flex;
 		align-items: center;
@@ -464,6 +473,12 @@
 			height: 100dvh;
 		}
 
+		/* The status bar (and its ✕) sits at the viewport bottom on mobile; the
+		 * glass toolbar would sit on top of it — lift it by the overlay inset. */
+		.term-statusbar {
+			padding-bottom: calc(0.14rem + env(safe-area-inset-bottom, 0px));
+		}
+
 		.terminal-shell {
 			margin: 0 0.35rem;
 		}
@@ -478,8 +493,9 @@
 			-webkit-overflow-scrolling: touch;
 		}
 
+		/* last article lines must be able to scroll clear of the glass toolbar */
 		.doc-scroll {
-			padding: 1rem 1rem 2rem;
+			padding: 1rem 1rem calc(2rem + env(safe-area-inset-bottom, 0px));
 		}
 
 		.pane-divider {
