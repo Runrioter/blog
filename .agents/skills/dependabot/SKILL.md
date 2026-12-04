@@ -46,6 +46,43 @@ gh pr merge <n> --squash --delete-branch
 - Merge **one PR at a time**, lowest-risk first; watch for lockfile cascade conflicts (later PRs may need a dependabot rebase after an earlier merge).
 - Never force-push, never merge with failing checks, never use admin-merge to bypass CI.
 
+### Dev-server collision (ENOTEMPTY during `npm ci`) — verified 2026-12-04
+
+`npm ci` wipes `node_modules` with rmdir-based deletes, but a running `vite dev`
+keeps rewriting two spots inside it: `node_modules/.vite/` (dep-optimizer cache +
+the per-project command lock `node_modules/.vite/lock/*.json`) and `node_modules/$app`
+(SvelteKit sync's virtual package — the root tsconfig `extends "$app/tsconfig"`).
+The wipe then fails mid-rmdir with `ENOTEMPTY: directory not empty` — which path
+you hit is a race (observed: `.vite/lock` first, `$app` on retry). Branch
+switches make it worse: checkout rewrites package.json/lock, so vite re-optimizes
+and svelte-kit re-syncs at peak activity — exactly when `npm ci` starts.
+
+- **Preferred: never touch the user's server — verify in a separate worktree.**
+  ```sh
+  git fetch origin pull/<n>/head
+  git worktree add --detach /tmp/dp-<n> FETCH_HEAD
+  cd /tmp/dp-<n> && npm ci && make preflight   # own node_modules; playwright browsers are shared
+  gh pr merge <n> --squash --delete-branch     # merge side is GitHub-side, works from anywhere
+  git worktree remove /tmp/dp-<n> --force
+  ```
+- **If you must stop it in place, the graceful way is SIGTERM** (what bare `kill`
+  sends). Vite's dev server registers `closeServerAndExit` for SIGTERM:
+  `await server.close()` → `process.exit()`, and the exit path releases the command
+  lock. Verified: SIGTERM to the vite PID or to the `npm run dev` wrapper both tear
+  down the whole tree and free port 5173; an orphaned vite (ppid=1) takes a direct
+  SIGTERM on its own PID.
+  ```sh
+  pkill -TERM -f "[v]ite dev"          # the [v] bracket is REQUIRED: a bare
+                                       # pattern also matches the calling shell's
+                                       # own command line (self-match — this once
+                                       # killed the wrong process mid-verification)
+  lsof -ti :5173 | xargs -r kill -TERM # port-based alternative, pattern-proof
+  ```
+- Don't jump to SIGKILL: it skips cleanup. A leftover lock JSON is harmless anyway —
+  the next `vite dev` start deletes locks whose recorded PID is dead
+  (`scanCommandLocks` → `isProcessAlive`), so no manual `rm` of `node_modules/.vite`.
+- After stopping the server to verify, tell the user to restart `npm run dev`.
+
 ## 4. Severe-incompatibility report
 
 When a dependency cannot be adopted without unacceptable disruption:
