@@ -9,5 +9,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/vectors.md' satisfies TocPath,
 		label: '向量：从箭头到有序数字'
+	},
+	{
+		path: 'linear-algebra/span.md' satisfies TocPath,
+		label: '线性组合、张成（span）与基向量'
 	}
 ];

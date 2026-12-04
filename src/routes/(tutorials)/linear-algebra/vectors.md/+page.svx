@@ -288,4 +288,4 @@ a - b        # (-2, 3) 几何：从 b 的终点指向 a 的终点
 整章的排布路线图在系列首页，终端里 `cd linear-algebra` 就能看到；也可以直接 `open vectors.md` 回到本文复习。
 
 - 原视频：[Vectors | Chapter 1, Essence of linear algebra](https://www.3blue1brown.com/lessons/vectors)（3Blue1Brown，含课后 quiz）
-- 下一篇：线性组合、张成与基向量（Linear combinations, span, and basis vectors）
+- 下一篇：[线性组合、张成（span）与基向量](span.md)（Linear combinations, span, and basis vectors）

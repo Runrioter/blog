@@ -41,7 +41,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
-		'/linear-algebra': ['vectors.md'],
+		'/linear-algebra': ['vectors.md', 'span.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -91,7 +91,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/pi-packages':
 			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.',
 		'/linear-algebra/vectors':
-			'Vectors: three readings (arrow / ordered list / abstract), coordinates, addition, scaling.'
+			'Vectors: three readings (arrow / ordered list / abstract), coordinates, addition, scaling.',
+		'/linear-algebra/span':
+			'Linear combinations, span, and basis vectors — what s·v + t·w reaches; dependent vs independent.'
 	},
 	internalRoutes: {
 		home: '',
@@ -139,7 +141,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'pi-packages.md': 'dev/pi-packages.md',
 		'/dev/pi-packages.md': 'dev/pi-packages.md',
 		'vectors.md': 'linear-algebra/vectors.md',
-		'/linear-algebra/vectors.md': 'linear-algebra/vectors.md'
+		'/linear-algebra/vectors.md': 'linear-algebra/vectors.md',
+		'span.md': 'linear-algebra/span.md',
+		'/linear-algebra/span.md': 'linear-algebra/span.md'
 	},
 	helpExamples: [
 		'whoami',

@@ -12,7 +12,7 @@
 		{
 			zh: '线性组合、张成与基向量',
 			en: 'Linear combinations, span, and basis vectors',
-			done: false
+			done: true
 		},
 		{ zh: '线性变换与矩阵', en: 'Linear transformations and matrices', done: false },
 		{ zh: '矩阵乘法即复合变换', en: 'Matrix multiplication as composition', done: false },

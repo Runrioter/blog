@@ -291,3 +291,49 @@ test('terminal opens an article of the new section by name', async ({ page }) =>
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/linear-algebra\/vectors\.md$/);
 });
+
+test('span chapter: lattice collapse, 3D dependence flip, quiz and math', async ({ page }) => {
+	await page.goto('/');
+	// same nav path as the vectors chapter: home → section landing → article
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.getByRole('link', { name: /线性组合、张成/ }).first();
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/span\.md$/);
+
+	// math is real MathML and no bare $ leaks into the rendered page
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('math').count()).toBeGreaterThan(20);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	// SpanPlane: independent by default; the collinear preset collapses the span
+	const plane = page.locator('figure.plane').first();
+	await plane.scrollIntoViewIfNeeded();
+	await expect(plane.locator('.verdict')).toContainText('整个平面');
+	await plane.getByRole('button', { name: '让 w 与 v 共线' }).click();
+	await expect(plane.locator('.verdict')).toContainText('共线');
+	// the s slider drives the highlighted combination readout
+	await plane.locator('input[aria-label="标量 s"]').fill('2');
+	await expect(plane.locator('.readout')).toContainText('s = 2');
+
+	// Span3D: u starts on the sheet (dependent); lifting it out flips the verdict
+	const plane3 = page.locator('figure.plane3d').first();
+	await plane3.scrollIntoViewIfNeeded();
+	await expect(plane3.locator('.verdict')).toContainText('线性相关');
+	await plane3.getByRole('button', { name: '把 u 抬出平面' }).click();
+	await expect(plane3.locator('.verdict')).toContainText('线性无关');
+
+	// the first quiz (which pair spans only a line) still answers correctly
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /w = \(-1, -1\.5\)/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// math + diagrams must not widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
