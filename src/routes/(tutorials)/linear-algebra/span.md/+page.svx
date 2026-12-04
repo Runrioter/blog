@@ -204,4 +204,5 @@
 这一章我们反复在问"能到达哪些点"，答案（张成）总是**过原点的一个平面/直线/空间**。第 3 章换一个更猛的角度：不再问"能到达哪"，而是问**"整个空间被怎样变形了"**——线性变换与矩阵。到那时你会看到，矩阵的每一列，正是标准基向量被变换后的**像**；而"列张成整个空间吗"这个问题，恰好就是这一章的线性无关/相关。
 
 - 原视频：[Linear combinations, span, and basis vectors | Chapter 2, Essence of linear algebra](https://www.3blue1brown.com/lessons/span)（3Blue1Brown，含课后 Questions）
+- 下一章：[线性变换与矩阵](linear-transforms.md)（Linear transformations and matrices）
 - 上一章：[向量：从箭头到有序数字](vectors.md) ｜ 系列首页：终端里 `cd linear-algebra`

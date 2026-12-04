@@ -337,3 +337,50 @@ test('span chapter: lattice collapse, 3D dependence flip, quiz and math', async 
 		})
 	).toBe(0);
 });
+
+test('linear transforms chapter: grid deformation, matrix readout, quiz and math', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.getByRole('link', { name: /线性变换与矩阵/ }).first();
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/linear-transforms\.md$/);
+
+	// math is real MathML and no bare $ leaks into the rendered page
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('math').count()).toBeGreaterThan(40);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const plane = page.locator('figure.plane').first();
+	await plane.scrollIntoViewIfNeeded();
+
+	// the drag handle is focusable and nudges the basis (î' (1,0) → (1,1))
+	await plane.locator('circle.handle').first().focus();
+	await page.keyboard.press('ArrowUp');
+	await expect(plane.locator('.matrix-row')).toContainText('î → (1, 1)');
+
+	// a preset rewrites the matrix columns: 90° rotation → î'(0,1), ĵ'(-1,0)
+	await plane.getByRole('button', { name: '旋转90°' }).click();
+	await expect(plane.locator('.matrix-row')).toContainText('î → (0, 1)');
+	await expect(plane.locator('.matrix-row')).toContainText('ĵ → (-1, 0)');
+
+	// dependent columns collapse the plane → the warning appears
+	await plane.getByRole('button', { name: '压扁(相关)' }).click();
+	await expect(plane.locator('.warn')).toContainText('线性相关');
+
+	// the first quiz (which is NOT linear → translation) answers correctly
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /平移/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// math + the diagram must not widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});

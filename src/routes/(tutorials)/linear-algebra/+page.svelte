@@ -14,7 +14,7 @@
 			en: 'Linear combinations, span, and basis vectors',
 			done: true
 		},
-		{ zh: '线性变换与矩阵', en: 'Linear transformations and matrices', done: false },
+		{ zh: '线性变换与矩阵', en: 'Linear transformations and matrices', done: true },
 		{ zh: '矩阵乘法即复合变换', en: 'Matrix multiplication as composition', done: false },
 		{ zh: '三维空间中的变换', en: 'Three-dimensional transformations', done: false },
 		{ zh: '行列式', en: 'Determinants', done: false },

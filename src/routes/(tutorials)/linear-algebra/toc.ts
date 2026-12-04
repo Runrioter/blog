@@ -13,5 +13,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/span.md' satisfies TocPath,
 		label: '线性组合、张成（span）与基向量'
+	},
+	{
+		path: 'linear-algebra/linear-transforms.md' satisfies TocPath,
+		label: '线性变换与矩阵'
 	}
 ];

@@ -41,7 +41,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
-		'/linear-algebra': ['vectors.md', 'span.md'],
+		'/linear-algebra': ['vectors.md', 'span.md', 'linear-transforms.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -93,7 +93,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/vectors':
 			'Vectors: three readings (arrow / ordered list / abstract), coordinates, addition, scaling.',
 		'/linear-algebra/span':
-			'Linear combinations, span, and basis vectors — what s·v + t·w reaches; dependent vs independent.'
+			'Linear combinations, span, and basis vectors — what s·v + t·w reaches; dependent vs independent.',
+		'/linear-algebra/linear-transforms':
+			'Linear transformations & matrices — columns are where î and ĵ land; drag the grid.'
 	},
 	internalRoutes: {
 		home: '',
@@ -143,7 +145,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'vectors.md': 'linear-algebra/vectors.md',
 		'/linear-algebra/vectors.md': 'linear-algebra/vectors.md',
 		'span.md': 'linear-algebra/span.md',
-		'/linear-algebra/span.md': 'linear-algebra/span.md'
+		'/linear-algebra/span.md': 'linear-algebra/span.md',
+		'linear-transforms.md': 'linear-algebra/linear-transforms.md',
+		'/linear-algebra/linear-transforms.md': 'linear-algebra/linear-transforms.md'
 	},
 	helpExamples: [
 		'whoami',
