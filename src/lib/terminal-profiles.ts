@@ -41,7 +41,12 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
-		'/linear-algebra': ['vectors.md', 'span.md', 'linear-transforms.md'],
+		'/linear-algebra': [
+			'vectors.md',
+			'span.md',
+			'linear-transforms.md',
+			'matrix-multiplication.md'
+		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -95,7 +100,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/span':
 			'Linear combinations, span, and basis vectors — what s·v + t·w reaches; dependent vs independent.',
 		'/linear-algebra/linear-transforms':
-			'Linear transformations & matrices — columns are where î and ĵ land; drag the grid.'
+			'Linear transformations & matrices — columns are where î and ĵ land; drag the grid.',
+		'/linear-algebra/matrix-multiplication':
+			'Matrix multiplication as composition — BA applies A then B; watch the basis journey.'
 	},
 	internalRoutes: {
 		home: '',
@@ -147,7 +154,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'span.md': 'linear-algebra/span.md',
 		'/linear-algebra/span.md': 'linear-algebra/span.md',
 		'linear-transforms.md': 'linear-algebra/linear-transforms.md',
-		'/linear-algebra/linear-transforms.md': 'linear-algebra/linear-transforms.md'
+		'/linear-algebra/linear-transforms.md': 'linear-algebra/linear-transforms.md',
+		'matrix-multiplication.md': 'linear-algebra/matrix-multiplication.md',
+		'/linear-algebra/matrix-multiplication.md': 'linear-algebra/matrix-multiplication.md'
 	},
 	helpExamples: [
 		'whoami',

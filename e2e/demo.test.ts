@@ -384,3 +384,46 @@ test('linear transforms chapter: grid deformation, matrix readout, quiz and math
 		})
 	).toBe(0);
 });
+
+test('matrix multiplication chapter: composition, order swap, quiz and math', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.getByRole('link', { name: /矩阵乘法即复合变换/ }).first();
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/matrix-multiplication\.md$/);
+
+	// math is real MathML and no bare $ leaks into the rendered page
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('math').count()).toBeGreaterThan(40);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const plane = page.locator('figure.plane').first();
+	await plane.scrollIntoViewIfNeeded();
+
+	// default order (rotate then shear): product column 1 = shear·(0,1) = (1,1)
+	await expect(plane.locator('.explain')).toContainText('(1, 1)');
+
+	// the stage slider walks the composition to "complete" — at stage 2 the
+	// intermediate basis-image markers (only rendered then) appear
+	await plane.locator('input[aria-label="复合阶段"]').fill('2');
+	await expect(plane.locator('.mid circle')).toHaveCount(2);
+
+	// swapping the order changes the product — noncommutativity, live
+	await plane.getByRole('button', { name: '先剪切 后旋转' }).click();
+	await expect(plane.locator('.explain')).toContainText('(0, 1)');
+
+	// the first quiz (î after rotate-then-shear → (1,1)) answers correctly
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /\(1, 1\)/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// math + the diagram must not widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});

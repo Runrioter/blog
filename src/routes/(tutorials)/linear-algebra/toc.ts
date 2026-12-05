@@ -17,5 +17,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/linear-transforms.md' satisfies TocPath,
 		label: '线性变换与矩阵'
+	},
+	{
+		path: 'linear-algebra/matrix-multiplication.md' satisfies TocPath,
+		label: '矩阵乘法即复合变换'
 	}
 ];
