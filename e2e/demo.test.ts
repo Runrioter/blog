@@ -51,6 +51,16 @@ test('terminal is hidden by default and toggled by the footer button', async ({ 
 	await expect(page.locator('.terminal-host .xterm-rows > div')).toHaveCount(before);
 });
 
+test('footer badges link to the real official sites', async ({ page }) => {
+	await page.goto('/');
+	// regression guard: this badge once pointed at sveltejs.dev, which does not resolve
+	const badge = page.locator('footer a').filter({ has: page.locator('img[alt="Svelte"]') });
+	await expect(badge).toHaveCount(1);
+	await expect(badge).toHaveAttribute('href', 'https://svelte.dev');
+	await expect(badge).toHaveAttribute('target', '_blank');
+	await expect(badge).toHaveAttribute('rel', /noopener/);
+});
+
 test('clicking a TOC link navigates the document pane and echoes in the terminal', async ({
 	page
 }) => {

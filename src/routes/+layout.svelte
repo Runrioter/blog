@@ -214,7 +214,7 @@
 				· svelte {svelteVersion} · kit {kitVersion}
 			</span>
 		</span>
-		<Avatar logo={svelte} alt="SvelteKit" href="https://sveltejs.dev" />
+		<Avatar logo={svelte} alt="Svelte" href="https://svelte.dev" />
 	</footer>
 </div>
 
