@@ -16,6 +16,7 @@ Purpose: this file is a compact, high-signal summary for coding agents before ma
 
 - Internal template links should satisfy svelte/no-navigation-without-resolve.
 - Use `resolve` from `$app/paths` for route-safe and GitHub Pages-safe navigation (`base` was removed in SvelteKit 3).
+- Dynamic path values must be spread through `resolveArgs()` from `#lib/routes.ts` — `href={resolve(...resolveArgs(item.path))}`. kit 3 types `resolve()` per route, so a `Path`-union value passed straight in breaks `npm run check` once the route count grows.
 - Do not hardcode root-relative paths that can break under BASE_PATH deployment.
 
 ## 3) Content and Layout Conventions

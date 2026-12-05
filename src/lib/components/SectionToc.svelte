@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Path } from '$app/types';
+	import { resolveArgs } from '#lib/routes.ts';
 
 	let {
 		title,
@@ -19,7 +20,7 @@
 	<ul>
 		{#each items as item (item.path)}
 			<li>
-				<a href={resolve(item.path)}>{item.label}</a>
+				<a href={resolve(...resolveArgs(item.path))}>{item.label}</a>
 			</li>
 		{/each}
 	</ul>

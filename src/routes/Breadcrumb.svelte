@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { AppTypes } from '$app/types';
+	import { resolveArgs, type Route } from '#lib/routes.ts';
 
 	/**
 	 * Breadcrumb shown in the terminal title bar (the path-indicator's place).
@@ -24,11 +24,11 @@
 
 	const segments = $derived(routeSegments(page.url.pathname));
 
-	// kit 3's strict generic resolve() doesn't accept a runtime-joined string;
-	// the cast is the helper — `resolve` stays at every call site (the lint
-	// rule requires the imported resolve, not a wrapper, in href/goto).
-	function asRoute(...parts: string[]): ReturnType<AppTypes['Path']> {
-		return parts.filter(Boolean).join('/') as ReturnType<AppTypes['Path']>;
+	// The URL is rebuilt at runtime, so the joined string needs asserting back to a
+	// known route (see #lib/routes.ts for why dynamic values also have to be spread
+	// into resolve(): kit 3 types that parameter one way per route).
+	function asRoute(...parts: string[]): Route {
+		return parts.filter(Boolean).join('/') as Route;
 	}
 
 	// Terminal-side navigation: the doc-pane echo must not fire again.
@@ -36,7 +36,7 @@
 	// every goto, so callers pass unresolved path segments, never hrefs.
 	function navigate(...parts: string[]) {
 		onNavigate();
-		void goto(resolve(asRoute(...parts)));
+		void goto(resolve(...resolveArgs(asRoute(...parts))));
 	}
 </script>
 
@@ -46,7 +46,7 @@
 		<span class="sep" aria-hidden="true">/</span>
 		<a
 			class="crumb"
-			href={resolve(asRoute(...segments.slice(0, i + 1)))}
+			href={resolve(...resolveArgs(asRoute(...segments.slice(0, i + 1))))}
 			onclick={() => navigate(...segments.slice(0, i + 1))}
 		>
 			{segment}

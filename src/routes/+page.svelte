@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Path } from '$app/types';
+	import { resolveArgs } from '#lib/routes.ts';
 	import { tocItems as aiToc } from './(tutorials)/ai/toc';
 	import { tocItems as awsToc } from './(tutorials)/aws/toc';
 	import { tocItems as cssToc } from './(tutorials)/css/toc';
@@ -71,12 +72,12 @@
 
 	{#each sections as section (section.path)}
 		<div class="section">
-			<h3><a href={resolve(section.path)}>{section.name}</a></h3>
+			<h3><a href={resolve(...resolveArgs(section.path))}>{section.name}</a></h3>
 			<p class="section-desc">{section.description}</p>
 			<ul>
 				{#each section.items as item (item.path)}
 					<li>
-						<a href={resolve(item.path)}>{item.label}</a>
+						<a href={resolve(...resolveArgs(item.path))}>{item.label}</a>
 					</li>
 				{/each}
 			</ul>

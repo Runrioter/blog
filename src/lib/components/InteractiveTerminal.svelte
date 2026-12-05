@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import '@xterm/xterm/css/xterm.css';
 	import type { Terminal } from '@xterm/xterm';
+	import { resolveArgs } from '#lib/routes.ts';
 	import { resolvedTheme, xtermPalettes, THEME_CHANGE_EVENT } from '#lib/theme.svelte.ts';
 
 	type FSMap = Record<string, string[]>;
@@ -318,7 +319,7 @@
 
 		const mapped = internalRoutes[target] ?? internalRoutes[resolvePath(target)];
 		if (mapped) {
-			const resolved = resolve(mapped);
+			const resolved = resolve(...resolveArgs(mapped));
 			void goto(resolved);
 			onSelfNavigate();
 			writeLine(`Navigating to ${resolved}`);
