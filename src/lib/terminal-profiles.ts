@@ -45,7 +45,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'vectors.md',
 			'span.md',
 			'linear-transforms.md',
-			'matrix-multiplication.md'
+			'matrix-multiplication.md',
+			'3d-transformations.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -102,7 +103,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/linear-transforms':
 			'Linear transformations & matrices — columns are where î and ĵ land; drag the grid.',
 		'/linear-algebra/matrix-multiplication':
-			'Matrix multiplication as composition — BA applies A then B; watch the basis journey.'
+			'Matrix multiplication as composition — BA applies A then B; watch the basis journey.',
+		'/linear-algebra/3d-transformations':
+			'3D transformations — a 3×3 matrix is where î, ĵ, k̂ land; spin the cube.'
 	},
 	internalRoutes: {
 		home: '',
@@ -156,7 +159,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'linear-transforms.md': 'linear-algebra/linear-transforms.md',
 		'/linear-algebra/linear-transforms.md': 'linear-algebra/linear-transforms.md',
 		'matrix-multiplication.md': 'linear-algebra/matrix-multiplication.md',
-		'/linear-algebra/matrix-multiplication.md': 'linear-algebra/matrix-multiplication.md'
+		'/linear-algebra/matrix-multiplication.md': 'linear-algebra/matrix-multiplication.md',
+		'3d-transformations.md': 'linear-algebra/3d-transformations.md',
+		'/linear-algebra/3d-transformations.md': 'linear-algebra/3d-transformations.md'
 	},
 	helpExamples: [
 		'whoami',

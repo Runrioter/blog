@@ -182,4 +182,5 @@ SR=\begin{bmatrix}1&-1\\1&0\end{bmatrix},\qquad RS=\begin{bmatrix}0&-1\\1&1\end{
 这一章都在二维里打转。第 5 章把镜头抬到**三维空间中的变换**——同样的"追踪基向量"逻辑完全适用，只是多了一个基向量 $`\hat k`$，而旋转不再保持任何平面不动，画面会更壮观。
 
 - 原视频：[Matrix multiplication as composition | Chapter 4, Essence of linear algebra](https://www.3blue1brown.com/lessons/matrix-multiplication)（3Blue1Brown，含课后 quiz）
+- 下一章：[三维空间中的变换](3d-transformations.md)（Three-dimensional linear transformations）
 - 上一章：[线性变换与矩阵](linear-transforms.md) ｜ 系列首页：终端里 `cd linear-algebra`

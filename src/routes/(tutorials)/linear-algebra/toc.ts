@@ -21,5 +21,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/matrix-multiplication.md' satisfies TocPath,
 		label: '矩阵乘法即复合变换'
+	},
+	{
+		path: 'linear-algebra/3d-transformations.md' satisfies TocPath,
+		label: '三维空间中的变换'
 	}
 ];

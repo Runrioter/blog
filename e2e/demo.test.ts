@@ -427,3 +427,47 @@ test('matrix multiplication chapter: composition, order swap, quiz and math', as
 		})
 	).toBe(0);
 });
+
+test('3d transformations chapter: cube presets, matrix readout, quiz and math', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.getByRole('link', { name: /三维空间中的变换/ }).first();
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/3d-transformations\.md$/);
+
+	// math is real MathML and no bare $ leaks into the rendered page
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('math').count()).toBeGreaterThan(20);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.plane3d').first();
+	await fig.scrollIntoViewIfNeeded();
+
+	// squish preset: k̂ collapses to the zero vector (column 3 → 0)
+	await fig.getByRole('button', { name: '压扁到xy平面' }).click();
+	await expect(fig.locator('.readout')).toContainText('k̂ → (0, 0, 0)');
+
+	// rotation about y: î points down
+	await fig.getByRole('button', { name: '绕y轴转90°' }).click();
+	await expect(fig.locator('.readout')).toContainText('î → (0, 0, -1)');
+
+	// the yaw slider is present
+	await expect(fig.locator('input[aria-label="旋转视角"]')).toBeVisible();
+
+	// the first quiz (matrix × vector → (1,-2,0)) answers correctly
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /\(1, -2, 0\)/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// math + the diagram must not widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});

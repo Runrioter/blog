@@ -16,7 +16,7 @@
 		},
 		{ zh: '线性变换与矩阵', en: 'Linear transformations and matrices', done: true },
 		{ zh: '矩阵乘法即复合变换', en: 'Matrix multiplication as composition', done: true },
-		{ zh: '三维空间中的变换', en: 'Three-dimensional transformations', done: false },
+		{ zh: '三维空间中的变换', en: 'Three-dimensional transformations', done: true },
 		{ zh: '行列式', en: 'Determinants', done: false },
 		{
 			zh: '逆矩阵、列空间与零空间',
