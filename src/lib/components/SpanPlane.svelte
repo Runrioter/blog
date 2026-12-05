@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrowHead } from '#lib/vector.ts';
 	/**
 	 * Interactive "span" playground (linear algebra chapter 2): drag two
 	 * vectors and watch the lattice of every linear combination s·v + t·w.
@@ -79,19 +80,6 @@
 				? 'v、w 共线：所有组合塌在同一条过原点的直线上'
 				: 'v、w 不共线：组合可以到达整个平面'
 	);
-
-	/** Arrowhead triangle for a tip at (tx, ty) pointing along (dx, dy). */
-	function head(tx: number, ty: number, dx: number, dy: number): string {
-		const len = Math.hypot(dx, dy);
-		if (len < 1e-6) return '';
-		const ux = dx / len;
-		const uy = dy / len;
-		const hl = unit * 0.5;
-		const hw = unit * 0.21;
-		const bx = tx - ux * hl;
-		const by = ty - uy * hl;
-		return `${tx},${ty} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`;
-	}
 
 	const clamp = (n: number) => Math.max(-grid, Math.min(grid, Math.round(n)));
 
@@ -268,10 +256,7 @@
 					stroke="currentColor"
 					stroke-width="3"
 				/>
-				<polygon
-					points={head(px(v.x), py(v.y), px(v.x) - px(0), py(v.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, v.x, v.y, unit, SIZE)} fill="currentColor" />
 				<text
 					x={px(v.x) + unit * 0.55}
 					y={py(v.y) + unit * 0.7}
@@ -301,10 +286,7 @@
 					stroke="currentColor"
 					stroke-width="3"
 				/>
-				<polygon
-					points={head(px(w.x), py(w.y), px(w.x) - px(0), py(w.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, w.x, w.y, unit, SIZE)} fill="currentColor" />
 				<text
 					x={px(w.x) + unit * 0.55}
 					y={py(w.y) + unit * 0.7}
@@ -339,10 +321,7 @@
 			<!-- highlighted combination s·v + t·w -->
 			<g class="combo">
 				<line x1={px(0)} y1={py(0)} x2={px(combo.x)} y2={py(combo.y)} stroke-width="3.2" />
-				<polygon
-					points={head(px(combo.x), py(combo.y), px(combo.x) - px(0), py(combo.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, combo.x, combo.y, unit, SIZE)} fill="currentColor" />
 				<circle cx={px(combo.x)} cy={py(combo.y)} r="4" fill="currentColor" />
 				<text
 					x={px(combo.x) + unit * 0.45}

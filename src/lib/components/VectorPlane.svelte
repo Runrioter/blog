@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrowHead } from '#lib/vector.ts';
 	/**
 	 * Interactive 2D plane for the linear algebra chapters: drag (or arrow-key)
 	 * a vector's tip and watch its coordinates, the tip-to-tail sum, or a scalar
@@ -62,19 +63,6 @@
 
 	function moveTo(i: number, x: number, y: number) {
 		pts[i] = { ...pts[i], x: snap(x), y: snap(y) };
-	}
-
-	/** Arrowhead triangle for a tip at (tx, ty) pointing along (dx, dy). */
-	function head(tx: number, ty: number, dx: number, dy: number): string {
-		const len = Math.hypot(dx, dy);
-		if (len < 1e-6) return '';
-		const ux = dx / len;
-		const uy = dy / len;
-		const hl = unit * 0.5; // head length
-		const hw = unit * 0.21; // head half width
-		const bx = tx - ux * hl;
-		const by = ty - uy * hl;
-		return `${tx},${ty} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`;
 	}
 
 	function fromPointer(event: PointerEvent) {
@@ -208,12 +196,7 @@
 							stroke-dasharray="7 6"
 						/>
 						<polygon
-							points={head(
-								px(total().x),
-								py(total().y),
-								px(total().x) - px(a().x),
-								py(total().y) - py(a().y)
-							)}
+							points={arrowHead(a().x, a().y, total().x, total().y, unit, SIZE)}
 							fill="currentColor"
 						/>
 					</g>
@@ -238,15 +221,7 @@
 						stroke="currentColor"
 						stroke-width="3.4"
 					/>
-					<polygon
-						points={head(
-							px(total().x),
-							py(total().y),
-							px(total().x) - px(0),
-							py(total().y) - py(0)
-						)}
-						fill="currentColor"
-					/>
+					<polygon points={arrowHead(0, 0, total().x, total().y, unit, SIZE)} fill="currentColor" />
 					<text
 						x={px(total().x) + unit * 0.45}
 						y={py(total().y) - unit * 0.4}
@@ -289,12 +264,7 @@
 						stroke-width="3.4"
 					/>
 					<polygon
-						points={head(
-							px(scaled().x),
-							py(scaled().y),
-							px(scaled().x) - px(0),
-							py(scaled().y) - py(0)
-						)}
+						points={arrowHead(0, 0, scaled().x, scaled().y, unit, SIZE)}
 						fill="currentColor"
 					/>
 				</g>
@@ -310,10 +280,7 @@
 						stroke="currentColor"
 						stroke-width="3"
 					/>
-					<polygon
-						points={head(px(v.x), py(v.y), px(v.x) - px(0), py(v.y) - py(0))}
-						fill="currentColor"
-					/>
+					<polygon points={arrowHead(0, 0, v.x, v.y, unit, SIZE)} fill="currentColor" />
 					<text
 						x={px(v.x) + unit * 0.55}
 						y={py(v.y) + unit * 0.7}

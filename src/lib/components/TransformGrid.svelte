@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrowHead } from '#lib/vector.ts';
 	/**
 	 * The centerpiece of linear algebra chapter 3: a 2D linear transformation
 	 * visualizer. Drag the images of the basis vectors î (blue) and ĵ (green);
@@ -93,18 +94,6 @@
 			.map((p) => `${px(p.x)},${py(p.y)}`)
 			.join(' ')
 	);
-
-	function head(tx: number, ty: number, dx: number, dy: number): string {
-		const len = Math.hypot(dx, dy);
-		if (len < 1e-6) return '';
-		const ux = dx / len;
-		const uy = dy / len;
-		const hl = unit * 0.5;
-		const hw = unit * 0.21;
-		const bx = tx - ux * hl;
-		const by = ty - uy * hl;
-		return `${tx},${ty} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`;
-	}
 
 	const clamp = (n: number) => Math.max(-grid, Math.min(grid, Math.round(n)));
 
@@ -217,10 +206,7 @@
 					stroke="currentColor"
 					stroke-width="2.6"
 				/>
-				<polygon
-					points={head(px(Lv.x), py(Lv.y), px(Lv.x) - px(0), py(Lv.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, Lv.x, Lv.y, unit, SIZE)} fill="currentColor" />
 			</g>
 
 			<!-- original basis (faint reference) -->
@@ -239,10 +225,7 @@
 					stroke="currentColor"
 					stroke-width="3"
 				/>
-				<polygon
-					points={head(px(ip.x), py(ip.y), px(ip.x) - px(0), py(ip.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, ip.x, ip.y, unit, SIZE)} fill="currentColor" />
 				<text
 					x={px(ip.x) + unit * 0.5}
 					y={py(ip.y) + unit * 0.65}
@@ -274,10 +257,7 @@
 					stroke="currentColor"
 					stroke-width="3"
 				/>
-				<polygon
-					points={head(px(jp.x), py(jp.y), px(jp.x) - px(0), py(jp.y) - py(0))}
-					fill="currentColor"
-				/>
+				<polygon points={arrowHead(0, 0, jp.x, jp.y, unit, SIZE)} fill="currentColor" />
 				<text
 					x={px(jp.x) + unit * 0.5}
 					y={py(jp.y) + unit * 0.65}
