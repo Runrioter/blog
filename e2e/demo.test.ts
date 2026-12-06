@@ -674,3 +674,74 @@ test('inverses chapter: column space, null space and the three solution outcomes
 		})
 	).toBe(0);
 });
+test('cross products chapter: the duality readout agrees and the sine factor is the area', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.locator('a[href$="cross-products.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/cross-products\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('叉积');
+
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.plane3d').first();
+	await fig.scrollIntoViewIfNeeded();
+	const readout = fig.locator('.readout');
+
+	// rest state: θ=60°, |w|=2, so the cell area is |v||w|sinθ = 2·2·(√3/2)
+	await expect(readout).toContainText('v = (2, 0, 0)');
+	await expect(readout).toContainText('w = (1, 1.73, 0)');
+	await expect(readout).toContainText('v×w = (0, 0, 3.46)');
+	await expect(readout).toContainText('面积 = |v×w| = 3.46');
+	await expect(readout).toContainText('∠(v,w) = 60° · |v||w|·sin∠ = 3.46（等于上面的面积）');
+	// perpendicular to both inputs, always
+	await expect(readout).toContainText('v·(v×w) = 0 · w·(v×w) = 0');
+
+	// the duality claim: x·(v × w) and det[v w x] are computed independently and agree
+	await fig.getByRole('button', { name: 'w 抬起 45°' }).click();
+	// lifting w out of the ground plane opens the real angle past the 60° azimuth
+	await expect(readout).toContainText('∠(v,w) = 69.3°');
+	const dual = await readout.innerText();
+	const pair = /x·\(v×w\) = (-?[\d.]+) = det\[v w x\] = (-?[\d.]+)/.exec(dual);
+	expect(pair).not.toBeNull();
+	const [dotSide, detSide] = [Number(pair![1]), Number(pair![2])];
+	expect(detSide).not.toBe(0); // a genuinely three-dimensional box, not a trivial zero
+	expect(dotSide).toBeCloseTo(detSide, 2);
+
+	// anti-commutativity: swapping the inputs flips the arrow but keeps the area
+	await fig.getByRole('button', { name: 'θ=90°（面积最大）' }).click();
+	await expect(readout).toContainText('v×w = (0, 0, 4)');
+	const swap = fig.getByRole('button', { name: '交换 v、w' });
+	await expect(swap).toHaveAttribute('aria-pressed', 'false');
+	await swap.click();
+	await expect(swap).toHaveAttribute('aria-pressed', 'true');
+	await expect(readout).toContainText('v×w = (0, 0, -4)');
+	await expect(readout).toContainText('面积 = |v×w| = 4');
+
+	// parallel inputs collapse the cross product to zero, with the reason spelled out
+	await fig.getByRole('button', { name: '两向量平行' }).click();
+	await expect(readout).toContainText('v×w = (0, 0, 0)');
+	await expect(fig).toContainText('叉积只能是零向量');
+
+	// first quiz
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '(-3, 6, -3)' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: sliders, the three-component formulas and the readout must not force sideways scroll
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});

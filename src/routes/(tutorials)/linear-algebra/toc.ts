@@ -33,5 +33,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/inverses.md' satisfies TocPath,
 		label: '逆矩阵、列空间与零空间'
+	},
+	{
+		path: 'linear-algebra/cross-products.md' satisfies TocPath,
+		label: '叉积'
 	}
 ];

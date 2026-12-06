@@ -53,7 +53,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'matrix-multiplication.md',
 			'3d-transformations.md',
 			'determinants.md',
-			'inverses.md'
+			'inverses.md',
+			'cross-products.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -118,7 +119,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/determinants':
 			'The determinant — one number for how much area a transform stretches; ad − bc, and why 0 means squashed.',
 		'/linear-algebra/inverses':
-			'Inverses, column space and null space — rank, nullity, and why Ax = b has one, infinitely many, or no solutions.'
+			'Inverses, column space and null space — rank, nullity, and why Ax = b has one, infinitely many, or no solutions.',
+		'/linear-algebra/cross-products':
+			'Cross products in the light of duality — x · (v × w) is a determinant, so the weird formula writes itself.'
 	},
 	internalRoutes: {
 		home: '',
@@ -180,7 +183,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'determinants.md': 'linear-algebra/determinants.md',
 		'/linear-algebra/determinants.md': 'linear-algebra/determinants.md',
 		'inverses.md': 'linear-algebra/inverses.md',
-		'/linear-algebra/inverses.md': 'linear-algebra/inverses.md'
+		'/linear-algebra/inverses.md': 'linear-algebra/inverses.md',
+		'cross-products.md': 'linear-algebra/cross-products.md',
+		'/linear-algebra/cross-products.md': 'linear-algebra/cross-products.md'
 	},
 	helpExamples: [
 		'whoami',

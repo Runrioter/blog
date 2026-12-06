@@ -24,7 +24,7 @@
 			done: true
 		},
 		{ zh: '点积与对偶', en: 'Dot products and duality', done: false },
-		{ zh: '叉积', en: 'Cross products', done: false },
+		{ zh: '叉积', en: 'Cross products', done: true },
 		{ zh: '基变换', en: 'Change of basis', done: false },
 		{ zh: '特征向量与特征值', en: 'Eigenvectors and eigenvalues', done: false },
 		{ zh: '抽象向量空间', en: 'Abstract vector spaces (But what is a vector?)', done: false }
