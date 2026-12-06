@@ -2,8 +2,10 @@
 /**
  * Reusable Playwright probe for the blog preview server.
  *
- * The site must already be served: `npm run preview -- --port 4173`
+ * The site must already be served: `npm run preview -- --port 4199`
  * (run `npm run build` first — preview refuses to start without a build).
+ * Use a scratch port and pass it with --port: 5173/4173 belong to whatever the
+ * user has running, and probing there disturbs their session.
  *
  * Usage:
  *   node shot.mjs --url /ai/basics --screenshot /tmp/shot.png \
@@ -45,7 +47,8 @@ const page = await browser.newPage({
 });
 page.on('pageerror', (e) => console.log('pageerror:', e.message));
 
-const resp = await page.goto(`http://localhost:4173${target}`, { waitUntil: 'networkidle' });
+const port = once('--port', '4173');
+const resp = await page.goto(`http://localhost:${port}${target}`, { waitUntil: 'networkidle' });
 const status = resp?.status();
 console.log(`goto ${target} → ${status ?? 'no response'}`);
 if (!resp || status >= 400) {

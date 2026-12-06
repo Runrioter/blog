@@ -227,4 +227,8 @@ Testing this needs a **preview** build (polling and `updated.check()` are hard-d
 - A keyed `fade` (140ms) leaves the outgoing route in the DOM after navigation — filter, don't assume single-match.
 - Wait for the terminal content (`.terminal-host .xterm-rows > div`) before any terminal interaction; type speed ~10ms.
 - Hover/focus affordances: assert with `toHaveCSS` / computed style, not screenshots.
+- Reach `.md` article routes by **clicking**, never `page.goto('/x.md')`: `vite preview` derives the
+  response `content-type` from the request pathname, so prerendered `x.md.html` is served as
+  `text/markdown` and Chromium shows HTML source instead of the page (kit bug; upstream PR
+  sveltejs/kit#17946). Production (GitHub Pages) serves those URLs correctly as `text/html`.
 - Test timeout is 20s (`playwright.config.ts`).
