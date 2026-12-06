@@ -6,6 +6,7 @@
 	import InteractiveTerminal from '#lib/components/InteractiveTerminal.svelte';
 	import { shellTerminalProfile } from '#lib/terminal-profiles.ts';
 	import svelte from '#lib/images/svelte-logo.svg';
+	import github from '#lib/images/github.svg';
 	import SvelteKitDashboard from '#lib/components/SvelteKitDashboard.svelte';
 	import { page, updated } from '$app/state';
 	import { beforeNavigate } from '$app/navigation';
@@ -215,6 +216,12 @@
 			</span>
 		</span>
 		<Avatar logo={svelte} alt="Svelte" href="https://svelte.dev" />
+		<Avatar
+			logo={github}
+			alt="Runrioter's Blog"
+			href="https://github.com/Runrioter/blog"
+			invertOnDark
+		/>
 	</footer>
 </div>
 

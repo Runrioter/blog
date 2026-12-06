@@ -1,7 +1,5 @@
 <script lang="ts">
 	import avatar from '#lib/images/avatar.png';
-	import github from '#lib/images/github.svg';
-	import Avatar from '#lib/components/Avatar.svelte';
 	import RotatableAvatar from '#lib/components/RotatableAvatar.svelte';
 	import { getTheme, setTheme, type ThemeChoice } from '#lib/theme.svelte.ts';
 
@@ -51,13 +49,6 @@
 				</button>
 			{/each}
 		</div>
-
-		<Avatar
-			logo={github}
-			alt="Runrioter's Blog"
-			href="https://github.com/Runrioter/blog"
-			invertOnDark
-		/>
 	</div>
 </header>
 

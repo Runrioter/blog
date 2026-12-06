@@ -85,6 +85,14 @@ test('footer badges link to the real official sites', async ({ page }) => {
 	await expect(badge).toHaveAttribute('href', 'https://svelte.dev');
 	await expect(badge).toHaveAttribute('target', '_blank');
 	await expect(badge).toHaveAttribute('rel', /noopener/);
+
+	// the repository mark moved out of the top bar and sits right of the Svelte badge
+	const links = page.locator('footer a');
+	await expect(links).toHaveCount(2);
+	await expect(links.nth(0)).toHaveAttribute('href', 'https://svelte.dev');
+	await expect(links.nth(1)).toHaveAttribute('href', 'https://github.com/Runrioter/blog');
+	await expect(links.nth(1)).toHaveAttribute('rel', /noopener/);
+	await expect(page.locator('header a')).toHaveCount(0);
 });
 
 test('clicking a TOC link navigates the document pane and echoes in the terminal', async ({
