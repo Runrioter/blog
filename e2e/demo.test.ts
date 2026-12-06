@@ -93,6 +93,23 @@ test('footer badges link to the real official sites', async ({ page }) => {
 	await expect(links.nth(1)).toHaveAttribute('href', 'https://github.com/Runrioter/blog');
 	await expect(links.nth(1)).toHaveAttribute('rel', /noopener/);
 	await expect(page.locator('header a')).toHaveCount(0);
+
+	// the repository mark rides the bottom-right corner, it is not part of the centred group
+	const geometry = await page.evaluate(() => {
+		const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+		const bar = box('.footer-bar');
+		const main = box('.footer-main');
+		const repo = box('.footer-repo');
+		return {
+			repoRightGap: Math.round(bar.right - repo.right),
+			repoCentreOffset: Math.round(repo.left + repo.width / 2 - (bar.left + bar.width / 2)),
+			mainOffCentre: Math.round(main.left + main.width / 2 - (bar.left + bar.width / 2))
+		};
+	});
+	// flush right, clearly off centre — and moving it must not nudge the centred group
+	expect(geometry.repoRightGap).toBeLessThanOrEqual(1);
+	expect(geometry.repoCentreOffset).toBeGreaterThan(100);
+	expect(Math.abs(geometry.mainOffCentre)).toBeLessThan(2);
 });
 
 test('clicking a TOC link navigates the document pane and echoes in the terminal', async ({

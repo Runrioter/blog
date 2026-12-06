@@ -207,21 +207,25 @@
 		</div>
 	</section>
 
-	<footer class="flex w-full items-center justify-center gap-3">
-		<SvelteKitDashboard active={terminalVisible} onclick={toggleTerminal} />
-		<span class="build-info" aria-label="Build information">
-			v{__APP_VERSION__}
-			<span class="build-info-runtime hidden md:inline">
-				· svelte {svelteVersion} · kit {kitVersion}
+	<footer class="footer-bar">
+		<div class="footer-main">
+			<SvelteKitDashboard active={terminalVisible} onclick={toggleTerminal} />
+			<span class="build-info" aria-label="Build information">
+				v{__APP_VERSION__}
+				<span class="build-info-runtime hidden md:inline">
+					· svelte {svelteVersion} · kit {kitVersion}
+				</span>
 			</span>
-		</span>
-		<Avatar logo={svelte} alt="Svelte" href="https://svelte.dev" />
-		<Avatar
-			logo={github}
-			alt="Runrioter's Blog"
-			href="https://github.com/Runrioter/blog"
-			invertOnDark
-		/>
+			<Avatar logo={svelte} alt="Svelte" href="https://svelte.dev" />
+		</div>
+		<div class="footer-repo">
+			<Avatar
+				logo={github}
+				alt="Runrioter's Blog"
+				href="https://github.com/Runrioter/blog"
+				invertOnDark
+			/>
+		</div>
 	</footer>
 </div>
 
@@ -461,6 +465,29 @@
 
 	footer {
 		padding-bottom: 0.35rem;
+	}
+
+	/* The toggle, build stamp and Svelte badge stay dead centre while the repository
+	   mark rides the right edge; 1fr / auto / 1fr keeps the centre group truly centred
+	   instead of nudging it left, and nothing leaves the flow (mobile safe-area padding
+	   on .app > footer keeps applying). */
+	.footer-bar {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		width: 100%;
+	}
+
+	.footer-main {
+		grid-column: 2;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.footer-repo {
+		grid-column: 3;
+		justify-self: end;
 	}
 
 	.build-info {
