@@ -21,7 +21,7 @@
 		{
 			zh: '逆矩阵、列空间与零空间',
 			en: 'Inverse matrices, column space and null space',
-			done: false
+			done: true
 		},
 		{ zh: '点积与对偶', en: 'Dot products and duality', done: false },
 		{ zh: '叉积', en: 'Cross products', done: false },

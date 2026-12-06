@@ -52,7 +52,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'linear-transforms.md',
 			'matrix-multiplication.md',
 			'3d-transformations.md',
-			'determinants.md'
+			'determinants.md',
+			'inverses.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -115,7 +116,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/3d-transformations':
 			'3D transformations — a 3×3 matrix is where î, ĵ, k̂ land; spin the cube.',
 		'/linear-algebra/determinants':
-			'The determinant — one number for how much area a transform stretches; ad − bc, and why 0 means squashed.'
+			'The determinant — one number for how much area a transform stretches; ad − bc, and why 0 means squashed.',
+		'/linear-algebra/inverses':
+			'Inverses, column space and null space — rank, nullity, and why Ax = b has one, infinitely many, or no solutions.'
 	},
 	internalRoutes: {
 		home: '',
@@ -175,7 +178,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'3d-transformations.md': 'linear-algebra/3d-transformations.md',
 		'/linear-algebra/3d-transformations.md': 'linear-algebra/3d-transformations.md',
 		'determinants.md': 'linear-algebra/determinants.md',
-		'/linear-algebra/determinants.md': 'linear-algebra/determinants.md'
+		'/linear-algebra/determinants.md': 'linear-algebra/determinants.md',
+		'inverses.md': 'linear-algebra/inverses.md',
+		'/linear-algebra/inverses.md': 'linear-algebra/inverses.md'
 	},
 	helpExamples: [
 		'whoami',

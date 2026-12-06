@@ -29,5 +29,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/determinants.md' satisfies TocPath,
 		label: '行列式'
+	},
+	{
+		path: 'linear-algebra/inverses.md' satisfies TocPath,
+		label: '逆矩阵、列空间与零空间'
 	}
 ];

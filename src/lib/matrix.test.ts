@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { apply2, det2, detPresets, type Mat2 } from './matrix';
+import {
+	apply2,
+	det2,
+	detPresets,
+	dimension,
+	inv2,
+	solve2,
+	solveSystem,
+	nullSpace,
+	columnSpace,
+	reduce,
+	solverPresets,
+	type Mat2,
+	type Vec2
+} from './matrix';
 
 describe('det2', () => {
 	it('leaves area alone for rotations and shears', () => {
@@ -107,3 +121,270 @@ describe('detPresets', () => {
 		});
 	});
 });
+
+describe('inv2 / solve2', () => {
+	it('undoes the transformation exactly', () => {
+		const matrices: Mat2[] = [
+			[
+				[1, 0],
+				[0, 1]
+			],
+			[
+				[0, 1],
+				[-1, 0]
+			],
+			[
+				[3, 0],
+				[1, 2]
+			],
+			[
+				[1, 0],
+				[1, 1]
+			]
+		];
+		for (const m of matrices) {
+			const inverse = inv2(m);
+			expect(inverse).not.toBeNull();
+			const back = apply2(inverse!, apply2(m, [2, -5]));
+			expect(back[0]).toBeCloseTo(2);
+			expect(back[1]).toBeCloseTo(-5);
+		}
+	});
+
+	it('refuses to invent an inverse for a collapsed transformation', () => {
+		expect(
+			inv2([
+				[1, 0],
+				[0, 0]
+			])
+		).toBeNull(); // projection onto the x axis
+		expect(
+			inv2([
+				[0, 0],
+				[0, 0]
+			])
+		).toBeNull();
+		expect(
+			solve2(
+				[
+					[1, 0],
+					[2, 0]
+				],
+				[1, 2]
+			)
+		).toBeNull();
+	});
+});
+
+describe('columnSpace', () => {
+	it('is the whole plane exactly when the determinant survives', () => {
+		expect(
+			columnSpace([
+				[3, 0],
+				[1, 2]
+			])
+		).toEqual({ kind: 'plane' });
+	});
+
+	it('falls back to a line spanned by whichever column is non-zero', () => {
+		expect(
+			columnSpace([
+				[1, 0],
+				[2, 0]
+			])
+		).toEqual({ kind: 'line', direction: [1, 0] });
+		// first column is zero → the second one carries the span (3, 6) → (1, 2)
+		expect(
+			columnSpace([
+				[0, 0],
+				[3, 6]
+			])
+		).toEqual({ kind: 'line', direction: [1, 2] });
+	});
+
+	it('shrinks to a point for the zero matrix', () => {
+		expect(
+			columnSpace([
+				[0, 0],
+				[0, 0]
+			])
+		).toEqual({ kind: 'point' });
+	});
+});
+
+describe('nullSpace', () => {
+	it('is trivial exactly when nothing is swallowed', () => {
+		expect(
+			nullSpace([
+				[0, 1],
+				[-1, 0]
+			])
+		).toEqual({ kind: 'trivial' });
+	});
+
+	it('points along a direction the transformation kills', () => {
+		// projection onto x: the whole y axis lands on zero
+		expect(
+			nullSpace([
+				[1, 0],
+				[0, 0]
+			])
+		).toEqual({ kind: 'line', direction: [0, 1] });
+		// columns (1,0) and (2,0): (2,-1) is killed — 2·(1,0) + (-1)·(2,0) = 0
+		const kernel = nullSpace([
+			[1, 0],
+			[2, 0]
+		]);
+		expect(kernel.kind).toBe('line');
+		if (kernel.kind === 'line') {
+			expect(
+				apply2(
+					[
+						[1, 0],
+						[2, 0]
+					],
+					kernel.direction
+				)
+			).toEqual([0, 0]);
+		}
+	});
+
+	it('is the whole plane for the zero matrix', () => {
+		expect(
+			nullSpace([
+				[0, 0],
+				[0, 0]
+			])
+		).toEqual({ kind: 'plane' });
+	});
+});
+
+describe('dimension', () => {
+	it('keeps rank plus nullity at two — rank–nullity for 2×2', () => {
+		const battery: Mat2[] = [
+			[
+				[1, 0],
+				[0, 1]
+			],
+			[
+				[2, 0],
+				[0, 3]
+			],
+			[
+				[1, 0],
+				[1, 1]
+			],
+			[
+				[-1, 0],
+				[0, 1]
+			],
+			[
+				[1, 0],
+				[2, 0]
+			],
+			[
+				[1, 0],
+				[0, 0]
+			],
+			[
+				[0, 0],
+				[3, 6]
+			],
+			[
+				[0, 0],
+				[0, 0]
+			]
+		];
+		for (const m of battery) {
+			expect(dimension(columnSpace(m)) + dimension(nullSpace(m))).toBe(2);
+		}
+	});
+});
+
+describe('solveSystem', () => {
+	it('returns the single preimage when the matrix is invertible', () => {
+		// stored column-first: columns (1,2) and (3,4), i.e. x₁ + 3x₂ = 3 and 2x₁ + 4x₂ = 5
+		const m: Mat2 = [
+			[1, 2],
+			[3, 4]
+		];
+		const sol = solveSystem(m, [3, 5]);
+		expect(sol).toEqual({ kind: 'unique', x: [1.5, 0.5] });
+		if (sol.kind === 'unique') expect(apply2(m, sol.x)).toEqual([3, 5]);
+	});
+
+	it('shows the whole solution line when the system is under-determined', () => {
+		// both columns ride the x axis, so only targets on that line are reachable
+		const m: Mat2 = [
+			[1, 0],
+			[2, 0]
+		];
+		const sol = solveSystem(m, [3, 0]);
+		if (sol.kind !== 'line') throw new Error(`expected a solution line, got ${sol.kind}`);
+		expect(apply2(m, sol.particular)).toEqual([3, 0]);
+		// sliding along the null space keeps you on the same output
+		const slid: Vec2 = [sol.particular[0] + sol.direction[0], sol.particular[1] + sol.direction[1]];
+		expect(apply2(m, slid)[0]).toBeCloseTo(3);
+		expect(apply2(m, slid)[1]).toBeCloseTo(0);
+	});
+
+	it('says plainly when b is out of reach', () => {
+		expect(
+			solveSystem(
+				[
+					[1, 0],
+					[0, 0]
+				],
+				[0, 2]
+			)
+		).toEqual({ kind: 'none' });
+		expect(
+			solveSystem(
+				[
+					[0, 0],
+					[0, 0]
+				],
+				[1, 1]
+			)
+		).toEqual({ kind: 'none' });
+	});
+
+	it('says every input works when everything maps to zero', () => {
+		expect(
+			solveSystem(
+				[
+					[0, 0],
+					[0, 0]
+				],
+				[0, 0]
+			)
+		).toEqual({ kind: 'plane' });
+	});
+});
+
+describe('reduce', () => {
+	it('canonicalises direction vectors for the readout', () => {
+		expect(reduce([-2, 4])).toEqual([1, -2]);
+		expect(reduce([0, -3])).toEqual([0, 1]);
+		expect(reduce([3, 6])).toEqual([1, 2]);
+	});
+});
+
+describe('solverPresets', () => {
+	it('covers both solvable families and both failure modes', () => {
+		const kinds = detKindSummary();
+		expect(kinds.get('恒等')).toBe('unique');
+		expect(kinds.get('剪切')).toBe('unique');
+		expect(kinds.get('投影到x轴')).toBe('line-or-none');
+		expect(kinds.get('两列重合')).toBe('line-or-none');
+	});
+});
+
+function detKindSummary(): Map<string, string> {
+	const out = new Map<string, string>();
+	for (const preset of solverPresets) {
+		const invertible = inv2(preset.matrix) !== null;
+		out.set(preset.label, invertible ? 'unique' : 'line-or-none');
+	}
+	return out;
+}

@@ -603,3 +603,74 @@ test('determinants chapter: the demo reads determinants and presets drive it', a
 		})
 	).toBe(0);
 });
+test('inverses chapter: column space, null space and the three solution outcomes', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	const chapter = page.locator('a[href$="inverses.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/inverses\.md$/);
+
+	// the fading-out section TOC is still mounted for a moment — wait until only this page remains
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('逆矩阵、列空间与零空间');
+	await expect(page.getByRole('heading', { name: /3 个方程 2 个未知数/ })).toBeVisible();
+
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.solver').first();
+	await fig.scrollIntoViewIfNeeded();
+	const statements = fig.locator('.statements');
+
+	// identity: full column space, trivial null space, one preimage for every b
+	await expect(statements).toContainText('列空间 = 整个平面（秩 2）');
+	await expect(statements).toContainText('零空间 = 只有原点');
+	await expect(statements).toContainText('A x = b 有唯一解 x = (3, 2)');
+	await expect(fig.locator('.readout')).toContainText('det = 1');
+	await expect(statements).toContainText('秩 + 零度 = 2（对 2×2 永远是 2）');
+
+	// projection: rank drops, the null space is a line, and b=(3,2) is out of reach
+	await fig.getByRole('button', { name: '投影到x轴' }).click();
+	await expect(statements).toContainText('列空间 = 沿 (1, 0) 的直线（秩 1）');
+	await expect(statements).toContainText('零空间 = 沿 (0, 1) 的直线被吞成 0（零度 1）');
+	await expect(statements).toContainText('A x = b 无解：b 不在列空间里');
+	// SVG shapes report as "hidden" to Playwright, so assert on the element itself:
+	// the wide accent band is the column space, the dashed line is the null space
+	await expect(fig.locator('polyline.column-space-line')).toHaveCount(1);
+	await expect(fig.locator('polyline.column-space-line')).toHaveCSS('stroke-width', '7px');
+	await expect(fig.locator('polyline.null-space-line')).toHaveCount(1);
+	// a collapsed plane draws no transformed lattice, only the column-space band
+	expect(await fig.locator('polyline:not(.column-space-line):not(.null-space-line)').count()).toBe(
+		0
+	);
+
+	// nudge b back onto the column space (third handle, two steps down) → infinitely many
+	const targetHandle = fig.locator('circle[role="button"]').nth(2);
+	await targetHandle.focus();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await expect(fig.locator('.readout')).toContainText('b = (3, 0)');
+	await expect(statements).toContainText('A x = b 有无穷多解：特解 (3, 0) + t·(0, 1)');
+
+	// first quiz: the singular matrix is [2, 4; 0, 0]
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '[2, 4; 0, 0]' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: the demo, the rank/nullity statements and every display formula must fit a
+	// 390px pane (a wide \text{} in an equivalence once pushed the pane into sideways scroll)
+	await page.setViewportSize({ width: 390, height: 844 });
+	await fig.getByRole('button', { name: '两列重合' }).click();
+	await expect(statements).toContainText('无穷多解');
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
