@@ -117,6 +117,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 ## Content and Tutorial Layout Conventions
 
 - Tutorials are grouped under `src/routes/(tutorials)` (route group — no URL segment).
+- **Component props are Svelte attribute templates, not plain text.** A raw `{` or `}` inside `caption="…"` / `explain="…"` becomes an expression and fails the _build_ (js_parse_error, invisible to `npm run check`); an ASCII double quote ends the attribute early. Write sets as 「1, x, x²」 / `e^(kx)` and use 「」 for quotes inside props.
 - Math is enabled via the temml renderer registered in `vite.config.ts` (ships with mdsvex; pure MathML, no client runtime). mdsvex syntax is NOT plain LaTeX dollars: inline math is a dollar-wrapped code span ``$`O(n^2)`$``, display math is a code fence with info `math`. Bare `$…$` stays literal text — do not "fix" prose that relies on that (shell `$VAR` prose outside code spans would be safe anyway, but re-check when adding dollar-heavy content).
 - Prose content for `ai`/`aws`/`dev`/`linear-algebra` is **generated** from the Obsidian vault in `content/` (git-ignored) via `npm run content:sync` — edit the source notes there, never the generated `+page.svx`/`toc.ts`. See `docs/content-workflow.md`.
 - Vault transformations are **code-aware**: `[[wikilinks]]`, `![[embeds]]` and callouts are rewritten in prose only — fenced blocks and inline code spans stay literal (`scripts/markdown-code.ts`). Quote real code verbatim (SvelteKit's `[[...slug]]`, TS template-literal types); never distort an example to avoid the parser.
@@ -224,6 +225,7 @@ Testing this needs a **preview** build (polling and `updated.check()` are hard-d
 ## E2E Locator Patterns
 
 - `getByRole('link', { name })` matches _substring_ names and can match several nodes — disambiguate with `.first()` or `filter({ hasText })`.
+- `Quiz.svelte` option buttons carry a letter prefix in their accessible name (`A 6`), so never pass `exact: true` to `getByRole('button', { name })` for an option.
 - A keyed `fade` (140ms) leaves the outgoing route in the DOM after navigation — filter, don't assume single-match.
 - Wait for the terminal content (`.terminal-host .xterm-rows > div`) before any terminal interaction; type speed ~10ms.
 - Hover/focus affordances: assert with `toHaveCSS` / computed style, not screenshots.

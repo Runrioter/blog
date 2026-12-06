@@ -45,5 +45,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/eigenvalues.md' satisfies TocPath,
 		label: '特征向量与特征值'
+	},
+	{
+		path: 'linear-algebra/abstract-vector-spaces.md' satisfies TocPath,
+		label: '抽象向量空间'
 	}
 ];

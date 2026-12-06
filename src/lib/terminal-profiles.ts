@@ -56,7 +56,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'inverses.md',
 			'cross-products.md',
 			'change-of-basis.md',
-			'eigenvalues.md'
+			'eigenvalues.md',
+			'abstract-vector-spaces.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -127,7 +128,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/change-of-basis':
 			'Coordinates are a recipe, not a property — M converts between bases, and A′ = M⁻¹AM describes one map in two frames.',
 		'/linear-algebra/eigenvalues':
-			'Eigenvectors and eigenvalues — the directions a map refuses to turn, and the basis that makes it diagonal.'
+			'Eigenvectors and eigenvalues — the directions a map refuses to turn, and the basis that makes it diagonal.',
+		'/linear-algebra/abstract-vector-spaces':
+			'What makes a vector a vector? Add anything you can add and scale — polynomials, functions, signals — and every chapter still holds.'
 	},
 	internalRoutes: {
 		home: '',
@@ -195,7 +198,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'change-of-basis.md': 'linear-algebra/change-of-basis.md',
 		'/linear-algebra/change-of-basis.md': 'linear-algebra/change-of-basis.md',
 		'eigenvalues.md': 'linear-algebra/eigenvalues.md',
-		'/linear-algebra/eigenvalues.md': 'linear-algebra/eigenvalues.md'
+		'/linear-algebra/eigenvalues.md': 'linear-algebra/eigenvalues.md',
+		'abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md',
+		'/linear-algebra/abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md'
 	},
 	helpExamples: [
 		'whoami',

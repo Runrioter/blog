@@ -59,7 +59,8 @@
 		},
 		{
 			zh: '抽象向量空间',
-			en: 'Abstract vector spaces (But what is a vector?)'
+			en: 'Abstract vector spaces (But what is a vector?)',
+			route: 'linear-algebra/abstract-vector-spaces.md'
 		}
 	];
 </script>

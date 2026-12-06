@@ -839,11 +839,10 @@ test('linear algebra roadmap is numbered like the articles and finished rows lin
 	await expect(rows.nth(9)).toContainText('10');
 	await expect(rows.nth(9).locator('a')).toHaveText('特征向量与特征值');
 
-	// planned chapters stay plain text — resolve() has no path to point at yet
-	for (const title of ['Abstract vector spaces']) {
-		const planned = rows.filter({ hasText: title }).first();
-		await expect(planned.locator('a')).toHaveCount(0);
-	}
+	// the last row used to be a planned chapter kept as plain text; once it ships it must link too
+	const last = rows.nth(10);
+	await expect(last).toContainText('11');
+	await expect(last.locator('a')).toHaveText('抽象向量空间');
 
 	// a finished row is a real navigation target
 	await rows.nth(7).locator('a').click();
@@ -917,6 +916,64 @@ test('eigenvalue chapter: invariant lines, the three cases, and a probe parked o
 	await page.setViewportSize({ width: 390, height: 844 });
 	await fig.getByRole('button', { name: 'Fibonacci' }).click();
 	await expect(statements).toContainText('1.62');
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
+test('abstract vector spaces: polynomials as vectors, and a basis you can slide', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="abstract-vector-spaces.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/abstract-vector-spaces\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('抽象向量空间');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.polspace').first();
+	await fig.scrollIntoViewIfNeeded();
+	const statements = fig.locator('.statements');
+
+	// f = x² − 1 read in the standard basis, and the shift matrix verifies chapter 9's direction
+	await expect(statements).toContainText('f（标准基 {1, x, x²}）= (-1, 0, 1)');
+	await expect(statements).toContainText('M·[f]_B = (-1, 0, 1)');
+
+	// sliding the expansion centre is a change of basis: same curve, new coordinates
+	const sliders = fig.locator('input[type="range"]');
+	await sliders.nth(3).focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(statements).toContainText('下的坐标 = (0, 2, 1)');
+	await expect(statements).toContainText('高度 f(h) = 0、斜率 f′(h) = 2');
+
+	// differentiation stays the same matrix in every shifted basis — verified against direct differentiation
+	await expect(statements).toContainText('d/dx 在这组基下的矩阵恒为 [[0,1,0], [0,0,2], [0,0,0]]');
+	await expect(statements).toContainText('而直接求导得 2x');
+
+	// a linear polynomial: the same machinery, dim P₂ still 3
+	await fig.getByRole('button', { name: 'f = 2x − 1（直线）' }).click();
+	await expect(statements).toContainText('f（标准基 {1, x, x²}）= (-1, 2, 0)');
+
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '6' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: the widest display formulas and the coefficient sliders must fit 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await fig.getByRole('button', { name: 'f = x + 2x²' }).click();
+	await expect(statements).toContainText('(0, 1, 2)');
 	expect(
 		await page.evaluate(() => {
 			const doc = document.querySelector('.doc-scroll');
