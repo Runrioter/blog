@@ -143,4 +143,5 @@ R_y = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}
 这一章反复出现一个词：**体积**。缩放×2 把体积变成 8 倍、压扁把体积变成 0——用一个数字刻画"变换把体积放大/缩小（以及是否翻转朝向）多少倍"，就是下一章的主角：**行列式（determinant）**。
 
 - 原视频：[Three-dimensional linear transformations | Chapter 5, Essence of linear algebra](https://www.3blue1brown.com/lessons/3d-transformations)（3Blue1Brown，含课后 Puzzle）
+- 下一章：[行列式](determinants.md)（The determinant）
 - 上一章：[矩阵乘法即复合变换](matrix-multiplication.md) ｜ 系列首页：终端里 `cd linear-algebra`

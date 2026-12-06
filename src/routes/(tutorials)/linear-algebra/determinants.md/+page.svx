@@ -188,4 +188,5 @@ D = k\,(ad-bc)
 现在我们知道"能不能倒回去"由 $`\det`$ 说了算。下一章正面处理这件事：**逆矩阵、列空间与零空间**——把"$`A`$ 的输出能覆盖多少空间"（列空间）和"哪些输入被吞成零"（零空间）摆到台面上，顺带解释为什么 $`\det=0`$ 时方程会有一整条解而不是唯一解。
 
 - 原视频：[The determinant | Chapter 6, Essence of linear algebra](https://www.3blue1brown.com/lessons/determinant)（3Blue1Brown，含课后 Puzzle）
+- 下一章：[逆矩阵、列空间与零空间](inverses.md)（Inverse matrices, column space and null space）
 - 上一章：[三维空间中的变换](3d-transformations.md) ｜ 系列首页：终端里 `cd linear-algebra`

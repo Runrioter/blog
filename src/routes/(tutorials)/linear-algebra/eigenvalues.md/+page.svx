@@ -213,4 +213,5 @@ $`A'=M^{-1}AM`$ 与 $`A`$ 有**相同的特征多项式**。任取 $`\lambda`$�
 到现在为止我们一直在 $`\mathbb{R}^n`$ 里活动：向量是箭头，变换靠矩阵作用。最后一章要问的是——**"向量"这个词到底要求多少**？多项式、函数、矩阵能不能也当向量，坐标与维数在那里又是什么意思。下一章就把这个词问到根上：**抽象向量空间**。
 
 - 原视频：[Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra](https://www.3blue1brown.com/lessons/eigenvalues)（3B1B，含课后 quiz）；另有一集速算技巧 [A quick trick for computing eigenvalues | Chapter 15](https://www.3blue1brown.com/lessons/quick-eigen)
+- 下一章：[抽象向量空间](abstract-vector-spaces.md)（But what is a vector?）
 - 上一章：[基变换](change-of-basis.md) ｜ 系列首页：终端里 `cd linear-algebra`

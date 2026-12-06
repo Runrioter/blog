@@ -232,4 +232,5 @@ A^{-1}=\frac{1}{-2}\begin{bmatrix}4&-3\\-2&1\end{bmatrix}
 现在"能不能倒回去、能倒回成什么"已经完全清楚了。下一章回到一个具体的三维计算：**叉积**——为什么两个三维向量的叉积要写成那样一个带行列式的公式，它的几何意义（垂直方向、平行四边形面积、朝向）如何一次性解释那个看起来最诡异的记忆口诀。
 
 - 原视频：[Inverse matrices, column space and null space | Chapter 7, Essence of linear algebra](https://www.3blue1brown.com/lessons/inverse-matrices)（3Blue1Brown，含课后 Puzzle）
+- 下一章：[叉积](cross-products.md)（Cross products in the light of linear transformations）
 - 上一章：[行列式](determinants.md) ｜ 系列首页：终端里 `cd linear-algebra`

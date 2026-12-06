@@ -981,3 +981,45 @@ test('abstract vector spaces: polynomials as vectors, and a basis you can slide'
 		})
 	).toBe(0);
 });
+
+test('the linear algebra chapters form a walkable chain via the footer 下一章 link', async ({
+	page
+}) => {
+	// slug → h1 text, in published order (row order of the roadmap)
+	const chain: [string, string][] = [
+		['vectors', '向量'],
+		['span', '张成'],
+		['linear-transforms', '线性变换'],
+		['matrix-multiplication', '矩阵乘法'],
+		['3d-transformations', '三维空间'],
+		['determinants', '行列式'],
+		['inverses', '逆矩阵'],
+		['cross-products', '叉积'],
+		['change-of-basis', '基变换'],
+		['eigenvalues', '特征向量'],
+		['abstract-vector-spaces', '抽象向量空间']
+	];
+
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	await page.locator('.desc + ul a[href$="vectors.md"]').click();
+
+	const next = page.locator('li', { hasText: /^下一章：/ }).locator('a');
+	for (const [index, [slug, title]] of chain.entries()) {
+		await expect(page).toHaveURL(new RegExp(`/linear-algebra/${slug}\\.md$`));
+		// a keyed route transition leaves the outgoing page mounted for a moment — wait it out
+		await expect(page.locator('article h1')).toHaveCount(1);
+		await expect(page.locator('article h1')).toContainText(title);
+
+		if (index === chain.length - 1) {
+			// the finale must not point at a chapter that does not exist
+			await expect(next).toHaveCount(0);
+			await expect(page.locator('li', { hasText: /^上一章：/ })).toContainText('特征向量与特征值');
+			break;
+		}
+
+		await expect(next, `${slug} must link forward to ${chain[index + 1][0]}`).toHaveCount(1);
+		await next.click();
+	}
+});

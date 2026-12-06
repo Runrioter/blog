@@ -223,4 +223,5 @@ $`\sin`$ 与 $`\cos`$ 在这里分手：**点积量的是重叠（同向程度�
 叉积让我们能算"垂直方向"和"面积"。下一章换一个更基础的问题：**同一支向量、同一台变换，换一组基去读，数字会怎么变**——基变换（$`P^{-1}AP`$），也是通往特征值与相似对角化的必经之路。
 
 - 原视频：[Cross products in the light of linear transformations | Chapter 10, Essence of linear algebra](https://www.3blue1brown.com/lessons/cross-products)（3Blue1Brown）
+- 下一章：[基变换](change-of-basis.md)（Change of basis）
 - 上一章：[逆矩阵、列空间与零空间](inverses.md) ｜ 系列首页：终端里 `cd linear-algebra`

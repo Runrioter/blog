@@ -204,4 +204,5 @@ A^n=M\begin{bmatrix}2^n&0\\0&3^n\end{bmatrix}M^{-1}
 现在我们知道"选对基"威力很大，剩下的问题自然是谁才是那组**合适的基**。下一章正面回答它：**特征向量与特征值**——变换中那些方向不变的特殊轴，如何把矩阵变成对角阵。
 
 - 原视频：[Change of basis | Chapter 13, Essence of linear algebra](https://www.3blue1brown.com/lessons/change-of-basis)（3B1B）
+- 下一章：[特征向量与特征值](eigenvalues.md)（Eigenvectors and eigenvalues）
 - 上一章：[叉积](cross-products.md) ｜ 系列首页：终端里 `cd linear-algebra`
