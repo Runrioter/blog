@@ -40,7 +40,12 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
-		'/dev': ['makefile-shell-quoting.md', 'mdsvex.md', 'pi-packages.md'],
+		'/dev': [
+			'makefile-shell-quoting.md',
+			'mdsvex.md',
+			'pi-packages.md',
+			'typescript-type-system.md'
+		],
 		'/linear-algebra': [
 			'vectors.md',
 			'span.md',
@@ -96,6 +101,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.',
 		'/dev/pi-packages':
 			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.',
+		'/dev/typescript-type-system':
+			'TypeScript type construction, layered: literals → mapped/conditional types → inference limits, then a real resolve() ts(2345) post-mortem.',
 		'/linear-algebra/vectors':
 			'Vectors: three readings (arrow / ordered list / abstract), coordinates, addition, scaling.',
 		'/linear-algebra/span':
@@ -152,6 +159,8 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/mdsvex.md': 'dev/mdsvex.md',
 		'pi-packages.md': 'dev/pi-packages.md',
 		'/dev/pi-packages.md': 'dev/pi-packages.md',
+		'typescript-type-system.md': 'dev/typescript-type-system.md',
+		'/dev/typescript-type-system.md': 'dev/typescript-type-system.md',
 		'vectors.md': 'linear-algebra/vectors.md',
 		'/linear-algebra/vectors.md': 'linear-algebra/vectors.md',
 		'span.md': 'linear-algebra/span.md',

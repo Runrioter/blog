@@ -17,5 +17,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'dev/pi-packages.md' satisfies TocPath,
 		label: '怎么写一个 Pi Package——从目录约定到发布上线'
+	},
+	{
+		path: 'dev/typescript-type-system.md' satisfies TocPath,
+		label: 'TypeScript 类型构造全景：从字面量类型到分发式条件类型'
 	}
 ];

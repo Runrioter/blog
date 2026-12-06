@@ -51,6 +51,32 @@ test('terminal is hidden by default and toggled by the footer button', async ({ 
 	await expect(page.locator('.terminal-host .xterm-rows > div')).toHaveCount(before);
 });
 
+test('typescript type-system article: dense code samples stay inside the mobile doc pane', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	// document-pane navigation (a hard load of a `.md` route gets served as text/markdown
+	// by `vite preview`, which is a preview-server artifact — the suite always navigates soft)
+	await page.getByRole('link', { name: 'Dev 工程实践', exact: true }).first().click();
+	await page.getByRole('link', { name: 'TypeScript 类型构造全景', exact: false }).first().click();
+	await expect(page).toHaveURL(/\/dev\/typescript-type-system\.md$/);
+	// .last(): the outgoing /dev landing route is still in the DOM right after the fade
+	await expect(page.locator('.agent-docs h1').last()).toContainText('TypeScript');
+	expect(await page.locator('.agent-docs pre').count()).toBeGreaterThan(20);
+	await expect(page.locator('.agent-docs table').first()).toBeVisible();
+	const overflow = () =>
+		page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		});
+	// the widest block (a ~920px code sample) may scroll inside its own box, never widen the pane
+	await page.locator('.agent-docs pre').last().scrollIntoViewIfNeeded();
+	expect(await overflow()).toBe(0);
+	await page.locator('.agent-docs h1').last().scrollIntoViewIfNeeded();
+	expect(await overflow()).toBe(0);
+});
+
 test('footer badges link to the real official sites', async ({ page }) => {
 	await page.goto('/');
 	// regression guard: this badge once pointed at sveltejs.dev, which does not resolve
@@ -300,6 +326,20 @@ test('terminal opens an article of the new section by name', async ({ page }) =>
 	await page.keyboard.type('open vectors.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/linear-algebra\/vectors\.md$/);
+});
+
+test('terminal opens the TypeScript tutorial by name (terminal-profiles wiring)', async ({
+	page
+}) => {
+	await page.goto('/');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls dev/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('typescript-type-system.md');
+	await page.keyboard.type('open typescript-type-system.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/dev\/typescript-type-system\.md$/);
 });
 
 test('span chapter: lattice collapse, 3D dependence flip, quiz and math', async ({ page }) => {
