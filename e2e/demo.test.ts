@@ -529,7 +529,8 @@ test('determinants chapter: the demo reads determinants and presets drive it', a
 	await page.getByRole('link', { name: '线性代数', exact: true }).click();
 	await expect(page).toHaveURL(/\/linear-algebra$/);
 	// target by href: names are ambiguous across the fading-out previous route
-	const chapter = page.locator('a[href$="determinants.md"]');
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="determinants.md"]');
 	await expect(chapter).toHaveCount(1);
 	await chapter.click();
 	await expect(page).toHaveURL(/\/linear-algebra\/determinants\.md$/);
@@ -609,7 +610,8 @@ test('inverses chapter: column space, null space and the three solution outcomes
 	await page.goto('/');
 	await page.getByRole('link', { name: '线性代数', exact: true }).click();
 	await expect(page).toHaveURL(/\/linear-algebra$/);
-	const chapter = page.locator('a[href$="inverses.md"]');
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="inverses.md"]');
 	await expect(chapter).toHaveCount(1);
 	await chapter.click();
 	await expect(page).toHaveURL(/\/linear-algebra\/inverses\.md$/);
@@ -680,7 +682,8 @@ test('cross products chapter: the duality readout agrees and the sine factor is 
 	await page.goto('/');
 	await page.getByRole('link', { name: '线性代数', exact: true }).click();
 	await expect(page).toHaveURL(/\/linear-algebra$/);
-	const chapter = page.locator('a[href$="cross-products.md"]');
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="cross-products.md"]');
 	await expect(chapter).toHaveCount(1);
 	await chapter.click();
 	await expect(page).toHaveURL(/\/linear-algebra\/cross-products\.md$/);
@@ -744,4 +747,105 @@ test('cross products chapter: the duality readout agrees and the sine factor is 
 			return doc ? doc.scrollWidth - doc.clientWidth : 0;
 		})
 	).toBe(0);
+});
+
+test('change of basis chapter: two readings of one arrow, then A′ = M⁻¹AM collapses', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="change-of-basis.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/change-of-basis\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('基变换');
+
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// every inline formula went through temml — no literal dollar survives in the prose
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.basis').first();
+	await fig.scrollIntoViewIfNeeded();
+	const statements = fig.locator('.statements');
+	const readout = statements.locator('li').first();
+
+	// rest state: the basis is î, ĵ, so both coordinate systems must read the same numbers
+	await expect(readout).toContainText('v 在标准基下 = (3, 2)');
+	await expect(readout).toContainText('v 在 B 基下 = (3, 2)');
+
+	// an oblique basis: one arrow, two recipes — and the recipe visibly rebuilds the arrow
+	await fig.getByRole('button', { name: '斜基 (1,1),(0,1)' }).click();
+	await expect(readout).toContainText('v 在 B 基下 = (3, -1)');
+	await expect(statements.locator('li').nth(1)).toContainText('3·b₁ + -1·b₂ = (3, 2)');
+	await expect(fig.locator('.readout')).toContainText('det(M) = 1');
+
+	// the chapter's payoff: describing the map in its own basis turns fractions into a diagonal
+	await fig.getByRole('button', { name: '反射 y=2x + 它自己的基' }).click();
+	await expect(fig.locator('.readout')).toContainText('b₁ = (1, 2)');
+	await expect(statements.locator('li').last()).toContainText('A′ = M⁻¹AM = [(1, 0), (0, -1)]');
+
+	// two collinear vectors cannot serve as a basis (chapter 7: the column space is one line)
+	await fig.getByRole('button', { name: '共线（不是基）' }).click();
+	await expect(statements).toContainText('det(M) = 0');
+
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '(3, -1)' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: two overlaid grids, a skewed lattice and the similarity readout still fit 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await fig.getByRole('button', { name: '45° 斜网格' }).click();
+	await expect(statements.locator('li').first()).toContainText('v 在 B 基下');
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
+test('linear algebra roadmap is numbered like the articles and finished rows link', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+
+	const tocHrefs = await page
+		.locator('p.desc + ul a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(tocHrefs.length).toBeGreaterThan(0);
+
+	// the roadmap must not carry a phantom row: its links are exactly the published chapters, in
+	// the same order (a planned topic that will never be its own article used to sit here as row
+	// 08, which pushed every later number one ahead of the "第 N 章" in the prose)
+	const roadmapHrefs = await page
+		.locator('.roadmap a.zh')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(roadmapHrefs).toEqual(tocHrefs);
+
+	const rows = page.locator('.roadmap li');
+	await expect(rows).toHaveCount(11);
+	await expect(rows.nth(7)).toContainText('08');
+	await expect(rows.nth(7).locator('a')).toHaveText('叉积（含点积与对偶）');
+	await expect(rows.nth(8)).toContainText('09');
+	await expect(rows.nth(8).locator('a')).toHaveText('基变换');
+	await expect(rows.nth(9)).toContainText('10');
+
+	// planned chapters stay plain text — resolve() has no path to point at yet
+	for (const title of ['特征向量与特征值', 'Abstract vector spaces']) {
+		const planned = rows.filter({ hasText: title }).first();
+		await expect(planned.locator('a')).toHaveCount(0);
+	}
+
+	// a finished row is a real navigation target
+	await rows.nth(7).locator('a').click();
+	await expect(page).toHaveURL(/\/linear-algebra\/cross-products\.md$/);
+	await expect(page.locator('article h1')).toHaveCount(1);
 });

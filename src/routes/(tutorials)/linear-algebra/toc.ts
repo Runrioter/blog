@@ -37,5 +37,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/cross-products.md' satisfies TocPath,
 		label: '叉积'
+	},
+	{
+		path: 'linear-algebra/change-of-basis.md' satisfies TocPath,
+		label: '基变换'
 	}
 ];

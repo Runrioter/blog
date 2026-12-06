@@ -88,6 +88,14 @@ export function inv2(m: Mat2): Mat2 | null {
 	];
 }
 
+/**
+ * Compose two transformations: `mul2(A, B)` is "apply B first, then A", so its columns are just
+ * A acting on each of B's columns — literally chapter 4's column-tracking rule.
+ */
+export function mul2(a: Mat2, b: Mat2): Mat2 {
+	return [apply2(a, b[0]), apply2(a, b[1])];
+}
+
 /** Undo the transformation on `b` — the single input it came from, or `null` if not invertible. */
 export function solve2(m: Mat2, b: Vec2): Vec2 | null {
 	const inverse = inv2(m);
@@ -184,7 +192,6 @@ export function solveSystem(m: Mat2, b: Vec2): Solution {
 	return { kind: 'line', particular, direction };
 }
 
-/** Presets for the inverse / column-space demo: invertible cases plus each failure mode. */
 export const solverPresets: { label: string; matrix: Mat2 }[] = [
 	{
 		label: '恒等',

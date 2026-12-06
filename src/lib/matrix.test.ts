@@ -7,6 +7,7 @@ import {
 	inv2,
 	solve2,
 	solveSystem,
+	mul2,
 	nullSpace,
 	columnSpace,
 	reduce,
@@ -173,6 +174,104 @@ describe('inv2 / solve2', () => {
 				[1, 2]
 			)
 		).toBeNull();
+	});
+});
+
+describe('mul2', () => {
+	it('is composition: rightmost applies first', () => {
+		const shear: Mat2 = [
+			[1, 0],
+			[1, 1]
+		];
+		const rotate: Mat2 = [
+			[0, 1],
+			[-1, 0]
+		];
+		const composed = mul2(rotate, shear);
+		const v: Vec2 = [2, 3];
+		expect(apply2(composed, v)).toEqual(apply2(rotate, apply2(shear, v)));
+	});
+
+	it('is not commutative', () => {
+		const a: Mat2 = [
+			[1, 0],
+			[1, 1]
+		];
+		const b: Mat2 = [
+			[2, 0],
+			[0, 3]
+		];
+		expect(mul2(a, b)).not.toEqual(mul2(b, a));
+	});
+
+	it('re-expresses the reflection across y = 2x as diag(1, −1) in its own basis', () => {
+		// chapter 9's worked example: basis (b1, b2) = along the line, perpendicular to it
+		const m: Mat2 = [
+			[1, 2],
+			[-2, 1]
+		];
+		// reflection across y = 2x, stored as columns (images of î and ĵ)
+		const a: Mat2 = [
+			[-0.6, 0.8],
+			[0.8, 0.6]
+		];
+		const inverse = inv2(m);
+		if (!inverse) throw new Error('the basis vectors must be independent');
+		const described = mul2(mul2(inverse, a), m);
+		expect(described[0][0]).toBeCloseTo(1);
+		expect(described[0][1]).toBeCloseTo(0);
+		expect(described[1][0]).toBeCloseTo(0);
+		expect(described[1][1]).toBeCloseTo(-1);
+	});
+
+	it("leaves a map's description unchanged when the basis is only rescaled", () => {
+		const rotate: Mat2 = [
+			[0, 1],
+			[-1, 0]
+		];
+		const doubledAxes: Mat2 = [
+			[2, 0],
+			[0, 2]
+		];
+		const described = mul2(inv2(doubledAxes)!, mul2(rotate, doubledAxes));
+		expect(described).toEqual(rotate);
+	});
+
+	it("keeps determinants equal for similar matrices (chapter 6's product rule)", () => {
+		const m: Mat2 = [
+			[1, 2],
+			[3, 4]
+		];
+		const a: Mat2 = [
+			[1, 0],
+			[1, 1]
+		];
+		const described = mul2(inv2(m)!, mul2(a, m));
+		expect(det2(described)).toBeCloseTo(det2(a));
+	});
+});
+
+describe('coordinate change (chapter 9)', () => {
+	it('reads the same arrow in another basis', () => {
+		const m: Mat2 = [
+			[1, 1],
+			[0, 1]
+		]; // b1 = (1,1), b2 = (0,1)
+		const inStandard: Vec2 = [3, 2];
+		// B-coordinates undo the change-of-basis matrix: M⁻¹ v
+		expect(solve2(m, inStandard)).toEqual([3, -1]);
+		// and those coordinates rebuild the arrow from the new basis vectors
+		const coords: Vec2 = [3, -1];
+		expect(apply2(m, coords)).toEqual(inStandard);
+	});
+
+	it('refuses to treat dependent vectors as a basis', () => {
+		const m: Mat2 = [
+			[1, 0],
+			[2, 0]
+		];
+		expect(solve2(m, [1, 2])).toBeNull();
+		expect(det2(m)).toBe(0);
 	});
 });
 
@@ -388,3 +487,38 @@ function detKindSummary(): Map<string, string> {
 	}
 	return out;
 }
+
+describe('change of basis (extra answers)', () => {
+	it('keeps a 90° rotation’s matrix in the (1,1), (−1,1) basis', () => {
+		const rotate: Mat2 = [
+			[0, 1],
+			[-1, 0]
+		];
+		const m: Mat2 = [
+			[1, 1],
+			[-1, 1]
+		]; // b₁ = (1,1), b₂ = (−1,1): the standard frame turned and stretched by √2
+		expect(mul2(inv2(m)!, mul2(rotate, m))).toEqual(rotate);
+	});
+
+	it('squares a diagonal description trivially, then carries it back', () => {
+		const m: Mat2 = [
+			[1, 2],
+			[-2, 1]
+		];
+		const diag: Mat2 = [
+			[2, 0],
+			[0, 3]
+		];
+		const inverse = inv2(m)!;
+		const inStandard = mul2(m, mul2(diag, inverse)); // A = M D M⁻¹
+		expect(det2(inStandard)).toBeCloseTo(6);
+		// A² is diag(4, 9) in the same basis — no matrix powers to multiply out
+		const squaredInBasis = mul2(inverse, mul2(mul2(inStandard, inStandard), m));
+		// carried back through M the entries pick up float noise, so compare componentwise
+		expect(squaredInBasis[0][0]).toBeCloseTo(4);
+		expect(squaredInBasis[0][1]).toBeCloseTo(0);
+		expect(squaredInBasis[1][0]).toBeCloseTo(0);
+		expect(squaredInBasis[1][1]).toBeCloseTo(9);
+	});
+});

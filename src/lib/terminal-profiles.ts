@@ -54,7 +54,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'3d-transformations.md',
 			'determinants.md',
 			'inverses.md',
-			'cross-products.md'
+			'cross-products.md',
+			'change-of-basis.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -121,7 +122,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/inverses':
 			'Inverses, column space and null space — rank, nullity, and why Ax = b has one, infinitely many, or no solutions.',
 		'/linear-algebra/cross-products':
-			'Cross products in the light of duality — x · (v × w) is a determinant, so the weird formula writes itself.'
+			'Cross products in the light of duality — x · (v × w) is a determinant, so the weird formula writes itself.',
+		'/linear-algebra/change-of-basis':
+			'Coordinates are a recipe, not a property — M converts between bases, and A′ = M⁻¹AM describes one map in two frames.'
 	},
 	internalRoutes: {
 		home: '',
@@ -185,7 +188,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'inverses.md': 'linear-algebra/inverses.md',
 		'/linear-algebra/inverses.md': 'linear-algebra/inverses.md',
 		'cross-products.md': 'linear-algebra/cross-products.md',
-		'/linear-algebra/cross-products.md': 'linear-algebra/cross-products.md'
+		'/linear-algebra/cross-products.md': 'linear-algebra/cross-products.md',
+		'change-of-basis.md': 'linear-algebra/change-of-basis.md',
+		'/linear-algebra/change-of-basis.md': 'linear-algebra/change-of-basis.md'
 	},
 	helpExamples: [
 		'whoami',
