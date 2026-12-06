@@ -175,6 +175,7 @@ Before finishing UI/layout work, verify all of the following still hold:
 - The terminal starts hidden (`collapsed`); `aria-pressed` on the footer toggle reflects state; status bar shows env info + ✕ close.
 - The document pane renders the current route (full width when the terminal is hidden); home shows the welcome + TOC.
 - Navigation works both ways: doc links (with terminal echo) and terminal `open` (no echo, `goto()`).
+- `.app { padding-inline }` is the single inline inset for every row of the shell (header, update banner, window, footer) — rows must not carry their own horizontal margin, or one strip ends up flush against the viewport edge (the theme switcher and the repository badge both did). An e2e test asserts header / window / badge share the same left-right edges.
 - `.agent-terminal` keeps `overflow: hidden` (xterm overflow intercepts clicks on the doc pane — covered by the e2e TOC-click test).
 - Internal navigation still passes lint rules and works with the GitHub Pages base path.
 - Run `npm run lint`, `npm run check`, and `npm run test:e2e` for layout/navigation changes.

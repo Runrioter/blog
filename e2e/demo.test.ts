@@ -1048,3 +1048,22 @@ test('the linear algebra chapters form a walkable chain via the footer 下一章
 		await next.click();
 	}
 });
+
+test('every row of the shell shares one inline inset', async ({ page }) => {
+	await page.goto('/');
+	// regression guard: the theme switcher used to touch the viewport's right edge because only
+	// the window and the banner carried the 0.5rem margin — header and footer did not
+	const edges = await page.evaluate(() => {
+		const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+		return {
+			header: [Math.round(box('header').left), Math.round(box('header').right)],
+			window: [Math.round(box('.terminal-shell').left), Math.round(box('.terminal-shell').right)],
+			footer: [Math.round(box('.footer-main').left), Math.round(box('.footer-repo').right)],
+			viewport: document.documentElement.clientWidth
+		};
+	});
+	expect(edges.window[0]).toBeGreaterThan(0);
+	expect(edges.header).toEqual(edges.window);
+	expect(edges.footer[1]).toBe(edges.window[1]);
+	expect(edges.header[0]).toBe(edges.viewport - edges.header[1]); // symmetric, not just padded on one side
+});

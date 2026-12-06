@@ -236,6 +236,10 @@
 		height: 100vh;
 		min-height: 100vh;
 		gap: 0.5rem;
+		/* The single inline inset every row shares (header, banner, window, footer) so the
+		   theme buttons and the repository badge clear the viewport edge and line up with the
+		   macOS window instead of touching it. */
+		padding-inline: 0.5rem;
 	}
 
 	/* New-build notice (kit's `updated` detection); mono, terminal-flavored. */
@@ -252,7 +256,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		margin: 0 0.5rem;
 		padding: 0.32rem 0.6rem;
 		border: 1px solid var(--border);
 		border-radius: 10px;
@@ -280,7 +283,6 @@
 	}
 
 	.terminal-shell {
-		margin: 0 0.5rem;
 		border: 1px solid var(--border);
 		background: var(--bg-panel);
 		border-radius: 14px;
@@ -513,8 +515,8 @@
 			padding-bottom: calc(0.14rem + env(safe-area-inset-bottom, 0px));
 		}
 
-		.terminal-shell {
-			margin: 0 0.35rem;
+		.app {
+			padding-inline: 0.35rem;
 		}
 
 		.terminal-title {
