@@ -91,8 +91,18 @@
 	--accent-border: color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
+/* The shell owns the viewport: .app is exactly 100dvh and every pane scrolls inside itself, so
+   the page must never grow an outer scroller. `min-height: 100vh` used to force one on iOS
+   Safari, where vh tracks the *largest* possible viewport (toolbars retracted) — taller than
+   what is actually visible, so the whole app could be dragged around. */
+html,
 body {
-	min-height: 100vh;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+body {
 	margin: 0;
 	background-color: var(--bg-app);
 	color: var(--fg);

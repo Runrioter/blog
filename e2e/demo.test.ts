@@ -1121,3 +1121,57 @@ test('theme picker is one button that opens leftwards and closes after a pick', 
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });
+
+test('the shell owns the viewport: nothing outside it can scroll', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="eigenvalues.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page.locator('article h1')).toHaveCount(1);
+
+	// a long article inside a short viewport: the document pane still scrolls on its own…
+	const inner = await page.evaluate(() => {
+		const pane = document.querySelector('.agent-docs') as HTMLElement;
+		return pane.scrollHeight - pane.clientHeight;
+	});
+	expect(inner).toBeGreaterThan(200);
+
+	// …while the page itself has no scrollable overflow, terminal hidden or shown
+	const outer = () =>
+		page.evaluate(() => {
+			const root = document.documentElement;
+			const app = document.querySelector('.app')!.getBoundingClientRect();
+			return [
+				root.scrollHeight - root.clientHeight,
+				root.scrollWidth - root.clientWidth,
+				Math.round(app.height) === window.innerHeight
+			];
+		});
+
+	for (const state of ['hidden', 'shown'] as const) {
+		if (state === 'shown') await page.locator('.term-toggle').click();
+		await expect
+			.poll(outer, { message: `outer overflow while the terminal is ${state}` })
+			.toEqual([0, 0, true]);
+	}
+
+	// Playwright cannot grow a phantom toolbar, so pin the lock itself: the root is clipped and
+	// carries no vh minimum (that min-height: 100vh was what pushed the shell past the visual
+	// viewport on iOS Safari, where vh tracks the largest possible viewport).
+	const rootLock = await page.evaluate(() => {
+		const html = getComputedStyle(document.documentElement);
+		const body = getComputedStyle(document.body);
+		return [html.overflow, html.overflowX, html.overflowY, body.minHeight, body.overflow];
+	});
+	expect(rootLock[0]).toBe('hidden');
+	expect(rootLock[3]).toBe('0px');
+
+	// and dragging the page does not move it (iOS would otherwise rubber-band the whole shell)
+	const before = await page.evaluate(() => [window.scrollX, window.scrollY]);
+	await page.mouse.wheel(0, 600);
+	await expect
+		.poll(async () => page.evaluate(() => [window.scrollX, window.scrollY]))
+		.toEqual(before);
+});

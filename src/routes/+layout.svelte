@@ -233,8 +233,10 @@
 	.app {
 		display: flex;
 		flex-direction: column;
+		/* exactly the visual viewport — a min-height here (it used to be 100vh) would push the
+		   shell past it on iOS and re-introduce the outer scroll */
 		height: 100vh;
-		min-height: 100vh;
+		height: 100dvh;
 		gap: 0.5rem;
 		/* The single inline inset every row shares (header, banner, window, footer) so the
 		   theme buttons and the repository badge clear the viewport edge and line up with the
@@ -500,14 +502,10 @@
 	}
 
 	@media (max-width: 820px) {
-		/* Desktop-like shell on mobile: the app fills the viewport and the
-		 * document pane scrolls inside it, so an open terminal always shows in
-		 * the viewport at the same height as on desktop (inline terminalPct%),
-		 * no matter how long the article is. 100dvh beats iOS url-bar jumps. */
-		.app {
-			height: 100vh;
-			height: 100dvh;
-		}
+		/* Desktop-like shell on mobile: the app fills the viewport (see the 100dvh on .app
+		 * above) and the document pane scrolls inside it, so an open terminal always shows in
+		 * the viewport at the same height as on desktop (inline terminalPct%), no matter how
+		 * long the article is — and nothing outside it can scroll. */
 
 		/* The status bar (and its ✕) sits at the viewport bottom on mobile; the
 		 * glass toolbar would sit on top of it — lift it by the overlay inset. */
