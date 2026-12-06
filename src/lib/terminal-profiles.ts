@@ -55,7 +55,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'determinants.md',
 			'inverses.md',
 			'cross-products.md',
-			'change-of-basis.md'
+			'change-of-basis.md',
+			'eigenvalues.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -124,7 +125,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/cross-products':
 			'Cross products in the light of duality — x · (v × w) is a determinant, so the weird formula writes itself.',
 		'/linear-algebra/change-of-basis':
-			'Coordinates are a recipe, not a property — M converts between bases, and A′ = M⁻¹AM describes one map in two frames.'
+			'Coordinates are a recipe, not a property — M converts between bases, and A′ = M⁻¹AM describes one map in two frames.',
+		'/linear-algebra/eigenvalues':
+			'Eigenvectors and eigenvalues — the directions a map refuses to turn, and the basis that makes it diagonal.'
 	},
 	internalRoutes: {
 		home: '',
@@ -190,7 +193,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'cross-products.md': 'linear-algebra/cross-products.md',
 		'/linear-algebra/cross-products.md': 'linear-algebra/cross-products.md',
 		'change-of-basis.md': 'linear-algebra/change-of-basis.md',
-		'/linear-algebra/change-of-basis.md': 'linear-algebra/change-of-basis.md'
+		'/linear-algebra/change-of-basis.md': 'linear-algebra/change-of-basis.md',
+		'eigenvalues.md': 'linear-algebra/eigenvalues.md',
+		'/linear-algebra/eigenvalues.md': 'linear-algebra/eigenvalues.md'
 	},
 	helpExamples: [
 		'whoami',

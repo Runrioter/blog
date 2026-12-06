@@ -192,6 +192,159 @@ export function solveSystem(m: Mat2, b: Vec2): Solution {
 	return { kind: 'line', particular, direction };
 }
 
+/** Presets for the inverse / column-space demo: invertible cases plus each failure mode. */
+/**
+ * Eigen-data for 2×2 maps (chapter 10). Everything is derived from the characteristic polynomial
+ * of `[[a, b], [c, d]]`, which in 2D is `λ² − tr·λ + det`, plus one trick borrowed from chapter 7:
+ * an eigenvector for λ is a null vector of `A − λI`, and `B·adj(B) = det(B)·I` hands us that null
+ * vector without any elimination.
+ */
+
+/** Numbers this close together count as the same eigenvalue (λ usually arrives through a sqrt). */
+const EPS = 1e-9;
+
+/** Trace — with the determinant it fixes the characteristic polynomial `λ² − tr·λ + det`. */
+export function trace2(m: Mat2): number {
+	return m[0][0] + m[1][1];
+}
+
+/** The two coefficients plus the discriminant that decides how many real eigen-directions exist. */
+export type Characteristic = { trace: number; det: number; discriminant: number };
+
+export function characteristic2(m: Mat2): Characteristic {
+	const trace = trace2(m);
+	const det = det2(m);
+	return { trace, det, discriminant: trace * trace - 4 * det };
+}
+
+/** One invariant line and how much the map stretches along it (negative = flips direction). */
+export type EigenLine = { value: number; direction: Vec2 };
+
+/**
+ * What the invariant directions of a 2×2 map can look like: two distinct lines, one repeated root
+ * with a single line (a shear), every direction at once (`λI`), or none — a rotation only turns.
+ */
+export type EigenReport =
+	| { kind: 'distinct'; lines: [EigenLine, EigenLine] }
+	| { kind: 'repeated'; value: number; line: EigenLine }
+	| { kind: 'scalar'; value: number }
+	| { kind: 'rotation'; real: number; imag: number };
+
+/** `A − λI`, in the column-first layout. */
+function shifted(m: Mat2, lambda: number): Mat2 {
+	return [
+		[m[0][0] - lambda, m[0][1]],
+		[m[1][0], m[1][1] - lambda]
+	];
+}
+
+/**
+ * Eigen directions arrive as irrational floats. Scale to the largest component and step back to a
+ * whole-number ratio when one exists, so a shear reads `(1, 0)`; genuinely irrational slopes (the
+ * golden-ratio eigenvectors of the Fibonacci matrix) stay decimals instead of being faked.
+ */
+function niceDirection(v: Vec2): Vec2 {
+	const max = Math.max(Math.abs(v[0]), Math.abs(v[1])) || 1;
+	const scaled: Vec2 = [v[0] / max, v[1] / max];
+	for (const k of [1, 2, 3, 4, 5, 6]) {
+		const candidate: Vec2 = [scaled[0] * k, scaled[1] * k];
+		if (candidate.every((n) => Math.abs(n - Math.round(n)) < 1e-7)) {
+			return reduce([Math.round(candidate[0]), Math.round(candidate[1])]);
+		}
+	}
+	// same sign convention as `reduce`: the leading component points positive
+	return scaled[0] < 0 ? [-scaled[0], -scaled[1]] : scaled;
+}
+
+/** Eigenvalue + its invariant line, or `null` when the whole plane is invariant (`A = λI`). */
+function eigenLine(m: Mat2, lambda: number): EigenLine | null {
+	const direction = kernelDirection(shifted(m, lambda));
+	return direction ? { value: lambda, direction: niceDirection(direction) } : null;
+}
+
+/** Solve `λ² − tr·λ + det = 0` and classify the invariant directions that come out. */
+export function eigendecompose2(m: Mat2): EigenReport {
+	const { trace, discriminant } = characteristic2(m);
+	if (discriminant < -EPS) {
+		// a complex pair λ = real ± imag·i: no real line survives (chapter 6's rotation story)
+		return { kind: 'rotation', real: trace / 2, imag: Math.sqrt(-discriminant) / 2 };
+	}
+	const root = Math.sqrt(Math.max(0, discriminant));
+	const larger = (trace + root) / 2;
+	const smaller = (trace - root) / 2;
+	if (Math.abs(larger - smaller) <= EPS) {
+		const line = eigenLine(m, larger);
+		// one root: either exactly one invariant line (a shear) or every direction at once (`λI`)
+		return line ? { kind: 'repeated', value: larger, line } : { kind: 'scalar', value: larger };
+	}
+	const first = eigenLine(m, larger);
+	const second = eigenLine(m, smaller);
+	if (!first || !second) {
+		throw new Error('a matrix with two distinct roots always has two invariant lines');
+	}
+	return { kind: 'distinct', lines: [first, second] };
+}
+
+/**
+ * When the two invariant lines are different, they make a basis, and describing the map in it is
+ * diagonal — chapter 9's `A′ = M⁻¹AM` with `M` built from the eigenvectors. `null` otherwise: a
+ * shear or a rotation has no real eigenbasis to change into.
+ */
+export function diagonalize2(m: Mat2): { basis: Mat2; diagonal: Mat2 } | null {
+	const report = eigendecompose2(m);
+	if (report.kind !== 'distinct') return null;
+	const basis: Mat2 = [report.lines[0].direction, report.lines[1].direction];
+	const inverse = inv2(basis);
+	if (!inverse) return null;
+	return { basis, diagonal: mul2(inverse, mul2(m, basis)) };
+}
+
+/** Presets for the eigen demo: one per way a 2×2 map can treat its invariant directions. */
+export const eigenPresets: { label: string; matrix: Mat2 }[] = [
+	{
+		label: '拉伸 3×1',
+		matrix: [
+			[3, 0],
+			[0, 1]
+		]
+	},
+	{
+		label: '反射 y=2x',
+		matrix: [
+			[-0.6, 0.8],
+			[0.8, 0.6]
+		]
+	},
+	{
+		label: '剪切',
+		matrix: [
+			[1, 0],
+			[1, 1]
+		]
+	},
+	{
+		label: '旋转90°',
+		matrix: [
+			[0, 1],
+			[-1, 0]
+		]
+	},
+	{
+		label: '均匀放大',
+		matrix: [
+			[2, 0],
+			[0, 2]
+		]
+	},
+	{
+		label: 'Fibonacci',
+		matrix: [
+			[1, 1],
+			[1, 0]
+		]
+	}
+];
+
 export const solverPresets: { label: string; matrix: Mat2 }[] = [
 	{
 		label: '恒等',

@@ -837,9 +837,10 @@ test('linear algebra roadmap is numbered like the articles and finished rows lin
 	await expect(rows.nth(8)).toContainText('09');
 	await expect(rows.nth(8).locator('a')).toHaveText('基变换');
 	await expect(rows.nth(9)).toContainText('10');
+	await expect(rows.nth(9).locator('a')).toHaveText('特征向量与特征值');
 
 	// planned chapters stay plain text — resolve() has no path to point at yet
-	for (const title of ['特征向量与特征值', 'Abstract vector spaces']) {
+	for (const title of ['Abstract vector spaces']) {
 		const planned = rows.filter({ hasText: title }).first();
 		await expect(planned.locator('a')).toHaveCount(0);
 	}
@@ -848,4 +849,78 @@ test('linear algebra roadmap is numbered like the articles and finished rows lin
 	await rows.nth(7).locator('a').click();
 	await expect(page).toHaveURL(/\/linear-algebra\/cross-products\.md$/);
 	await expect(page.locator('article h1')).toHaveCount(1);
+});
+
+test('eigenvalue chapter: invariant lines, the three cases, and a probe parked on an eigen line', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	// scope to the section TOC: the roadmap under it links to the same chapter
+	const chapter = page.locator('.desc + ul a[href$="eigenvalues.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/eigenvalues\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('特征向量与特征值');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` means an inline formula never reached temml (a pipe inside table math once did exactly this)
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.eigen').first();
+	await fig.scrollIntoViewIfNeeded();
+	const statements = fig.locator('.statements');
+
+	// rest state: a stretch along the axes, so both eigen lines and their factors read exactly
+	await expect(statements).toContainText('特征多项式 λ² − 4λ + 3（tr = 4、det = 3），判别式 = 4');
+	await expect(statements).toContainText('λ1 = 3，方向 (1, 0)');
+	await expect(statements).toContainText('λ2 = 1，方向 (0, 1)');
+	// an ordinary vector leaves its line: that contrast is the whole definition
+	await expect(statements).toContainText('x = (2, 3) → A·x = (6, 3)');
+	await expect(statements).toContainText('像离开了原来的直线');
+
+	// park the probe on the x axis — the image stays collinear, so it becomes an eigenvector
+	await fig.locator('.handle').nth(2).focus();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await expect(statements).toContainText('x = (2, 0) → A·x = (6, 0)');
+	await expect(statements).toContainText('这就是特征向量');
+
+	// reflection: λ = ±1 and chapter 9's diagonal description falls out of the eigenbasis
+	await fig.getByRole('button', { name: '反射 y=2x' }).click();
+	await expect(statements).toContainText('λ1 = 1，方向 (1, 2)');
+	await expect(statements).toContainText('λ2 = -1，方向 (2, -1)（反向缩放 1×）');
+	await expect(statements).toContainText('A′ = M⁻¹AM = [(1, 0), (0, -1)]');
+
+	// a double root with a single invariant line cannot be diagonalised
+	await fig.getByRole('button', { name: '剪切' }).click();
+	await expect(statements).toContainText('重根 λ = 1，只有 (1, 0) 这一条不变直线');
+	await expect(statements).toContainText('无法对角化');
+
+	// rotation reports the complex pair instead of inventing a direction
+	await fig.getByRole('button', { name: '旋转90°' }).click();
+	// the zero trace drops out of the polynomial instead of printing "+ 0λ"
+	await expect(statements).toContainText('特征多项式 λ² + 1（tr = 0、det = 1），判别式 = -4');
+	await expect(statements).toContainText('λ = 0 ± 1i');
+	await expect(statements).toContainText('没有任何实不变直线');
+
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '旋转 90°' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: the eigen table, the preset row and every display formula stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await fig.getByRole('button', { name: 'Fibonacci' }).click();
+	await expect(statements).toContainText('1.62');
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
 });

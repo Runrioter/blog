@@ -54,7 +54,8 @@
 		{ zh: '基变换', en: 'Change of basis', route: 'linear-algebra/change-of-basis.md' },
 		{
 			zh: '特征向量与特征值',
-			en: 'Eigenvectors and eigenvalues'
+			en: 'Eigenvectors and eigenvalues',
+			route: 'linear-algebra/eigenvalues.md'
 		},
 		{
 			zh: '抽象向量空间',

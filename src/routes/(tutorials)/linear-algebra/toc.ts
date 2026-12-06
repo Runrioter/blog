@@ -41,5 +41,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/change-of-basis.md' satisfies TocPath,
 		label: '基变换'
+	},
+	{
+		path: 'linear-algebra/eigenvalues.md' satisfies TocPath,
+		label: '特征向量与特征值'
 	}
 ];
