@@ -281,13 +281,17 @@ test('theme switcher toggles light/dark and persists', async ({ page }) => {
 			return s ? getComputedStyle(s).color : '';
 		});
 
+	const picker = page.getByRole('button', { name: /Change colour theme/ });
+
 	// switch to dark: html gets .dark, localStorage persists, terminal repaints
+	await picker.click();
 	await page.getByRole('button', { name: 'Dark theme' }).click();
 	await expect(page.locator('html')).toHaveClass(/dark/);
 	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 	await expect.poll(fg).toBe('rgb(201, 209, 217)'); // #c9d1d9 dark foreground
 
-	// back to light: class removed, terminal repaints again
+	// picking closes the popover; open it again for the next choice
+	await picker.click();
 	await page.getByRole('button', { name: 'Light theme' }).click();
 	await expect(page.locator('html')).not.toHaveClass(/dark/);
 	await expect.poll(fg).toBe('rgb(31, 35, 40)'); // #1f2328 light foreground
@@ -1066,4 +1070,54 @@ test('every row of the shell shares one inline inset', async ({ page }) => {
 	expect(edges.header).toEqual(edges.window);
 	expect(edges.footer[1]).toBe(edges.window[1]);
 	expect(edges.header[0]).toBe(edges.viewport - edges.header[1]); // symmetric, not just padded on one side
+});
+
+test('theme picker is one button that opens leftwards and closes after a pick', async ({
+	page
+}) => {
+	await page.goto('/');
+	const bar = page.locator('.theme-switcher');
+	const toggle = page.getByRole('button', { name: /Change colour theme|Close theme options/ });
+	const choices = page.locator('.ts-options .ts-btn');
+
+	// resting state: a single control, the three choices out of the layout and the a11y tree
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	// regression guard: a flex gap stayed reserved beside the zero-width option box, which made
+	// the resting capsule 2px wider than tall (visible ellipse, icon off-centre)
+	const rest = await bar.boundingBox();
+	expect(Math.abs(rest!.width - rest!.height)).toBeLessThan(0.5);
+	await expect(choices).toHaveCount(3);
+	await expect(choices.first()).toBeHidden();
+	expect(
+		await page.evaluate(() => (document.querySelector('.ts-options') as HTMLElement).inert)
+	).toBe(true);
+	const closed = await bar.boundingBox();
+
+	await toggle.click();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+	await expect(choices.first()).toBeVisible();
+	expect(
+		await page.evaluate(() => (document.querySelector('.ts-options') as HTMLElement).inert)
+	).toBe(false);
+
+	// it grows to the left: wait for the 180ms slide, then compare the settled boxes
+	await expect
+		.poll(async () => (await bar.boundingBox())?.width ?? 0)
+		.toBeGreaterThan(closed!.width + 40);
+	const opened = await bar.boundingBox();
+	expect(opened!.x).toBeLessThan(closed!.x);
+	expect(Math.abs(opened!.x + opened!.width - (closed!.x + closed!.width))).toBeLessThan(1.5);
+
+	// choosing an option applies it, closes the popover and hands focus back to the toggle
+	await page.getByRole('button', { name: 'Dark theme' }).click();
+	await expect(page.locator('html')).toHaveClass(/dark/);
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	expect(await page.evaluate(() => document.activeElement?.className ?? '')).toContain('ts-toggle');
+
+	// clicking anywhere else dismisses it without changing anything
+	await toggle.click();
+	await expect(choices.first()).toBeVisible();
+	await page.locator('article h1').first().click();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });

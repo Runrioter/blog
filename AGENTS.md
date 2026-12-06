@@ -97,6 +97,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - The horizontal `pane-divider` drags the terminal height (`terminalPct`, clamp 25–70%, default 32). Keep the xterm pane clipped (`.agent-terminal { overflow: hidden }` — xterm's renderer can overflow its container and intercept clicks meant for the document pane).
 - On mobile (<820px) there is no overlay: `.app` locks to `100vh/100dvh` and the document pane scrolls inside it, so an open terminal always sits in the viewport at desktop-equivalent height (in-flow inline `terminalPct%`) regardless of article length. Close via the status bar ✕ or the footer toggle. The divider is hidden on mobile.
 - **iOS 26 Liquid Glass**: Safari's floating bottom toolbar overlays web content instead of reserving space, and with `viewport-fit=cover` (app.html) reports the overlay through `env(safe-area-inset-bottom)`. Three strips must keep that much extra room — the document scroll end (`.doc-scroll`), the terminal status bar (✕ lives there), and the in-flow footer. Insets are 0 everywhere else; never remove the `env()` terms when touching mobile layout.
+- The theme picker (`src/routes/Header.svelte`) rests as **one** pill button showing the active choice; clicking it slides three options open **to the left** (`.theme-switcher` is `row-reverse`, so the right edge never moves), and picking / Escape / a click anywhere else collapses it again. Collapsed options carry `inert` + `visibility: hidden` (out of the tab order and out of Playwright's visibility check); the popover grows with a `max-width` transition — an fr grid cannot size here because the wrapper is a shrink-to-fit flex item. Focus returns to the toggle after a pick; `header { gap }` keeps the opened pill off the title on 320px screens. Keep `gap: 0` while collapsed and only add it with `.open` — a flex `gap` is still reserved beside a zero-width sibling, which made the resting capsule 2px wider than tall (an ellipse with the icon visibly off-centre; an e2e test asserts width == height at rest).
 - The global footer (SvelteKit dashboard toggle + avatars) stays below the window.
 
 ### Navigation Contract
@@ -178,6 +179,7 @@ Before finishing UI/layout work, verify all of the following still hold:
 - `.app { padding-inline }` is the single inline inset for every row of the shell (header, update banner, window, footer) — rows must not carry their own horizontal margin, or one strip ends up flush against the viewport edge (the theme switcher and the repository badge both did). An e2e test asserts header / window / badge share the same left-right edges.
 - `.agent-terminal` keeps `overflow: hidden` (xterm overflow intercepts clicks on the doc pane — covered by the e2e TOC-click test).
 - Internal navigation still passes lint rules and works with the GitHub Pages base path.
+- The theme picker rests as a single button (`aria-expanded="false"`, `.ts-btn`s hidden) and expands leftwards on click; selecting an option applies the theme and collapses it.
 - Run `npm run lint`, `npm run check`, and `npm run test:e2e` for layout/navigation changes.
 
 ## Repo Agent Skills
