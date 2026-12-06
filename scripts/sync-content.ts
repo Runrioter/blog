@@ -15,7 +15,10 @@
  *
  * Vault conventions (keep your Obsidian setup minimal — core features only):
  *   - content/<section>/<name>.md  →  route /<section>/<name>.md (articles carry the .md suffix)
- *   - [[wikilinks]] resolve by note basename and become relative links
+ *   - [[wikilinks]] resolve by note basename and become relative links — in prose only:
+ *     fenced blocks and inline code spans stay literal, so real snippets such as
+ *     SvelteKit's `[[...name]]` rest params or TS template-literal types survive verbatim
+ *     (see scripts/markdown-code.ts)
  *   - ![[image.png]] (anywhere in the vault) is copied to static/uploads/<section>/
  *   - Callouts (> [!note] ...) degrade to plain blockquotes
  *   - Frontmatter: title (required), description, order (TOC sort)
@@ -34,6 +37,7 @@ import {
 import path from 'node:path';
 import process from 'node:process';
 import { headingSlug } from './heading-slug.js';
+import { mapOutsideFences, replaceOutsideCode } from './markdown-code.ts';
 
 /**
  * Translate Obsidian callout blocks to PFM container directives.
@@ -363,11 +367,13 @@ function transformBody(note: Note, notes: Note[], config: SvelteConfig): string 
 	// (`:::kind[Title]`), rendered by @mdsvex/plugin-callouts instead of being
 	// degraded to plain blockquotes. Only single-level `> [!kind]` lines are
 	// translated; nested (>>) and unknown kinds are left untouched and render
-	// as plain text, as before.
-	body = transformCallouts(body);
+	// as plain text, as before. Fenced blocks are skipped, so an example that
+	// shows a callout (a markdown tutorial, say) stays literal.
+	body = mapOutsideFences(body, transformCallouts);
 
 	// Embeds and wikilinks: ![[x]] / [[x]] / [[x|alias]] / [[x#heading]]
-	body = body.replace(/(!?)\[\[(?:[^]|(?!\]\)).)+?\]\]/g, (whole, bang: string) => {
+	// Code-aware: `[[...name]]` inside a code span or fence is documentation, not a link.
+	body = replaceOutsideCode(body, /(!?)\[\[(?:[^]|(?!\]\)).)+?\]\]/g, (whole, bang: string) => {
 		const inner = whole.slice(bang.length + 2, -2);
 		const [rawTarget, alias] = inner.split('|');
 		const target = rawTarget.trim();
@@ -383,8 +389,9 @@ function transformBody(note: Note, notes: Note[], config: SvelteConfig): string 
 		return `${bang}[${label}](${href})`;
 	});
 
-	// Plain markdown images pointing at vault files
-	body = body.replace(
+	// Plain markdown images pointing at vault files (again prose-only)
+	body = replaceOutsideCode(
+		body,
 		/(!\[[^\]]*\])\(([^)\s]+)(?:\s+"[^"]*")?\)/g,
 		(whole, label: string, src: string) => {
 			if (/^[a-z]+:\/\//i.test(src) || src.startsWith('data:')) return whole; // external / inline

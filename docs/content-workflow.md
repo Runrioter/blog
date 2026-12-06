@@ -41,9 +41,15 @@ content/
     no links. Optional on prose notes — omit it for no badges.
 - `[[wikilinks]]` resolve by note **basename** (same as Obsidian) and become relative links, so
   they work under the GitHub Pages subpath without `base` handling.
+- Link/embed rewriting runs on **prose only**: fenced blocks and inline code spans are copied
+  through byte for byte (`scripts/markdown-code.ts`). This is what lets an article quote real
+  code that contains Obsidian link syntax — SvelteKit's optional rest params `[[...slug]]`, or a
+  TypeScript template-literal type like `` `${string}[[...${infer P}]]` ``. Never water down an
+  example to dodge the parser; the parser stays out of code.
 - `![[image.png]]` (or `![](relative/path)`) is copied to `static/uploads/<section>/` and
   rewritten to a relative path — no base-path handling needed.
-- Callouts (`> [!note] …`) degrade to plain blockquotes.
+- Callouts (`> [!note] …`) become container directives; a `> [!note]` line inside a fenced block
+  is left literal, so markdown tutorials can show a callout.
 - Keep Obsidian to **core features only**: inline `#tags`, `++highlight++`, math, and
   community-plugin syntax are not transformed and will render literally.
 
@@ -88,5 +94,6 @@ Interactive pages (e.g. the `css/*` tutorials with live Svelte demos) stay hand-
 ## Validation
 
 Sync fails (writing nothing) if a wikilink/embed cannot be resolved, so broken links never reach
-the build. As usual, run `npm run check` and `npm run lint` after syncing, and `npm run build`
+the build. The code-aware scanner behind it is covered by `scripts/markdown-code.test.ts`
+(`npm run test:unit -- --run`; vitest also picks up `scripts/**/*.test.ts`, not just `src/`). As usual, run `npm run check` and `npm run lint` after syncing, and `npm run build`
 before deploying (the strict static adapter also fails the build on any 404).

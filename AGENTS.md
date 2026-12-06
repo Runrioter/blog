@@ -119,6 +119,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - Tutorials are grouped under `src/routes/(tutorials)` (route group — no URL segment).
 - Math is enabled via the temml renderer registered in `vite.config.ts` (ships with mdsvex; pure MathML, no client runtime). mdsvex syntax is NOT plain LaTeX dollars: inline math is a dollar-wrapped code span ``$`O(n^2)`$``, display math is a code fence with info `math`. Bare `$…$` stays literal text — do not "fix" prose that relies on that (shell `$VAR` prose outside code spans would be safe anyway, but re-check when adding dollar-heavy content).
 - Prose content for `ai`/`aws`/`dev`/`linear-algebra` is **generated** from the Obsidian vault in `content/` (git-ignored) via `npm run content:sync` — edit the source notes there, never the generated `+page.svx`/`toc.ts`. See `docs/content-workflow.md`.
+- Vault transformations are **code-aware**: `[[wikilinks]]`, `![[embeds]]` and callouts are rewritten in prose only — fenced blocks and inline code spans stay literal (`scripts/markdown-code.ts`). Quote real code verbatim (SvelteKit's `[[...slug]]`, TS template-literal types); never distort an example to avoid the parser.
 - Vault prose can still be interactive: `content:sync` lifts a note's leading imports and `<script>` block into the generated page's instance script, so a note can drive `#lib/components/*` demos (the linear-algebra chapter uses `VectorPlane.svelte`, a draggable coordinate plane, and `Quiz.svelte` this way). Demo logic belongs in `src/lib/components`, narration in the note.
 - The vault is wired as the `obsidian` MCP server (project config `.pi/mcp.json`, vault id `blog`; `obsidian-mcp` reads/writes the markdown files directly — the Obsidian app need not run). Use `mcp__obsidian__*` tools to read/write/search vault notes. Notes with `draft: true` frontmatter stay in the vault but are **skipped** by `content:sync` (no route) — correct for journal/agent notes.
 - Section landing pages (`/ai`, `/css`, `/aws`, `/dev`, `/linear-algebra`) are table-of-contents documents built with `#lib/components/SectionToc.svelte`; every list except CSS comes from the generated `toc.ts` (CSS tutorials are handwritten and interactive). A multi-chapter section may add a chapter roadmap under its TOC — `linear-algebra/+page.svelte` lists the whole 3Blue1Brown order, in plain text until each chapter ships (a future path cannot go through `resolve()` yet).
@@ -137,7 +138,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 
 ## Testing Guidelines
 
-- Unit tests live under `src` and match `src/**/*.{test,spec}.{js,ts}`.
+- Unit tests match `src/**/*.{test,spec}.{js,ts}` plus build-tooling specs next to the script they cover (`scripts/**/*.test.ts`).
 - End-to-end tests live in `e2e`.
 - Playwright starts `npm run build && npm run preview` on port `4173`.
 - Add or update tests when changing behavior, route output, navigation, or reusable components.

@@ -164,6 +164,7 @@ export default defineConfig({
 	},
 
 	test: {
-		include: ['src/**/*.{test,spec}.{js,ts}']
+		// app code under src/; build-tooling specs sit next to the script they cover
+		include: ['src/**/*.{test,spec}.{js,ts}', 'scripts/**/*.test.ts']
 	}
 });
