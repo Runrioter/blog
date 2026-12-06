@@ -521,3 +521,85 @@ test('3d transformations chapter: cube presets, matrix readout, quiz and math', 
 		})
 	).toBe(0);
 });
+test('determinants chapter: the demo reads determinants and presets drive it', async ({ page }) => {
+	// Reach the article by clicking (like every other test here): `vite preview` labels the
+	// prerendered `determinants.md.html` as text/markdown from the request pathname — a kit
+	// bug (upstream PR #17946) that only bites `page.goto('/….md')`, never production.
+	await page.goto('/');
+	await page.getByRole('link', { name: '线性代数', exact: true }).click();
+	await expect(page).toHaveURL(/\/linear-algebra$/);
+	// target by href: names are ambiguous across the fading-out previous route
+	const chapter = page.locator('a[href$="determinants.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/linear-algebra\/determinants\.md$/);
+
+	// the fading-out previous route is still mounted for 140ms — wait until only this one remains
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('行列式');
+	await expect(page.getByRole('heading', { name: 'Puzzle：ad − bc 凭什么算面积？' })).toBeVisible();
+
+	// temml renders the math; no raw markdown dollars survive
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	const fig = page.locator('figure.det').first();
+	await fig.scrollIntoViewIfNeeded();
+
+	// at rest the matrix is the identity: area 1, orientation kept
+	await expect(fig.locator('.readout')).toContainText('面积 = |det| = 1');
+	await expect(fig).toContainText('保持朝向');
+
+	// the shaded cell really is the image of the dashed unit square (regression guard: an
+	// untransformed origin vertex once drew it from the top-left corner of the board).
+	// Both rects are read in one evaluation — the route chunk's CSS can land between two
+	// separate calls and skew a cross-time pixel ratio.
+	const boxes = () =>
+		page.evaluate(() => {
+			const rect = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
+			return { unit: rect('polygon.unit-square'), image: rect('polygon.image-square') };
+		});
+	const rest = await boxes();
+	expect(Math.abs(rest.image!.width - rest.unit!.width)).toBeLessThan(2);
+	expect(Math.abs(rest.image!.height - rest.unit!.height)).toBeLessThan(2);
+
+	// presets drive the same state the drag handles do
+	await fig.getByRole('button', { name: '拉伸2×3' }).click();
+	await expect(fig.locator('.readout strong')).toHaveText('6');
+	// the same cell is 2 × 3 after the stretch preset — measured against the unit square
+	// at the same instant, so the figure's own scale cancels out
+	const stretched = await boxes();
+	expect(stretched.image!.width / stretched.unit!.width).toBeCloseTo(2, 1);
+	expect(stretched.image!.height / stretched.unit!.height).toBeCloseTo(3, 1);
+	await expect(fig.locator('.readout')).toContainText('面积 = |det| = 6');
+
+	await fig.getByRole('button', { name: '镜像x→-x' }).click();
+	await expect(fig.locator('.readout strong')).toHaveText('-1');
+	await expect(fig).toContainText('镜像翻转');
+
+	await fig.getByRole('button', { name: '压扁成线段' }).click();
+	await expect(fig.locator('.readout strong')).toHaveText('0');
+	await expect(fig).toContainText('压扁成一条线');
+	// degenerate: the transformed lattice is not drawn (it collapsed to a line)
+	expect(await fig.locator('polyline').count()).toBe(0);
+
+	// the columns are keyboard-operable
+	const handle = fig.locator('circle[role="button"]').first();
+	await handle.focus();
+	await page.keyboard.press('ArrowUp');
+	await expect(fig.locator('.readout')).toContainText('L(î) = (1, 1)');
+
+	// first quiz: [[3,0],[1,2]] → area 6
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: '6' }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// neither the demo nor the math may widen the document pane
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});

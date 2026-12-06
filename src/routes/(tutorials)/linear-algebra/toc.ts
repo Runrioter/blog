@@ -25,5 +25,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'linear-algebra/3d-transformations.md' satisfies TocPath,
 		label: '三维空间中的变换'
+	},
+	{
+		path: 'linear-algebra/determinants.md' satisfies TocPath,
+		label: '行列式'
 	}
 ];
