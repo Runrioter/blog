@@ -59,12 +59,26 @@ too: `boundingBox()` does not scroll, so a mouse drag on an off-screen element h
 - Links: print computed `href`s — the base prefix must appear **exactly once** (`/blog/ai`, never `/blog/blog/ai`).
 - Hover/focus affordances: assert computed color (`--eval "getComputedStyle(document.querySelector('.crumb')).color"` after `--hover`), don't guess from pixels.
 - Mobile: `--width 390 --height 844` — panes stack, divider hidden, no horizontal overflow.
+- Empty terminal on a **dev-server** probe plus `504 Outdated Optimize Dep` for `@xterm_xterm.js`
+  in the console: that is Vite's dep cache gone stale (config edits or an install under a live
+  server), not an app bug — restart that server; the preview build is unaffected.
+- A row locator resolving but "not visible": rows render before the pane has height — wait on
+  `document.querySelectorAll('.xterm-rows > div').length` via `waitForFunction` instead of
+  `waitForSelector(…, { state: 'visible' })`.
 
 ## 5. Cleanup
 
 ```sh
-pkill -f "vite preview"; rm -f /tmp/shot*.png
+kill <preview-pid>; rm -f /tmp/shot*.png ./*.mjs   # kill what YOU started, by PID
+lsof -nP -iTCP:4173 -sTCP:LISTEN                   # must print nothing
+lsof -nP -iTCP:5173 -sTCP:LISTEN                   # must print nothing (the user's own server)
 ```
+
+Kill by the PID you recorded when starting preview — not a blanket `pkill -f "vite preview"`, and
+**never** touch 5173: a detached server keeps running after the session, invisible in the
+developer's terminal, and vite's single-instance guard then refuses their `npm run dev`
+("Found another Vite dev process … (PID …)"). If you must use a live dev server instead of
+preview, start your own on a scratch port (`npm run dev -- --port 5199`) and stop it yourself.
 
 If the source tree changed during the session, rebuild so the next preview reflects reality.
 

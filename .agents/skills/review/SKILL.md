@@ -16,6 +16,9 @@ git diff -- src/          # source changes (templates, routes, lib)
 ```
 
 - Confirm the working-tree changes match the request — nothing unrelated, no stray files, no debug leftovers.
+- Leave no processes behind: stop every dev/preview server you started and check the ports are
+  free (`lsof -nP -iTCP:5173 -sTCP:LISTEN`, then `:4173`). A detached vite server outlives your
+  session invisible to the developer and blocks their `npm run dev`.
 - If the change touches multiple concerns, list them so the release decision is informed.
 
 ## 2. Audit against the conventions
