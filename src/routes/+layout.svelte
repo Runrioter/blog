@@ -5,6 +5,7 @@
 	import Breadcrumb from './Breadcrumb.svelte';
 	import InteractiveTerminal from '#lib/components/InteractiveTerminal.svelte';
 	import { shellTerminalProfile } from '#lib/terminal-profiles.ts';
+	import { versionLabel } from '#lib/version.ts';
 	import svelte from '#lib/images/svelte-logo.svg';
 	import github from '#lib/images/github.svg';
 	import SvelteKitDashboard from '#lib/components/SvelteKitDashboard.svelte';
@@ -18,14 +19,6 @@
 	let { children } = $props();
 
 	const now = new Date().toISOString().slice(0, 10);
-
-	// `$app/env` version is the configured app-version name (see vite.config:
-	// the build commit sha for deterministic upgrade detection). Render it as a
-	// short sha; fall back to the build date for kit's default timestamp form.
-	function versionLabel(v: string): string {
-		const ms = Number.parseInt(v, 10);
-		return Number.isNaN(ms) ? v.slice(0, 7) : new Date(ms).toISOString().slice(0, 10);
-	}
 
 	type NavSource = 'terminal' | 'history' | null;
 
