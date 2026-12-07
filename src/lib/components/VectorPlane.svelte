@@ -171,14 +171,18 @@
 						x={px(t.k)}
 						y={py(0) + unit * 0.75}
 						class="fill-[var(--fg-faint)] font-mono text-[15px]"
-						text-anchor="middle">{t.k}</text
+						text-anchor="middle"
 					>
+						{t.k}
+					</text>
 					<text
 						x={px(0) - unit * 0.35}
 						y={py(t.k) + 5}
 						class="fill-[var(--fg-faint)] font-mono text-[15px]"
-						text-anchor="end">{t.k}</text
+						text-anchor="end"
 					>
+						{t.k}
+					</text>
 				{/if}
 			{/each}
 
@@ -284,8 +288,10 @@
 					<text
 						x={px(v.x) + unit * 0.55}
 						y={py(v.y) + unit * 0.7}
-						class="fill-current font-mono text-[17px] font-bold">{v.label}</text
+						class="fill-current font-mono text-[17px] font-bold"
 					>
+						{v.label}
+					</text>
 					<circle
 						cx={px(v.x)}
 						cy={py(v.y)}

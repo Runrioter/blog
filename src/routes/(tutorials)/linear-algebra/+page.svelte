@@ -86,8 +86,10 @@
 		<a
 			href="https://www.3blue1brown.com/?topic=linear-algebra"
 			rel="noopener external"
-			target="_blank">线性代数系列</a
-		>；序号就是各章正文里的「第 N
+			target="_blank"
+		>
+			线性代数系列
+		</a>；序号就是各章正文里的「第 N
 		章」，已完成的行可以直接点开（与上面的目录一一对应），还没对应文章的只作为计划列出。终端里
 		<code>cd linear-algebra</code> 看当前文件，<code>open vectors.md</code> 直接打开第 1 章。
 	</p>

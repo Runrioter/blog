@@ -229,8 +229,10 @@
 				<text
 					x={px(ip.x) + unit * 0.5}
 					y={py(ip.y) + unit * 0.65}
-					class="fill-current font-mono text-[16px] font-bold">î'</text
+					class="fill-current font-mono text-[16px] font-bold"
 				>
+					î'
+				</text>
 				<circle
 					cx={px(ip.x)}
 					cy={py(ip.y)}
@@ -261,8 +263,10 @@
 				<text
 					x={px(jp.x) + unit * 0.5}
 					y={py(jp.y) + unit * 0.65}
-					class="fill-current font-mono text-[16px] font-bold">ĵ'</text
+					class="fill-current font-mono text-[16px] font-bold"
 				>
+					ĵ'
+				</text>
 				<circle
 					cx={px(jp.x)}
 					cy={py(jp.y)}

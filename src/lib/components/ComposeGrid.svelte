@@ -126,16 +126,20 @@
 				onclick={() => {
 					order = 'rs';
 					stage = 0;
-				}}>先旋转 后剪切</button
+				}}
 			>
+				先旋转 后剪切
+			</button>
 			<button
 				type="button"
 				class={order === 'sr' ? 'on' : ''}
 				onclick={() => {
 					order = 'sr';
 					stage = 0;
-				}}>先剪切 后旋转</button
+				}}
 			>
+				先剪切 后旋转
+			</button>
 		</div>
 		<label class="flex shrink-0 items-center gap-2">
 			<span class="font-mono text-xs text-[var(--fg-muted)]">阶段</span>
@@ -148,9 +152,9 @@
 				class="h-1 w-28 accent-[var(--accent)]"
 				aria-label="复合阶段"
 			/>
-			<span class="min-w-24 shrink-0 font-mono text-xs whitespace-nowrap text-[var(--fg-muted)]"
-				>{stageLabel}</span
-			>
+			<span class="min-w-24 shrink-0 font-mono text-xs whitespace-nowrap text-[var(--fg-muted)]">
+				{stageLabel}
+			</span>
 		</label>
 	</div>
 
@@ -200,8 +204,10 @@
 				<text
 					x={px(cur.c1.x) + unit * 0.5}
 					y={py(cur.c1.y) + unit * 0.65}
-					class="fill-current font-mono text-[15px] font-bold">î</text
+					class="fill-current font-mono text-[15px] font-bold"
 				>
+					î
+				</text>
 			</g>
 			<g class={toneJ}>
 				<line
@@ -216,8 +222,10 @@
 				<text
 					x={px(cur.c2.x) + unit * 0.5}
 					y={py(cur.c2.y) + unit * 0.65}
-					class="fill-current font-mono text-[15px] font-bold">ĵ</text
+					class="fill-current font-mono text-[15px] font-bold"
 				>
+					ĵ
+				</text>
 			</g>
 
 			<!-- at the final stage, mark the intermediate basis images (after M1) -->

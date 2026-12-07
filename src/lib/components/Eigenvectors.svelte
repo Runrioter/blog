@@ -282,8 +282,10 @@
 						x={at.x}
 						y={at.y}
 						text-anchor={at.anchor}
-						class="fill-current font-mono text-[16px] font-bold">λ = {num(line.value)}</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						λ = {num(line.value)}
+					</text>
 				</g>
 			{/each}
 			{#each [matrix[0], matrix[1]] as vector, i (i)}
@@ -351,12 +353,12 @@
 	</div>
 
 	<div class="readout mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-		<span class="text-sky-600 dark:text-sky-400"
-			><span class="font-bold">col₁</span> = {pair(matrix[0])}</span
-		>
-		<span class="text-emerald-600 dark:text-emerald-400"
-			><span class="font-bold">col₂</span> = {pair(matrix[1])}</span
-		>
+		<span class="text-sky-600 dark:text-sky-400">
+			<span class="font-bold">col₁</span> = {pair(matrix[0])}
+		</span>
+		<span class="text-emerald-600 dark:text-emerald-400">
+			<span class="font-bold">col₂</span> = {pair(matrix[1])}
+		</span>
 		<span class="tone-muted">det = {num(det2(matrix))}</span>
 	</div>
 
@@ -380,9 +382,9 @@
 			</li>
 		{:else}
 			<li class="tone-result font-bold">
-				判别式 &lt; 0：λ = {num(report.real)} ± {num(report.imag)}i，<span class="font-normal"
-					>没有任何实不变直线（每台向量都被转开了）</span
-				>
+				判别式 &lt; 0：λ = {num(report.real)} ± {num(report.imag)}i，<span class="font-normal">
+					没有任何实不变直线（每台向量都被转开了）
+				</span>
 			</li>
 		{/if}
 
@@ -412,8 +414,10 @@
 			<button
 				class="ctrl"
 				aria-pressed={sameMatrix(matrix, preset.matrix)}
-				onclick={() => (matrix = preset.matrix)}>{preset.label}</button
+				onclick={() => (matrix = preset.matrix)}
 			>
+				{preset.label}
+			</button>
 		{/each}
 	</div>
 

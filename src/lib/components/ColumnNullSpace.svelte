@@ -245,8 +245,10 @@
 					<text
 						x={px(answer[0]) - unit * 0.3}
 						y={py(answer[1]) - unit * 0.5}
-						class="fill-current font-mono text-[16px] font-bold">x</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						x
+					</text>
 				</g>
 			{/if}
 
@@ -271,8 +273,10 @@
 					<text
 						x={px(col[0]) + unit * 0.5}
 						y={py(col[1]) + (i === 0 ? unit * 0.9 : -unit * 0.35)}
-						class="fill-current font-mono text-[16px] font-bold">{i === 0 ? 'L(î)' : 'L(ĵ)'}</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						{i === 0 ? 'L(î)' : 'L(ĵ)'}
+					</text>
 				</g>
 			{/each}
 
@@ -289,8 +293,10 @@
 				<text
 					x={px(target[0]) + unit * 0.5}
 					y={py(target[1]) + unit * 0.7}
-					class="fill-current font-mono text-[16px] font-bold">b</text
+					class="fill-current font-mono text-[16px] font-bold"
 				>
+					b
+				</text>
 			</g>
 
 			{#each handles() as handle, i (i)}
@@ -313,15 +319,15 @@
 	</div>
 
 	<div class="readout mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-		<span class="text-sky-600 dark:text-sky-400"
-			><span class="font-bold">L(î)</span> = {pair(cols[0])}</span
-		>
-		<span class="text-emerald-600 dark:text-emerald-400"
-			><span class="font-bold">L(ĵ)</span> = {pair(cols[1])}</span
-		>
-		<span class="text-amber-600 dark:text-amber-400"
-			><span class="font-bold">b</span> = {pair(target)}</span
-		>
+		<span class="text-sky-600 dark:text-sky-400">
+			<span class="font-bold">L(î)</span> = {pair(cols[0])}
+		</span>
+		<span class="text-emerald-600 dark:text-emerald-400">
+			<span class="font-bold">L(ĵ)</span> = {pair(cols[1])}
+		</span>
+		<span class="text-amber-600 dark:text-amber-400">
+			<span class="font-bold">b</span> = {pair(target)}
+		</span>
 		<span class="tone-muted">det = <strong>{num(det)}</strong></span>
 	</div>
 

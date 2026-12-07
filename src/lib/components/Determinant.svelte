@@ -212,8 +212,10 @@
 					<text
 						x={px(col[0]) + unit * 0.5}
 						y={py(col[1]) + unit * 0.7}
-						class="fill-current font-mono text-[16px] font-bold">{i === 0 ? 'L(î)' : 'L(ĵ)'}</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						{i === 0 ? 'L(î)' : 'L(ĵ)'}
+					</text>
 					<circle
 						cx={px(col[0])}
 						cy={py(col[1])}
@@ -236,12 +238,12 @@
 	</div>
 
 	<div class="readout mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-		<span class="tone-i text-sky-600 dark:text-sky-400"
-			><span class="font-bold">L(î)</span> = {pair(cols[0])}</span
-		>
-		<span class="tone-j text-emerald-600 dark:text-emerald-400"
-			><span class="font-bold">L(ĵ)</span> = {pair(cols[1])}</span
-		>
+		<span class="tone-i text-sky-600 dark:text-sky-400">
+			<span class="font-bold">L(î)</span> = {pair(cols[0])}
+		</span>
+		<span class="tone-j text-emerald-600 dark:text-emerald-400">
+			<span class="font-bold">L(ĵ)</span> = {pair(cols[1])}
+		</span>
 		<span class="tone-muted">
 			det = a·d − b·c = {num(cols[0][0])}·{num(cols[1][1])} − {num(cols[0][1])}·{num(cols[1][0])} =
 			<strong>{num(det)}</strong>

@@ -189,9 +189,9 @@
 		{#each presets as preset (preset.name)}
 			<button type="button" class="ctrl" onclick={() => applyPreset(preset)}>{preset.name}</button>
 		{/each}
-		<button type="button" class="ctrl" aria-pressed={swapped} onclick={() => (swapped = !swapped)}
-			>交换 v、w</button
-		>
+		<button type="button" class="ctrl" aria-pressed={swapped} onclick={() => (swapped = !swapped)}>
+			交换 v、w
+		</button>
 	</div>
 
 	<div class="plane-grid">
@@ -289,13 +289,13 @@
 		<span class="text-emerald-600 dark:text-emerald-400">{secondLabel} = {trip(second)}</span><br />
 		<span class="tone-accent font-bold">v×w = {trip(cross)}</span>
 		<span class="ml-2">面积 = |v×w| = {num(area)}</span><br />
-		<span class="tone-muted"
-			>∠(v,w) = {num(angle)}° · |v||w|·sin∠ = {num(sineTerm)}（等于上面的面积）</span
-		><br />
-		<span class="tone-muted"
-			>{firstLabel}·(v×w) = {num(dot3(first, cross))} · {secondLabel}·(v×w) =
-			{num(dot3(second, cross))} → 垂直于两者</span
-		><br />
+		<span class="tone-muted">
+			∠(v,w) = {num(angle)}° · |v||w|·sin∠ = {num(sineTerm)}（等于上面的面积）
+		</span><br />
+		<span class="tone-muted">
+			{firstLabel}·(v×w) = {num(dot3(first, cross))} · {secondLabel}·(v×w) =
+			{num(dot3(second, cross))} → 垂直于两者
+		</span><br />
 		<span class="text-amber-600 dark:text-amber-400">探针 x = {trip(probe)}</span>
 		<span class="ml-2">x·(v×w) = {num(volume)} = det[v w x] = {num(determinant)}</span>
 	</div>

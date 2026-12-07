@@ -193,8 +193,10 @@
 						class="term-close"
 						aria-label="Close terminal"
 						title="Close terminal"
-						onclick={() => (terminalVisible = false)}>✕</button
+						onclick={() => (terminalVisible = false)}
 					>
+						✕
+					</button>
 				</div>
 			</aside>
 		</div>

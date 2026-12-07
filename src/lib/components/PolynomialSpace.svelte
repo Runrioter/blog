@@ -164,15 +164,19 @@
 				onclick={() => {
 					coeffs = preset.coeffs;
 					centre = preset.centre;
-				}}>{preset.label}</button
+				}}
 			>
+				{preset.label}
+			</button>
 		{/each}
 		<button
 			type="button"
 			class="ctrl"
 			aria-pressed={showDerivative}
-			onclick={() => (showDerivative = !showDerivative)}>显示导函数</button
+			onclick={() => (showDerivative = !showDerivative)}
 		>
+			显示导函数
+		</button>
 	</div>
 
 	<div class="pol-board">
@@ -225,9 +229,9 @@
 					stroke-dasharray="6 5"
 					stroke-width="1.4"
 				/>
-				<text x={px(centre) + 6} y={16} class="board-label fill-current font-mono text-[13px]"
-					>x = {num(centre)}</text
-				>
+				<text x={px(centre) + 6} y={16} class="board-label fill-current font-mono text-[13px]">
+					x = {num(centre)}
+				</text>
 			</g>
 
 			<g clip-path="url(#pol-clip)">
