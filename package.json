@@ -26,7 +26,7 @@
 		"@mdsvex/plugin-code-blocks": "^0.1.1",
 		"@mdsvex/plugin-emoji": "^0.1.1",
 		"@mdsvex/plugin-link-check": "^0.1.1",
-		"@mdsvex/plugin-toc": "^0.1.2",
+		"@mdsvex/plugin-toc": "^0.2.0",
 		"@neoconfetti/svelte": "^2.2.2",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-auto": "^9.0.0",
