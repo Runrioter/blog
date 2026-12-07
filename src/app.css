@@ -42,6 +42,11 @@
 	--shadow: 0 12px 30px rgba(140, 149, 159, 0.2), 0 2px 8px rgba(140, 149, 159, 0.14);
 	--scroll-thumb: #c1c9d1;
 	--scroll-track: #f6f8fa;
+	/* Theme mark (see #lib/theme-mark.ts): the taiji halves. Yang — shown while light mode is
+	   on — is white; yin, for dark mode, is black. Each gets a currentColor hairline in Header
+	   so neither half vanishes against its own background. */
+	--taiji-yin: #14181f;
+	--taiji-yang: #ffffff;
 
 	/* aliases used by components (Breadcrumb, ArticleTags) */
 	--color-accent: var(--accent);
@@ -77,6 +82,10 @@
 	--shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
 	--scroll-thumb: #3d444d;
 	--scroll-track: #0d1117;
+	/* The yin lobe stays black on purpose; against the dark panel it survives only because its
+	   silhouette is hairlined (the .edge stroke in Header). Keep that stroke if these change. */
+	--taiji-yin: #04070b;
+	--taiji-yang: #f6f8fa;
 
 	--color-accent: var(--accent);
 	--color-muted: var(--fg-muted);

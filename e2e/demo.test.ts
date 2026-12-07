@@ -281,26 +281,25 @@ test('theme switcher toggles light/dark and persists', async ({ page }) => {
 			return s ? getComputedStyle(s).color : '';
 		});
 
-	const picker = page.getByRole('button', { name: /Change colour theme/ });
+	const picker = page.getByRole('button', { name: /Colour theme:/ });
 
-	// switch to dark: html gets .dark, localStorage persists, terminal repaints
+	// each click advances the cycle; auto -> light costs no .dark class
 	await picker.click();
-	await page.getByRole('button', { name: 'Dark theme' }).click();
+	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
+	await expect(page.locator('html')).not.toHaveClass(/dark/);
+	await expect.poll(fg).toBe('rgb(31, 35, 40)'); // #1f2328 light foreground
+
+	// light -> dark: html gets .dark, localStorage persists, the terminal repaints
+	await picker.click();
 	await expect(page.locator('html')).toHaveClass(/dark/);
 	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 	await expect.poll(fg).toBe('rgb(201, 209, 217)'); // #c9d1d9 dark foreground
 
-	// picking closes the popover; open it again for the next choice
-	await picker.click();
-	await page.getByRole('button', { name: 'Light theme' }).click();
-	await expect(page.locator('html')).not.toHaveClass(/dark/);
-	await expect.poll(fg).toBe('rgb(31, 35, 40)'); // #1f2328 light foreground
-
-	// survives a reload (app.html inline script, no FOUC)
+	// dark survives a reload (the app.html inline script applies it before first paint)
 	await page.reload({ waitUntil: 'networkidle' });
 	await openTerminal(page);
-	await expect(page.locator('html')).not.toHaveClass(/dark/);
-	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
+	await expect(page.locator('html')).toHaveClass(/dark/);
+	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 });
 
 test('linear algebra chapter: nav, real MathML, interactive plane and quiz', async ({ page }) => {
@@ -1072,54 +1071,71 @@ test('every row of the shell shares one inline inset', async ({ page }) => {
 	expect(edges.header[0]).toBe(edges.viewport - edges.header[1]); // symmetric, not just padded on one side
 });
 
-test('theme picker is one button that opens leftwards and closes after a pick', async ({
-	page
-}) => {
+test('the theme mark itself cycles the theme: taiji, then yang, then yin', async ({ page }) => {
 	await page.goto('/');
-	const bar = page.locator('.theme-switcher');
-	const toggle = page.getByRole('button', { name: /Change colour theme|Close theme options/ });
-	const choices = page.locator('.ts-options .ts-btn');
+	const button = page.getByRole('button', { name: /Colour theme:/ });
+	const mark = page.locator('.ts-toggle svg');
 
-	// resting state: a single control, the three choices out of the layout and the a11y tree
-	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-	// regression guard: a flex gap stayed reserved beside the zero-width option box, which made
-	// the resting capsule 2px wider than tall (visible ellipse, icon off-centre)
-	const rest = await bar.boundingBox();
-	expect(Math.abs(rest!.width - rest!.height)).toBeLessThan(0.5);
-	await expect(choices).toHaveCount(3);
-	await expect(choices.first()).toBeHidden();
-	expect(
-		await page.evaluate(() => (document.querySelector('.ts-options') as HTMLElement).inert)
-	).toBe(true);
-	const closed = await bar.boundingBox();
+	// one control, no popover and no leftover choice buttons; the glyph fills its 32px box
+	await expect(button).toHaveCount(1);
+	await expect(page.locator('header button')).toHaveCount(1);
+	await expect(page.locator('.ts-options, .ts-btn')).toHaveCount(0);
+	const box = await button.boundingBox();
+	expect([Math.round(box!.width), Math.round(box!.height)]).toEqual([48, 48]); // hit box
+	expect(Math.round((await mark.boundingBox())!.width)).toBe(32); // glyph
 
-	await toggle.click();
-	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-	await expect(choices.first()).toBeVisible();
-	expect(
-		await page.evaluate(() => (document.querySelector('.ts-options') as HTMLElement).inert)
-	).toBe(false);
+	// visual consistency: the avatar image and the taiji ink sit the same distance from their
+	// own header edge (the avatar's 48px wrapper used to leave it 8px in, the mark 0px)
+	const insets = await page.evaluate(() => {
+		const rect = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+		const header = rect('header');
+		const avatar = rect('.left img').left - header.left;
+		const paths = [...document.querySelectorAll('.ts-toggle path')].map((p) =>
+			p.getBoundingClientRect()
+		);
+		const mark = header.right - Math.max(...paths.map((p) => p.right));
+		return { avatar, mark };
+	});
+	expect(Math.round(insets.avatar)).toBe(8);
+	expect(Math.abs(insets.mark - insets.avatar)).toBeLessThanOrEqual(1);
 
-	// it grows to the left: wait for the 180ms slide, then compare the settled boxes
-	await expect
-		.poll(async () => (await bar.boundingBox())?.width ?? 0)
-		.toBeGreaterThan(closed!.width + 40);
-	const opened = await bar.boundingBox();
-	expect(opened!.x).toBeLessThan(closed!.x);
-	expect(Math.abs(opened!.x + opened!.width - (closed!.x + closed!.width))).toBeLessThan(1.5);
+	// the label names both the current choice and what the next click will do
+	await expect(button).toHaveAttribute(
+		'aria-label',
+		/Colour theme: auto \(follows the system\) — click for light/
+	);
 
-	// choosing an option applies it, closes the popover and hands focus back to the toggle
-	await page.getByRole('button', { name: 'Dark theme' }).click();
+	// auto: both lobes plus their fish eyes (an eye shares its colour class, so 2 paths each)
+	await expect(mark.locator('path.yin')).toHaveCount(2);
+	await expect(mark.locator('path.yang')).toHaveCount(2);
+	await expect(mark.locator('path.edge')).toHaveCount(4);
+
+	// click 1: the white (yang) half, still carrying the yin seed sown in it
+	await button.click();
+	await expect(page.locator('html')).not.toHaveClass(/dark/);
+	await expect(button).toHaveAttribute('aria-label', /theme: light — click for dark/);
+	await expect(mark.locator('path.yang')).toHaveCount(1); // the lobe
+	await expect(mark.locator('path.yin')).toHaveCount(1); // its dot, one module wide
+	await expect(mark.locator('path.edge')).toHaveCount(2); // both silhouettes outlined
+	const lightDot = await mark.locator('path.yin').boundingBox();
+	const lightLobe = await mark.locator('path.yang').boundingBox();
+	expect(lightDot!.width).toBeLessThan(lightLobe!.width / 2); // the small path is the dot
+
+	// click 2: the black (yin) half, mirrored — same composition, swapped colours
+	await button.click();
 	await expect(page.locator('html')).toHaveClass(/dark/);
-	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-	expect(await page.evaluate(() => document.activeElement?.className ?? '')).toContain('ts-toggle');
+	await expect(button).toHaveAttribute('aria-label', /theme: dark — click for auto/);
+	await expect(mark.locator('path.yin')).toHaveCount(1);
+	await expect(mark.locator('path.yang')).toHaveCount(1);
+	await expect(mark.locator('path.edge')).toHaveCount(2);
+	const darkDot = await mark.locator('path.yang').boundingBox();
+	const darkLobe = await mark.locator('path.yin').boundingBox();
+	expect(darkDot!.width).toBeLessThan(darkLobe!.width / 2);
 
-	// clicking anywhere else dismisses it without changing anything
-	await toggle.click();
-	await expect(choices.first()).toBeVisible();
-	await page.locator('article h1').first().click();
-	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-	expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
+	// click 3: wraps back to the whole taiji and to following the system
+	await button.click();
+	await expect(mark.locator('path.edge')).toHaveCount(4);
+	await expect.poll(async () => page.evaluate(() => localStorage.getItem('theme'))).toBe('auto');
 });
 
 test('the shell owns the viewport: nothing outside it can scroll', async ({ page }) => {

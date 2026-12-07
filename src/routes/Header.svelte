@@ -1,45 +1,36 @@
 <script lang="ts">
 	import avatar from '#lib/images/avatar.png';
 	import RotatableAvatar from '#lib/components/RotatableAvatar.svelte';
+	import { eyeHost, taiji, type TaijiSide } from '#lib/theme-mark.ts';
 	import { getTheme, setTheme, type ThemeChoice } from '#lib/theme.svelte.ts';
 
-	const options: { value: ThemeChoice; label: string }[] = [
-		{ value: 'light', label: 'Light theme' },
-		{ value: 'dark', label: 'Dark theme' },
-		{ value: 'auto', label: 'Auto theme (follows system)' }
-	];
+	// The mark itself is the control: one click advances the cycle 太極 (auto) → yang half
+	// (light) → yin half (dark) → 太極 again. No popover, so there is nothing to open, close,
+	// or keep out of the a11y tree — and no state that could disagree with the theme module.
+	const CYCLE: ThemeChoice[] = ['auto', 'light', 'dark'];
 
-	const labels: Record<ThemeChoice, string> = {
+	const NAMES: Record<ThemeChoice, string> = {
+		auto: 'auto (follows the system)',
 		light: 'light',
-		dark: 'dark',
-		auto: 'auto'
+		dark: 'dark'
 	};
 
-	// One button by default; it opens the three choices towards the left (the bar is
-	// right-anchored, so growing means the left edge moves) and closes again on pick.
-	let open = $state(false);
-	let toggle: HTMLButtonElement | undefined = $state();
-
-	function clickOutside(node: HTMLElement) {
-		const onPointerDown = (event: PointerEvent) => {
-			if (open && !node.contains(event.target as Node)) open = false;
-		};
-		document.addEventListener('pointerdown', onPointerDown, true);
-		return { destroy: () => document.removeEventListener('pointerdown', onPointerDown, true) };
+	function nextChoice(current: ThemeChoice): ThemeChoice {
+		return CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length];
 	}
 
-	function pick(value: ThemeChoice) {
-		setTheme(value);
-		open = false;
-		toggle?.focus();
+	const hint = (current: ThemeChoice): string =>
+		`Colour theme: ${NAMES[current]} — click for ${NAMES[nextChoice(current)]}`;
+
+	function cycle() {
+		setTheme(nextChoice(getTheme()));
 	}
 
-	function onkeys(event: KeyboardEvent) {
-		if (event.key === 'Escape' && open) {
-			event.stopPropagation();
-			open = false;
-			toggle?.focus();
-		}
+	/** Seeds to paint for a choice: the yin dot lives in the white lobe and the yang dot in the
+	   black one, so even a lone half still carries a dot (「白半里那颗黑点」). */
+	function seedsFor(value: ThemeChoice) {
+		const painted: TaijiSide = value === 'dark' ? 'yin' : 'yang';
+		return taiji.eyes.filter((eye) => value === 'auto' || eyeHost(eye) === painted);
 	}
 </script>
 
@@ -50,61 +41,42 @@
 	</div>
 
 	<div class="right">
-		<div class="theme-switcher" class:open role="group" aria-label="Color theme" use:clickOutside>
-			<button
-				type="button"
-				class="ts-toggle"
-				bind:this={toggle}
-				aria-expanded={open}
-				aria-label={open ? 'Close theme options' : `Change colour theme (${labels[getTheme()]})`}
-				onclick={() => (open = !open)}
-				onkeydown={onkeys}
-			>
-				{@render glyph(getTheme())}
-			</button>
-
-			<div class="ts-options" inert={!open}>
-				<div class="ts-cluster">
-					{#each options as option (option.value)}
-						<button
-							type="button"
-							class="ts-btn"
-							class:active={getTheme() === option.value}
-							aria-label={option.label}
-							aria-pressed={getTheme() === option.value}
-							title={option.label}
-							onclick={() => pick(option.value)}
-							onkeydown={onkeys}
-						>
-							{@render glyph(option.value)}
-						</button>
-					{/each}
-				</div>
-			</div>
-		</div>
+		<button
+			type="button"
+			class="ts-toggle"
+			aria-label={hint(getTheme())}
+			title={hint(getTheme())}
+			onclick={cycle}
+		>
+			{@render glyph(getTheme())}
+		</button>
 	</div>
 </header>
 
+<!-- Blocky taiji (see #lib/theme-mark.ts): light = the yang lobe, dark = the yin lobe, auto =
+     both. Each painted lobe keeps the seed sown in it, so a lone half still shows its dot. -->
 {#snippet glyph(value: ThemeChoice)}
-	{#if value === 'light'}
-		<svg viewBox="0 0 16 16" aria-hidden="true">
-			<circle cx="8" cy="8" r="3.2" />
-			<path
-				d="M8 0.8v1.8M8 13.4v1.8M0.8 8h1.8M13.4 8h1.8M2.9 2.9l1.3 1.3M11.8 11.8l1.3 1.3M13.1 2.9l-1.3 1.3M4.2 11.8l-1.3 1.3"
-			/>
-		</svg>
-	{:else if value === 'dark'}
-		<svg viewBox="0 0 16 16" aria-hidden="true">
-			<path
-				d="M13.2 9.9A5.6 5.6 0 0 1 6.1 2.8a.6.6 0 0 0-.8-.7 6.4 6.4 0 1 0 8.6 8.6.6.6 0 0 0-.7-.8z"
-			/>
-		</svg>
-	{:else}
-		<svg viewBox="0 0 16 16" aria-hidden="true">
-			<circle cx="8" cy="8" r="6.2" />
-			<path d="M8 1.8v12.4A6.2 6.2 0 0 1 8 1.8z" />
-		</svg>
-	{/if}
+	{@const seeds = seedsFor(value)}
+	<svg viewBox={taiji.viewBox} aria-hidden="true" shape-rendering="crispEdges">
+		{#if value !== 'light'}
+			<path class="yin" d={taiji.yin.fill} />
+		{/if}
+		{#if value !== 'dark'}
+			<path class="yang" d={taiji.yang.fill} />
+		{/if}
+		{#each seeds as eye (eye.d)}
+			<path class={eye.side} d={eye.d} />
+		{/each}
+		{#if value !== 'light'}
+			<path class="edge" d={taiji.yin.outline} />
+		{/if}
+		{#if value !== 'dark'}
+			<path class="edge" d={taiji.yang.outline} />
+		{/if}
+		{#each seeds as eye (eye.d)}
+			<path class="edge" d={eye.d} />
+		{/each}
+	</svg>
 {/snippet}
 
 <style>
@@ -112,7 +84,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		/* a real gap, so an opened theme pill never touches the title on narrow screens */
+		/* a real gap, so the theme mark never touches the title on narrow screens */
 		gap: 0.75rem;
 	}
 
@@ -141,111 +113,71 @@
 		letter-spacing: 0.1em;
 	}
 
-	/* row-reverse keeps the toggle pinned to the right edge while the options it reveals
-	   grow leftwards, and keeps the tab order toggle → options like the visuals read */
-	.theme-switcher {
-		display: flex;
-		flex-direction: row-reverse;
-		align-items: center;
-		/* no gap while collapsed: a flex gap is still reserved next to a zero-width option
-		   box, which made the resting pill 2px wider than tall (an ellipse with the icon
-		   visibly off-centre). The gap only appears once the options exist. */
-		gap: 0;
-		padding: 2px;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--bg-panel);
-	}
-
-	.ts-toggle,
-	.ts-btn {
+	/* The mark is the button: no capsule, no disc behind a selection. The box is 3rem — the same
+	   dead margin RotatableAvatar's wrapper puts around the 2rem picture (h-12 w-12 centring an
+	   h-8 w-8 img) — so the ink sits equally far off both header edges; an e2e test measures it.
+	   Nothing paints a border-radius, but the focus ring below follows the glyph. */
+	.ts-toggle {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: none;
-		width: 1.55rem;
-		height: 1.55rem;
+		width: 3rem;
+		height: 3rem;
 		padding: 0;
 		border: 0;
-		border-radius: 999px;
+		border-radius: 6px;
 		background: transparent;
 		cursor: pointer;
-		color: var(--fg-faint);
-	}
-
-	.ts-toggle {
-		width: 1.7rem;
-		height: 1.7rem;
 		color: var(--fg-muted);
 	}
 
-	.ts-toggle:hover,
-	.ts-btn:hover {
+	.ts-toggle:hover {
 		color: var(--fg);
 	}
 
-	.ts-btn.active {
-		background: var(--accent-soft);
-		color: var(--accent);
+	/* The taiji carries its own flat fills, so it ignores the button's text colour, and
+	   overflow: visible stops the viewBox from cropping half of its own hairline. */
+	.ts-toggle svg {
+		width: 2rem;
+		height: 2rem;
+		overflow: visible;
 	}
 
-	/* while open the active option already carries the accent — two glowing dots read as a bug */
-	.ts-toggle[aria-expanded='true'] {
-		color: var(--fg-muted);
+	/* pressing dips the mark, so a click that repaints the whole site has some physical
+	   feedback. No rotation: the glyph must never suggest it is about to spin. */
+	.ts-toggle:active svg {
+		transform: scale(0.92);
+		transition: transform 90ms ease;
 	}
 
-	.ts-toggle svg,
-	.ts-btn svg {
-		width: 0.85rem;
-		height: 0.85rem;
+	.yin {
+		fill: var(--taiji-yin);
+	}
+
+	.yang {
+		fill: var(--taiji-yang);
+	}
+
+	/* 1 device px hairline (non-scaling) around every silhouette: without it the white lobe
+	   disappears on light paper and the black lobe on dark paper. currentColor ties it to the
+	   button state — the only affordance left now that the fills are fixed black and white. */
+	.edge {
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.3;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
 	}
 
-	.ts-toggle:focus-visible,
-	.ts-btn:focus-visible {
+	/* -8px pulls the ring back onto the glyph instead of the 3rem hit box */
+	.ts-toggle:focus-visible {
 		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-
-	/* The options clip to zero width when closed and slide open beside the toggle (an fr-based
-	   grid cannot size this way — the wrapper is a shrink-to-fit flex item). visibility is
-	   stepped, delayed on close, so collapsed options leave the a11y tree and the hit-test. */
-	.ts-options {
-		display: flex;
-		overflow: hidden;
-		max-width: 0;
-		visibility: hidden;
-		transition:
-			max-width 180ms ease,
-			visibility 0s linear 180ms;
-	}
-
-	.theme-switcher.open {
-		gap: 2px;
-	}
-
-	.theme-switcher.open .ts-options {
-		/* three 1.55rem buttons + two 2px gaps */
-		max-width: 5rem;
-		visibility: visible;
-		transition:
-			max-width 180ms ease,
-			visibility 0s;
-	}
-
-	.ts-cluster {
-		display: flex;
-		gap: 2px;
-		flex: none;
+		outline-offset: -0.5rem;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ts-options {
-			transition: none;
+		.ts-toggle:active svg {
+			transform: none;
 		}
 	}
 </style>
