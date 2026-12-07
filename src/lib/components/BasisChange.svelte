@@ -316,8 +316,10 @@
 					<text
 						x={px(transformed[0]) + unit * 0.5}
 						y={py(transformed[1]) - unit * 0.4}
-						class="fill-current font-mono text-[16px] font-bold">Av</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						Av
+					</text>
 				</g>
 			{/if}
 
@@ -339,8 +341,10 @@
 					<text
 						x={basisLabel(i).x}
 						y={basisLabel(i).y}
-						class="fill-current font-mono text-[16px] font-bold">{i === 0 ? 'b₁' : 'b₂'}</text
+						class="fill-current font-mono text-[16px] font-bold"
 					>
+						{i === 0 ? 'b₁' : 'b₂'}
+					</text>
 				</g>
 			{/each}
 
@@ -357,8 +361,10 @@
 				<text
 					x={px(point[0]) + unit * 0.5}
 					y={py(point[1]) + unit * 0.7}
-					class="fill-current font-mono text-[16px] font-bold">v</text
+					class="fill-current font-mono text-[16px] font-bold"
 				>
+					v
+				</text>
 			</g>
 
 			{#each [basis[0], basis[1], point] as handle, i (i)}
@@ -383,12 +389,12 @@
 	</div>
 
 	<div class="readout mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-		<span class="text-sky-600 dark:text-sky-400"
-			><span class="font-bold">b₁</span> = {pair(basis[0])}</span
-		>
-		<span class="text-emerald-600 dark:text-emerald-400"
-			><span class="font-bold">b₂</span> = {pair(basis[1])}</span
-		>
+		<span class="text-sky-600 dark:text-sky-400">
+			<span class="font-bold">b₁</span> = {pair(basis[0])}
+		</span>
+		<span class="text-emerald-600 dark:text-emerald-400">
+			<span class="font-bold">b₂</span> = {pair(basis[1])}
+		</span>
 		<span class="tone-muted">det(M) = <strong>{num(det)}</strong></span>
 	</div>
 
@@ -433,8 +439,10 @@
 				onclick={() => {
 					transform = transform === preset.matrix ? null : preset.matrix;
 					if (transform && preset.basis) basis = preset.basis;
-				}}>{preset.label}</button
+				}}
 			>
+				{preset.label}
+			</button>
 		{/each}
 	</div>
 

@@ -201,14 +201,18 @@
 						x={px(tick.k)}
 						y={py(0) + unit * 0.75}
 						class="fill-[var(--fg-faint)] font-mono text-[15px]"
-						text-anchor="middle">{tick.k}</text
+						text-anchor="middle"
 					>
+						{tick.k}
+					</text>
 					<text
 						x={px(0) - unit * 0.35}
 						y={py(tick.k) + 5}
 						class="fill-[var(--fg-faint)] font-mono text-[15px]"
-						text-anchor="end">{tick.k}</text
+						text-anchor="end"
 					>
+						{tick.k}
+					</text>
 				{/if}
 			{/each}
 
@@ -260,8 +264,10 @@
 				<text
 					x={px(v.x) + unit * 0.55}
 					y={py(v.y) + unit * 0.7}
-					class="fill-current font-mono text-[17px] font-bold">{v.label}</text
+					class="fill-current font-mono text-[17px] font-bold"
 				>
+					{v.label}
+				</text>
 				<circle
 					cx={px(v.x)}
 					cy={py(v.y)}
@@ -290,8 +296,10 @@
 				<text
 					x={px(w.x) + unit * 0.55}
 					y={py(w.y) + unit * 0.7}
-					class="fill-current font-mono text-[17px] font-bold">{w.label}</text
+					class="fill-current font-mono text-[17px] font-bold"
 				>
+					{w.label}
+				</text>
 				<circle
 					cx={px(w.x)}
 					cy={py(w.y)}
