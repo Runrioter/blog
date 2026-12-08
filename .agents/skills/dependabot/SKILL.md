@@ -88,7 +88,7 @@ and svelte-kit re-syncs at peak activity — exactly when `npm ci` starts.
 When a dependency cannot be adopted without unacceptable disruption:
 
 1. Write the report as a vault note via the `obsidian` MCP server (never reaches the site):
-   `journal/<yyyy-mm-dd>-dependabot-<pkg>-report.md`, frontmatter per the `notes` skill contract (`title`, `draft: true`, `created`, `updated`).
+   `journal/dependabot-<pkg>-report.md` — kebab-case and **no date in the filename**: the `notes` skill owns vault naming (time lives in frontmatter, not in the name), so this skill never overrides it. Example: `journal/dependabot-typescript-7-report.md`. Frontmatter per that contract (`title`, `draft: true`, `created`, `updated`).
 2. Report contents: PR number, package, version span, breaking summary (release-note excerpts), impact on this repo (files/components affected), options (pin, wait for a compatible release, swap dependency), and a recommendation.
 3. Leave the PR open with a comment summarizing the blocker; mention the report path.
 
