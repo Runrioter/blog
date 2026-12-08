@@ -4,7 +4,10 @@ import { expect, test, type Page } from '@playwright/test';
 // switcher work without it. Terminal-dependent interactions open it first via
 // the footer toggle.
 async function openTerminal(page: Page) {
-	await page.locator('.term-toggle').click();
+	// the toggle is a switch, not a one-way opener: skip it when already open
+	if ((await page.locator('.term-toggle').getAttribute('aria-pressed')) !== 'true') {
+		await page.locator('.term-toggle').click();
+	}
 	await page.waitForSelector('.terminal-host .xterm-rows > div');
 }
 
@@ -1200,6 +1203,85 @@ test('calculus chapter 2: a secant pivots into the tangent, and |x| refuses to c
 	).toBe(0);
 });
 
+test('calculus chapter 3: the power rule counts slabs, and 1/x trades equal areas', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="power-rule-geometry.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/power-rule-geometry\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('求导公式的几何');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` means an inline formula never reached temml
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	// demo 1: the square's ledger — one first-order term, one junk square, dying fast
+	const frame = page.locator('figure.powerrule').first();
+	await frame.scrollIntoViewIfNeeded();
+	const lines = frame.locator('.statements');
+	await expect(lines).toContainText('x = 2，dx = 0.01 ⇒ Δ = (x + dx)² − x² = 0.040100');
+	await expect(lines).toContainText('一阶项 2x·dx = 0.040000，破项共 0.000100（占 Δ 的 0.249%）');
+	await expect(lines).toContainText('Δ ÷ dx = 4.0100 → 趋近值 2x = 4.0000');
+	await expect(frame.locator('.ledger')).toContainText('dx²');
+
+	// x³ is chapter 2's algebra redrawn as three faces — the very same 12.0601 residue
+	await frame.getByRole('button', { name: 'x³' }).click();
+	await expect(lines).toContainText('一阶项 3x²·dx = 0.120000，破项共 0.000601（占 Δ 的 0.498%）');
+	await expect(lines).toContainText('Δ ÷ dx = 12.0601 → 趋近值 3x² = 12.0000');
+
+	const nudges = frame.locator('input[type="range"]').nth(1);
+	await nudges.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(lines).toContainText('Δ ÷ dx = 12.0300');
+
+	// past the drawable dimensions the picture stops pretending and just counts slabs
+	await frame.getByRole('button', { name: 'x⁵' }).click();
+	await expect(lines).toContainText('薄片恰好 5 张、每张一样大');
+	await frame.getByRole('button', { name: 'x¹' }).click();
+	await expect(lines).toContainText('一维没有破项');
+
+	// demo 2: the gained column and the shaved row are one and the same number
+	const puddle = page.locator('figure.puddle').first();
+	await puddle.scrollIntoViewIfNeeded();
+	const puddleLines = puddle.locator('.statements');
+	await expect(puddleLines).toContainText('面积锁死在 1：宽 x = 2 ⇒ 高 1 ÷ x = 0.5000');
+	await expect(puddleLines).toContainText('高掉到 0.497512，也就是 d(1/x) = −0.002488');
+	await expect(puddleLines).toContainText(
+		'右边多出来的一竖条 0.004975 ＝ 顶上必须削掉的一横条 0.004975'
+	);
+
+	const pw = puddle.locator('input[type="range"]').nth(1);
+	await pw.focus();
+	for (let i = 0; i < 2; i += 1) await page.keyboard.press('ArrowRight');
+	await expect(puddleLines).toContainText('d(1/x) ÷ dx = −0.24988 → 趋近值 −1 ÷ x² = −0.2500');
+	await puddle.getByRole('button', { name: 'x = 3' }).click();
+	await expect(puddleLines).toContainText('宽 x = 3 ⇒ 高 1 ÷ x = 0.3333');
+
+	// the slab-count quiz (mirrors the Check widget on the original lesson)
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /A 6/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /C 4/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: the ledger, both figures and the expansion table stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await frame.getByRole('button', { name: 'x⁴' }).click();
+	await puddle.getByRole('button', { name: 'x = 1' }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1215,8 +1297,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(7)).toContainText('08');
 	await expect(rows.nth(7).locator('.zh')).toHaveText('极限、洛必达与连续');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
+	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(2).locator('a')).toHaveCount(0);
+	await expect(rows.nth(3).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1237,7 +1320,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 	// slug → h1 text, in published order (row order of the roadmap)
 	const chain: [string, string][] = [
 		['essence-of-calculus', '微积分的本质'],
-		['derivative-paradox', '导数的悖论']
+		['derivative-paradox', '导数的悖论'],
+		['power-rule-geometry', '求导公式的几何']
 	];
 
 	await page.goto('/');
@@ -1254,7 +1338,7 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		if (index === chain.length - 1) {
 			// the newest chapter must not point at one that does not exist yet
 			await expect(next).toHaveCount(0);
-			await expect(page.locator('li', { hasText: /^上一章：/ })).toContainText('微积分的本质');
+			await expect(page.locator('li', { hasText: /^上一章：/ })).toContainText(chain[index - 1][1]);
 			break;
 		}
 
@@ -1272,9 +1356,15 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('ls calculus/');
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.terminal-host')).toContainText('derivative-paradox.md');
+	await expect(page.locator('.terminal-host')).toContainText('power-rule-geometry.md');
 	await page.keyboard.type('open essence-of-calculus.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open power-rule-geometry.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/power-rule-geometry\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

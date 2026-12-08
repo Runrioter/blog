@@ -13,5 +13,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/derivative-paradox.md' satisfies TocPath,
 		label: '导数的悖论：一个瞬间里哪来的变化率'
+	},
+	{
+		path: 'calculus/power-rule-geometry.md' satisfies TocPath,
+		label: '求导公式的几何：dx² 凭什么可以直接扔掉'
 	}
 ];

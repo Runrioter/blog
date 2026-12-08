@@ -274,5 +274,5 @@ $`t = 2`$ 没什么特殊。把上面的推导原封不动搬到一个一般点�
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open derivative-paradox.md` 回到本文复习。
 
 - 原视频：[The paradox of the derivative | Chapter 2, Essence of Calculus](https://www.3blue1brown.com/lessons/derivatives)（3Blue1Brown，含课后 quiz）
-- 下一章：用几何推出求导公式（Derivative formulas through geometry）——尚未发布，上线后这一行会变成链接
+- 下一章：[求导公式的几何：dx² 凭什么可以直接扔掉](power-rule-geometry.md)（Derivative formulas through geometry）
 - 上一章：[微积分的本质：一个圆的面积怎么就引出了积分与导数](essence-of-calculus.md) ｜ 系列首页：终端里 `cd calculus`

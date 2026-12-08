@@ -26,7 +26,11 @@
 			en: 'The paradox of the derivative',
 			route: 'calculus/derivative-paradox.md'
 		},
-		{ zh: '用几何推出求导公式', en: 'Derivative formulas through geometry' },
+		{
+			zh: '用几何推出求导公式',
+			en: 'Derivative formulas through geometry',
+			route: 'calculus/power-rule-geometry.md'
+		},
 		{ zh: '三角函数的导数（图解）', en: 'Trig derivatives through geometry' },
 		{ zh: '链式法则与乘法法则', en: 'Visualizing the chain rule and product rule' },
 		{ zh: '欧拉数 e 有何特别？', en: "What's so special about Euler's number e?" },

@@ -60,7 +60,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'eigenvalues.md',
 			'abstract-vector-spaces.md'
 		],
-		'/calculus': ['essence-of-calculus.md', 'derivative-paradox.md'],
+		'/calculus': ['essence-of-calculus.md', 'derivative-paradox.md', 'power-rule-geometry.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -138,7 +138,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/essence-of-calculus':
 			'Calculus ch.1: unroll a circle into strips under y = 2πr — integrals, derivatives and the FTC all show up in one area problem.',
 		'/calculus/derivative-paradox':
-			"Calculus ch.2: velocity needs two moments — the derivative is what ds/dt approaches, i.e. the tangent's slope (and |x| has none at 0)."
+			"Calculus ch.2: velocity needs two moments — the derivative is what ds/dt approaches, i.e. the tangent's slope (and |x| has none at 0).",
+		'/calculus/power-rule-geometry':
+			'Calculus ch.3: nudge a square and a cube — the power rule just counts slabs of x^(n-1)·dx, and 1/x is a puddle of fixed area.'
 	},
 	internalRoutes: {
 		home: '',
@@ -214,7 +216,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'essence-of-calculus.md': 'calculus/essence-of-calculus.md',
 		'/calculus/essence-of-calculus.md': 'calculus/essence-of-calculus.md',
 		'derivative-paradox.md': 'calculus/derivative-paradox.md',
-		'/calculus/derivative-paradox.md': 'calculus/derivative-paradox.md'
+		'/calculus/derivative-paradox.md': 'calculus/derivative-paradox.md',
+		'power-rule-geometry.md': 'calculus/power-rule-geometry.md',
+		'/calculus/power-rule-geometry.md': 'calculus/power-rule-geometry.md'
 	},
 	helpExamples: [
 		'whoami',
