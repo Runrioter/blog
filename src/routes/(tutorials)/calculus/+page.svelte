@@ -21,7 +21,11 @@
 			en: 'The Essence of Calculus',
 			route: 'calculus/essence-of-calculus.md'
 		},
-		{ zh: '导数的悖论', en: 'The paradox of the derivative' },
+		{
+			zh: '导数的悖论：一个瞬间里哪来的变化率',
+			en: 'The paradox of the derivative',
+			route: 'calculus/derivative-paradox.md'
+		},
 		{ zh: '用几何推出求导公式', en: 'Derivative formulas through geometry' },
 		{ zh: '三角函数的导数（图解）', en: 'Trig derivatives through geometry' },
 		{ zh: '链式法则与乘法法则', en: 'Visualizing the chain rule and product rule' },

@@ -1,6 +1,6 @@
 ---
 name: content-update
-description: Update blog prose tutorials that are generated from the local Obsidian vault — edit content/ notes, run content:sync, review the generated diff, run the right validation gates, commit generated files. Use when adding or changing AI/AWS tutorial articles (the CSS tutorials are hand-written and skip the sync step).
+description: Update blog prose tutorials that are generated from the local Obsidian vault — edit content/ notes, run content:sync, review the generated diff, run the right validation gates, commit generated files. Use when adding or changing AI / AWS / Dev / linear-algebra / calculus articles (the CSS tutorials are hand-written and skip the sync step).
 ---
 
 # Content update (Obsidian vault → generated pages)
@@ -9,7 +9,7 @@ Full reference: `docs/content-workflow.md`. This is the operational sequence.
 
 ## 1. Edit the source notes
 
-Edit in `content/` (the git-ignored Obsidian vault) — the source of truth for AI/AWS prose. Never edit the generated files to fix content.
+Edit in `content/` (the git-ignored Obsidian vault) — the source of truth for all generated prose. Never edit the generated files to fix content.
 
 ## 2. Sync
 
@@ -17,7 +17,7 @@ Edit in `content/` (the git-ignored Obsidian vault) — the source of truth for 
 npm run content:sync
 ```
 
-Regenerates `src/routes/(tutorials)/{ai,aws}/…/+page.svx` and `toc.ts` from the vault.
+Regenerates `src/routes/(tutorials)/<section>/…/+page.svx` and each section's `toc.ts` from the vault. A new folder in the vault is a new section: it also needs a hand-written `+page.svelte` (SectionToc + roadmap), a `+layout.svelte`, home-page registration and terminal-profile entries — see `src/routes/(tutorials)/calculus/`.
 
 ## 3. Review the diff
 

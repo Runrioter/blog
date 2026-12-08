@@ -1124,6 +1124,82 @@ test('calculus chapter 1: rings pile up into the triangle, a nudge turns into th
 	).toBe(0);
 });
 
+test('calculus chapter 2: a secant pivots into the tangent, and |x| refuses to cooperate', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	await expect(page).toHaveURL(/\/calculus$/);
+	const chapter = page.locator('.desc + ul a[href$="derivative-paradox.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/derivative-paradox\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('导数的悖论');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	// demo 1: the secant's ratio carries a residue; the tangent it approaches does not
+	const secant = page.locator('figure.secant').first();
+	await secant.scrollIntoViewIfNeeded();
+	const lines = secant.locator('.statements');
+	await expect(lines).toContainText('s(2) = 8，s(2.01) = 8.120601');
+	await expect(lines).toContainText('割线斜率 = Δs ÷ dt = 0.120601 ÷ 0.01 = 12.0601');
+	await expect(lines).toContainText('切线斜率（精确）s′(t) = 3t² = 12');
+	await expect(lines).toContainText('两者相差 0.0601');
+
+	const nudges = secant.locator('input[type="range"]').nth(1);
+	await nudges.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(lines).toContainText('割线斜率 = Δs ÷ dt = 0.012006 ÷ 0.001 = 12.0060');
+	await expect(lines).toContainText('两者相差 0.0060');
+
+	// a corner never straightens: the two one-sided slopes refuse to meet
+	await secant.getByRole('button', { name: '尖角 |x|' }).click();
+	await expect(lines).toContainText('左边斜率 -1、右边斜率 1');
+	await expect(lines).toContainText('导数不存在');
+	await expect(lines).toContainText('永远不会变直');
+
+	// demo 2: the slope of the top band is the height of the bottom one
+	const slope = page.locator('figure.slopecurve').first();
+	await slope.scrollIntoViewIfNeeded();
+	const slopeLines = slope.locator('.statements');
+	await expect(slopeLines).toContainText('s(1) = 1.000000，s(1.001) = 1.003003（dt = 0.001）');
+	await expect(slopeLines).toContainText('电脑这么量：Δs ÷ dt = 3.003001');
+	await expect(slopeLines).toContainText('此刻 s′(1) = 3');
+
+	// the paradox at t = 0: slope 0, yet the car does cover ground after it
+	const spot = slope.locator('input[type="range"]').first();
+	await spot.focus();
+	for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowLeft');
+	await expect(slopeLines).toContainText('s′(0) = 0');
+	await expect(slopeLines).toContainText('确实走了 0.001 m');
+
+	await slope.getByRole('button', { name: '尖角 |x|' }).click();
+	await expect(slopeLines).toContainText('左支恒为 -1、右支恒为 1');
+	await expect(slopeLines).toContainText('s′(0) 不存在');
+
+	// the tangent-sign quiz (mirrors the Check widget on the original lesson)
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /A 在减速/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /B 在倒退/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: both figures and the expanded-cube display math stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await secant.getByRole('button', { name: '磨圆的尖角' }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1138,8 +1214,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
 	await expect(rows.nth(7)).toContainText('08');
 	await expect(rows.nth(7).locator('.zh')).toHaveText('极限、洛必达与连续');
+	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(1).locator('a')).toHaveCount(0);
+	await expect(rows.nth(2).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1156,6 +1233,36 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(page.locator('article h1')).toHaveCount(1);
 });
 
+test('the calculus chapters form a walkable chain via the footer 下一章 link', async ({ page }) => {
+	// slug → h1 text, in published order (row order of the roadmap)
+	const chain: [string, string][] = [
+		['essence-of-calculus', '微积分的本质'],
+		['derivative-paradox', '导数的悖论']
+	];
+
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	await expect(page).toHaveURL(/\/calculus$/);
+	await page.locator('.desc + ul a[href$="essence-of-calculus.md"]').click();
+
+	const next = page.locator('li', { hasText: /^下一章：/ }).locator('a');
+	for (const [index, [slug, title]] of chain.entries()) {
+		await expect(page).toHaveURL(new RegExp(`/calculus/${slug}\\.md$`));
+		await expect(page.locator('article h1')).toHaveCount(1);
+		await expect(page.locator('article h1')).toContainText(title);
+
+		if (index === chain.length - 1) {
+			// the newest chapter must not point at one that does not exist yet
+			await expect(next).toHaveCount(0);
+			await expect(page.locator('li', { hasText: /^上一章：/ })).toContainText('微积分的本质');
+			break;
+		}
+
+		await expect(next, `${slug} must link forward to ${chain[index + 1][0]}`).toHaveCount(1);
+		await next.click();
+	}
+});
+
 test('terminal lists and opens the calculus chapter (terminal-profiles wiring)', async ({
 	page
 }) => {
@@ -1164,7 +1271,7 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.locator('.agent-terminal').click();
 	await page.keyboard.type('ls calculus/');
 	await page.keyboard.press('Enter');
-	await expect(page.locator('.terminal-host')).toContainText('essence-of-calculus.md');
+	await expect(page.locator('.terminal-host')).toContainText('derivative-paradox.md');
 	await page.keyboard.type('open essence-of-calculus.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);

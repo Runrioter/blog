@@ -9,5 +9,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/essence-of-calculus.md' satisfies TocPath,
 		label: '微积分的本质：一个圆的面积怎么就引出了积分与导数'
+	},
+	{
+		path: 'calculus/derivative-paradox.md' satisfies TocPath,
+		label: '导数的悖论：一个瞬间里哪来的变化率'
 	}
 ];

@@ -60,7 +60,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'eigenvalues.md',
 			'abstract-vector-spaces.md'
 		],
-		'/calculus': ['essence-of-calculus.md'],
+		'/calculus': ['essence-of-calculus.md', 'derivative-paradox.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
@@ -136,7 +136,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/abstract-vector-spaces':
 			'What makes a vector a vector? Add anything you can add and scale — polynomials, functions, signals — and every chapter still holds.',
 		'/calculus/essence-of-calculus':
-			'Calculus ch.1: unroll a circle into strips under y = 2πr — integrals, derivatives and the FTC all show up in one area problem.'
+			'Calculus ch.1: unroll a circle into strips under y = 2πr — integrals, derivatives and the FTC all show up in one area problem.',
+		'/calculus/derivative-paradox':
+			"Calculus ch.2: velocity needs two moments — the derivative is what ds/dt approaches, i.e. the tangent's slope (and |x| has none at 0)."
 	},
 	internalRoutes: {
 		home: '',
@@ -210,7 +212,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md',
 		'/linear-algebra/abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md',
 		'essence-of-calculus.md': 'calculus/essence-of-calculus.md',
-		'/calculus/essence-of-calculus.md': 'calculus/essence-of-calculus.md'
+		'/calculus/essence-of-calculus.md': 'calculus/essence-of-calculus.md',
+		'derivative-paradox.md': 'calculus/derivative-paradox.md',
+		'/calculus/derivative-paradox.md': 'calculus/derivative-paradox.md'
 	},
 	helpExamples: [
 		'whoami',

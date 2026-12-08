@@ -275,4 +275,4 @@ dA \approx x^{2} \, dx \qquad\Longleftrightarrow\qquad \frac{dA}{dx} \approx x^{
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open essence-of-calculus.md` 回到本文复习。
 
 - 原视频：[The Essence of Calculus | Chapter 1, Essence of Calculus](https://www.3blue1brown.com/lessons/essence-of-calculus)（3Blue1Brown，含课后 quiz）
-- 下一章：导数的悖论（The paradox of the derivative）——尚未发布，上线后这一行会变成链接
+- 下一章：[导数的悖论：一个瞬间里哪来的变化率](derivative-paradox.md)（The paradox of the derivative）
