@@ -6,6 +6,7 @@
 	import { tocItems as awsToc } from './(tutorials)/aws/toc';
 	import { tocItems as cssToc } from './(tutorials)/css/toc';
 	import { tocItems as devToc } from './(tutorials)/dev/toc';
+	import { tocItems as calculusToc } from './(tutorials)/calculus/toc';
 	import { tocItems as linearAlgebraToc } from './(tutorials)/linear-algebra/toc';
 
 	type TocItem = { path: Path; label: string };
@@ -45,6 +46,13 @@
 			path: 'linear-algebra',
 			description: '按 3Blue1Brown《线性代数的本质》的排布推进：向量、张成与基、变换与矩阵。',
 			items: linearAlgebraToc
+		},
+		{
+			name: '微积分',
+			path: 'calculus',
+			description:
+				'按 3Blue1Brown《微积分的本质》的排布推进：从圆的面积到积分、导数与微积分基本定理。',
+			items: calculusToc
 		}
 	];
 </script>
@@ -53,7 +61,7 @@
 	<title>Runrioter Blog</title>
 	<meta
 		name="description"
-		content="Linear algebra, AI prompt engineering, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
+		content="Calculus, linear algebra, AI prompt engineering, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
 	/>
 </svelte:head>
 

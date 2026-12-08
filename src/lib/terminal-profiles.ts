@@ -27,6 +27,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'aws',
 			'dev',
 			'linear-algebra',
+			'calculus',
 			'about',
 			'about.md',
 			'topics',
@@ -36,7 +37,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'writing-style.txt',
 			'links.txt'
 		],
-		'/topics': ['ai', 'css', 'aws', 'dev', 'linear-algebra', 'about.md'],
+		'/topics': ['ai', 'css', 'aws', 'dev', 'linear-algebra', 'calculus', 'about.md'],
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
@@ -59,13 +60,14 @@ export const shellTerminalProfile: TerminalProfile = {
 			'eigenvalues.md',
 			'abstract-vector-spaces.md'
 		],
+		'/calculus': ['essence-of-calculus.md'],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
 	files: {
 		'/README.md': [
 			'Runrioter Blog',
 			'',
-			'- Topics: linear algebra / AI / CSS / AWS',
+			'- Topics: calculus / linear algebra / AI / CSS / AWS',
 			'- Style: terminal-inspired, practical, source-driven',
 			"- Navigate with 'open <route>', or click the document pane",
 			"- Try 'help' for available commands"
@@ -89,6 +91,8 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/intro': 'Dev engineering: build tooling, make/shell syntax boundaries, debugging notes.',
 		'/linear-algebra/intro':
 			'Linear algebra, 3Blue1Brown order: vectors, span, transformations, matrices, eigenvalues.',
+		'/calculus/intro':
+			'Calculus, 3Blue1Brown order: rings → integral, a nudge → derivative, and the two are inverses.',
 		'/ai/basics': 'Prompt basics: objective, constraints, context, and expected output.',
 		'/ai/system-instructions':
 			'System instructions: define authority, safety boundary, and response contract.',
@@ -130,7 +134,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/linear-algebra/eigenvalues':
 			'Eigenvectors and eigenvalues — the directions a map refuses to turn, and the basis that makes it diagonal.',
 		'/linear-algebra/abstract-vector-spaces':
-			'What makes a vector a vector? Add anything you can add and scale — polynomials, functions, signals — and every chapter still holds.'
+			'What makes a vector a vector? Add anything you can add and scale — polynomials, functions, signals — and every chapter still holds.',
+		'/calculus/essence-of-calculus':
+			'Calculus ch.1: unroll a circle into strips under y = 2πr — integrals, derivatives and the FTC all show up in one area problem.'
 	},
 	internalRoutes: {
 		home: '',
@@ -141,12 +147,14 @@ export const shellTerminalProfile: TerminalProfile = {
 		aws: 'aws',
 		dev: 'dev',
 		'linear-algebra': 'linear-algebra',
+		calculus: 'calculus',
 		about: 'about.md',
 		'/ai': 'ai',
 		'/css': 'css',
 		'/aws': 'aws',
 		'/dev': 'dev',
 		'/linear-algebra': 'linear-algebra',
+		'/calculus': 'calculus',
 		'/about': 'about.md',
 		// articles are .md files — bare article names are NOT accepted (0 compat)
 		'about.md': 'about.md',
@@ -200,7 +208,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'eigenvalues.md': 'linear-algebra/eigenvalues.md',
 		'/linear-algebra/eigenvalues.md': 'linear-algebra/eigenvalues.md',
 		'abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md',
-		'/linear-algebra/abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md'
+		'/linear-algebra/abstract-vector-spaces.md': 'linear-algebra/abstract-vector-spaces.md',
+		'essence-of-calculus.md': 'calculus/essence-of-calculus.md',
+		'/calculus/essence-of-calculus.md': 'calculus/essence-of-calculus.md'
 	},
 	helpExamples: [
 		'whoami',

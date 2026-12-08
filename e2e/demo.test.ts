@@ -1052,6 +1052,124 @@ test('the linear algebra chapters form a walkable chain via the footer 下一章
 	}
 });
 
+test('calculus chapter 1: rings pile up into the triangle, a nudge turns into the derivative', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	await expect(page).toHaveURL(/\/calculus$/);
+	const chapter = page.locator('.desc + ul a[href$="essence-of-calculus.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('微积分的本质');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` means an inline formula never reached temml
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	// demo 1: the ring sum is short by exactly πR·dr, and it is πR·dr that shrinks
+	const rings = page.locator('figure.rings').first();
+	await rings.scrollIntoViewIfNeeded();
+	const ringLines = rings.locator('.statements');
+	await expect(ringLines).toContainText('dr = R ÷ N = 1 ÷ 8 = 0.125');
+	await expect(ringLines).toContainText('Σ 2πr·dr（矩形，用内圈周长） = 2.7489');
+	await expect(ringLines).toContainText('圆面积 πR² = 3.1416');
+	await expect(ringLines).toContainText('πR·dr = 0.3927');
+
+	const ringCount = rings.locator('input[type="range"]').first();
+	await ringCount.focus();
+	for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowLeft');
+	await expect(ringLines).toContainText('dr = R ÷ N = 1 ÷ 3 = 0.3333');
+	await expect(ringLines).toContainText('Σ 2πr·dr（矩形，用内圈周长） = 2.0944');
+
+	// trapezoids whose top edge rides the line tile the triangle: the same sum, no shortfall
+	await rings.getByRole('button', { name: '精确梯形' }).click();
+	await expect(ringLines).toContainText('Σ 梯形面积（上边贴住直线） = 3.1416');
+	await expect(ringLines).toContainText('每一条上边就是直线本身');
+
+	// demo 2: dA/dx walks onto f(x) as dx shrinks; a constant curve has no gap at all
+	const areaFn = page.locator('figure.areafn').first();
+	await areaFn.scrollIntoViewIfNeeded();
+	const areaLines = areaFn.locator('.statements');
+	await expect(areaLines).toContainText('面积函数 A(x) = x³ ÷ 3，右端点 x = 3 ⇒ A(3) = 9.0000');
+	await expect(areaLines).toContainText('dA ÷ dx = 9.0300，与 f(x) = 9 差 0.33%');
+	const nudges = areaFn.locator('input[type="range"]').nth(1);
+	await nudges.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(areaLines).toContainText('dA ÷ dx = 9.0030，与 f(x) = 9 差 0.03%');
+	await areaFn.getByRole('button', { name: 'f(t) = 4' }).click();
+	await expect(areaLines).toContainText('不偏不倚就是 f(x)');
+
+	// the ring-area quiz (mirrors the Check widget on the original lesson)
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /A πr² · dr/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /C 2πr · dr/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// mobile: both two-panel figures and every display formula stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await rings.locator('input[type="range"]').first().focus();
+	for (let i = 0; i < 6; i += 1) await page.keyboard.press('ArrowRight');
+	await areaFn.getByRole('button', { name: 'f(t) = t²' }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
+test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	await expect(page).toHaveURL(/\/calculus$/);
+
+	// row order is the source's own numbering, so a row number can never drift from 第 N 章
+	const rows = page.locator('.roadmap li');
+	await expect(rows).toHaveCount(16);
+	await expect(rows.nth(0)).toContainText('01');
+	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
+	await expect(rows.nth(7)).toContainText('08');
+	await expect(rows.nth(7).locator('.zh')).toHaveText('极限、洛必达与连续');
+	// planned chapters stay plain text — a future path cannot go through resolve() yet
+	await expect(rows.nth(1).locator('a')).toHaveCount(0);
+
+	// the roadmap's links are exactly the published chapters, in TOC order
+	const tocHrefs = await page
+		.locator('p.desc + ul a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(tocHrefs.length).toBeGreaterThan(0);
+	const roadmapHrefs = await page
+		.locator('.roadmap a.zh')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(roadmapHrefs).toEqual(tocHrefs);
+
+	await rows.nth(0).locator('a').click();
+	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);
+	await expect(page.locator('article h1')).toHaveCount(1);
+});
+
+test('terminal lists and opens the calculus chapter (terminal-profiles wiring)', async ({
+	page
+}) => {
+	await page.goto('/');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('essence-of-calculus.md');
+	await page.keyboard.type('open essence-of-calculus.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);
+});
+
 test('every row of the shell shares one inline inset', async ({ page }) => {
 	await page.goto('/');
 	// regression guard: the theme switcher used to touch the viewport's right edge because only

@@ -53,7 +53,7 @@ Add npm run build when changes can affect static output or route generation.
 - Interactive terminal (xterm engine, echoCommand API): src/lib/components/InteractiveTerminal.svelte
 - Shell profile (single source of truth): src/lib/terminal-profiles.ts
 - Welcome + site TOC: src/routes/+page.svelte
-- Section TOC docs: src/routes/(tutorials)/{ai,css,aws,dev,linear-algebra}/+page.svelte + #lib/components/SectionToc.svelte
+- Section TOC docs: src/routes/(tutorials)/{ai,css,aws,dev,linear-algebra,calculus}/+page.svelte + #lib/components/SectionToc.svelte
 - Header brand area: src/routes/Header.svelte
 - Shared prose styles: src/lib/components/DocProse.svelte
 - Math/demo components (vault notes import them): src/lib/components/VectorPlane.svelte, Quiz.svelte
