@@ -38,6 +38,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { headingSlug } from './heading-slug.js';
 import { mapOutsideFences, replaceOutsideCode } from './markdown-code.ts';
+import { withTocDirective } from './toc-directive.ts';
 
 /**
  * Translate Obsidian callout blocks to PFM container directives.
@@ -485,7 +486,9 @@ function generatePage(note: Note, markdown: string): string {
 	// Insert the in-document table of contents (@mdsvex/plugin-toc) right after
 	// the H1 title. min_depth=2 skips the title itself; documents without any
 	// H2+ heading render an empty nav (the plugin warns instead of failing).
-	const tocMarkdown = body.replace(/^(# [^\n]+\n)/, '$1::toc(min_depth=2)\n');
+	// `withTocDirective` is idempotent, so a note that already carries a
+	// `::toc(...)` line never ends up rendering two navs.
+	const tocMarkdown = withTocDirective(body);
 	lines.push(tocMarkdown.endsWith('\n') || tocMarkdown === '' ? tocMarkdown : tocMarkdown + '\n');
 	return lines.join('\n');
 }
