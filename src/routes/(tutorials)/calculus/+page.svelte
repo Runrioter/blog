@@ -86,7 +86,11 @@
 			en: 'Taylor series',
 			route: 'calculus/taylor-series.md'
 		},
-		{ zh: '泰勒级数的几何视角', en: 'Taylor series (geometric view)' },
+		{
+			zh: '泰勒级数的几何视角',
+			en: 'Taylor series (geometric view)',
+			route: 'calculus/taylor-geometric-view.md'
+		},
 		{ zh: '看导数的另一种方式', en: 'The other way to visualize derivatives' }
 	];
 </script>

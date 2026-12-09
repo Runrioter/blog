@@ -74,7 +74,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'integration.md',
 			'area-and-slope.md',
 			'higher-order-derivatives.md',
-			'taylor-series.md'
+			'taylor-series.md',
+			'taylor-geometric-view.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -177,7 +178,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/higher-order-derivatives':
 			'Calculus ch.13: the second derivative is how the slope is changing — curvature on a graph, acceleration in a vehicle, and jerk one rung further down.',
 		'/calculus/taylor-series':
-			'Calculus ch.14: match the value, then the slope, then the curvature — each term buys one more derivative at a point, and that local data rebuilds the function nearby.'
+			'Calculus ch.14: match the value, then the slope, then the curvature — each term buys one more derivative at a point, and that local data rebuilds the function nearby.',
+		'/calculus/taylor-geometric-view':
+			'Calculus ch.15: the second-order term is a triangle — a rectangle of height f(a), plus half base times height, which is the trapezoid under the tangent.'
 	},
 	internalRoutes: {
 		home: '',
@@ -277,7 +280,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'higher-order-derivatives.md': 'calculus/higher-order-derivatives.md',
 		'/calculus/higher-order-derivatives.md': 'calculus/higher-order-derivatives.md',
 		'taylor-series.md': 'calculus/taylor-series.md',
-		'/calculus/taylor-series.md': 'calculus/taylor-series.md'
+		'/calculus/taylor-series.md': 'calculus/taylor-series.md',
+		'taylor-geometric-view.md': 'calculus/taylor-geometric-view.md',
+		'/calculus/taylor-geometric-view.md': 'calculus/taylor-geometric-view.md'
 	},
 	helpExamples: [
 		'whoami',

@@ -242,5 +242,5 @@ $`e^{x}`$ 的级数**在任何输入上都收敛**，哪怕 x 离 0 很远。这
 路线图在系列首页（终端里 `cd calculus`）；想跳到某一篇，先 `ls calculus/` 看文件名，再 `open <文件名>`。
 
 - 原视频：[Taylor series | Chapter 14, Essence of Calculus](https://www.3blue1brown.com/lessons/taylor-series)（3Blue1Brown，含课后 quiz）
-- 下一章：泰勒级数的几何视角（Taylor series, geometric view）——尚未发布，上线后这一行会变成链接
+- 下一章：[泰勒级数的几何视角：二阶项就是矩形上面那个三角形](taylor-geometric-view.md)（Taylor series, geometric view）
 - 上一章：[高阶导数：斜率的变化率，和你被推在座椅上的那种感觉](higher-order-derivatives.md) ｜ 系列首页：终端里 `cd calculus`

@@ -61,5 +61,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/taylor-series.md' satisfies TocPath,
 		label: '泰勒级数：把一点上的所有导数，翻译成它附近的一整片函数'
+	},
+	{
+		path: 'calculus/taylor-geometric-view.md' satisfies TocPath,
+		label: '泰勒级数的几何视角：二阶项就是矩形上面那个三角形'
 	}
 ];

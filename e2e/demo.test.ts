@@ -3247,6 +3247,156 @@ test('calculus chapter 14: a Taylor polynomial buys one derivative at a time', a
 	).toBe(0);
 });
 
+test('calculus chapter 15: the quadratic term is the triangle above the rectangle', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="taylor-geometric-view.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/taylor-geometric-view\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('泰勒级数的几何视角');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+	// the sync script owns the in-document TOC: exactly one nav, never two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** both figures relabel themselves as the right end moves, so no <text> may leave its box */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.areatri svg, .areaapprox svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: rectangle plus triangle, and the sliver the triangle still misses
+	const tri = page.locator('figure.areatri');
+	await tri.scrollIntoViewIfNeeded();
+	const lines = tri.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	// √t from a = 1 to x = 2: f(1) = 1, f′(1) = 0.5, so the triangle is ½ · 1 · 0.5
+	await expect(lines.nth(1)).toContainText('底 x − a = 1.00，高 f′(a)·(x − a) = 0.5000');
+	await expect(lines.nth(2)).toContainText('½ · 底 · 高 = 0.2500');
+	await expect(lines.nth(2)).toContainText('切线下的梯形 = 1.2500');
+	const readout = tri.locator('.readout');
+	await expect(readout).toContainText('矩形 1.0000');
+	await expect(readout).toContainText('三角形 0.2500');
+	// the leftover is negative here: √t is concave, so the tangent sits above the curve
+	await expect(lines.nth(3)).toContainText('红缝 −0.0310');
+	await expect(readout).toContainText('三角形漏掉 −0.0310');
+	const table = tri.locator('.rows');
+	await expect(table).toContainText('0.25 0.2500 0.0156 −0.0006');
+	await expect(table).toContainText('2.00 2.0000 1.0000 −0.2026');
+
+	// the parabola is the clean case: the leftover is exactly (x − a)³ ÷ 3
+	await tri.getByRole('button', { name: 'f = t²，a = 1', exact: true }).click();
+	await expect(lines.nth(2)).toContainText('梯形 = 2.0000');
+	await expect(table).toContainText('1.00 1.0000 1.0000 0.3333');
+
+	// with f = sin t the rectangle vanishes entirely and only the triangle is left
+	await tri.getByRole('button', { name: 'f = sin t，a = 0', exact: true }).click();
+	await expect(readout).toContainText('矩形 0.0000');
+	await expect(readout).toContainText('三角形 0.5000');
+
+	// demo 2: the same three terms as three curves
+	const approx = page.locator('figure.areaapprox');
+	await approx.scrollIntoViewIfNeeded();
+	const approxLines = approx.locator('.statements li');
+	await expect(approxLines).toHaveCount(4);
+	await expect(approx.locator('.readout')).toContainText('只留常数 0.6667（差 1.2190）');
+	await expect(approx.locator('.readout')).toContainText('+ 矩形 1.6667（差 0.2190）');
+	await expect(approx.locator('.readout')).toContainText('+ 三角形 1.9167（差 −0.0310）');
+	await expect(approx.locator('.rows')).toContainText('1.00 0.2190 −0.0310');
+
+	// no figure may hand the SVG a NaN while the right end moves
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.areatri svg *, .areaapprox svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['f = √t，a = 1', 'f = t²，a = 1', 'f = eᵗ，a = 0', 'f = sin t，a = 0']) {
+		for (const root of [tri, approx]) {
+			await root.getByRole('button', { name: fn, exact: true }).click();
+		}
+		for (const at of ['0', '3', '7']) {
+			await setRange(tri, '右端的位置', at);
+			await setRange(approx, '右端的位置', at);
+		}
+		const bad = await spilledLabels();
+		expect(bad, `figure labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: what the triangle's height is, and which way a concave graph errs
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /C f′\(a\)·\(x − a\)/ }).click();
+	await expect(first.getByText('对了。')).toBeVisible();
+	const second = page.locator('.quiz').nth(1);
+	await second.scrollIntoViewIfNeeded();
+	await second.getByRole('button', { name: /B 高估真实面积/ }).click();
+	await expect(second.getByText('对了。')).toBeVisible();
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	await second.getByRole('button', { name: /重来/ }).click();
+	await second.getByRole('button', { name: /A 低估真实面积/ }).click();
+	await expect(second.locator('.option.wrong')).toHaveCount(1);
+
+	// mobile: both panels, the tables and the answer blocks stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await tri.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -3259,7 +3409,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(14)).toContainText('15');
+	await expect(rows.nth(15)).toContainText('16');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -3273,8 +3423,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(11).locator('a')).toHaveText('面积和斜率有什么关系？');
 	await expect(rows.nth(12).locator('a')).toHaveText('高阶导数');
 	await expect(rows.nth(13).locator('a')).toHaveText('泰勒级数');
+	await expect(rows.nth(14).locator('a')).toHaveText('泰勒级数的几何视角');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(14).locator('a')).toHaveCount(0);
+	await expect(rows.nth(15).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -3307,7 +3458,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['integration', '积分与基本定理'],
 		['area-and-slope', '面积和斜率'],
 		['higher-order-derivatives', '高阶导数'],
-		['taylor-series', '泰勒级数']
+		['taylor-series', '泰勒级数'],
+		['taylor-geometric-view', '泰勒级数的几何视角']
 	];
 
 	await page.goto('/');
@@ -3458,6 +3610,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open taylor-series.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/taylor-series\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('taylor-geometric-view.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open taylor-geometric-view.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/taylor-geometric-view\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {
