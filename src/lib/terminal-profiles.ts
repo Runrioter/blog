@@ -73,7 +73,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'lhopitals-rule.md',
 			'integration.md',
 			'area-and-slope.md',
-			'higher-order-derivatives.md'
+			'higher-order-derivatives.md',
+			'taylor-series.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -174,7 +175,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/area-and-slope':
 			'Calculus ch.12: the average of a continuous variable is area over width — and also the secant slope of its antiderivative, which is why the two ideas are one.',
 		'/calculus/higher-order-derivatives':
-			'Calculus ch.13: the second derivative is how the slope is changing — curvature on a graph, acceleration in a vehicle, and jerk one rung further down.'
+			'Calculus ch.13: the second derivative is how the slope is changing — curvature on a graph, acceleration in a vehicle, and jerk one rung further down.',
+		'/calculus/taylor-series':
+			'Calculus ch.14: match the value, then the slope, then the curvature — each term buys one more derivative at a point, and that local data rebuilds the function nearby.'
 	},
 	internalRoutes: {
 		home: '',
@@ -272,7 +275,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'area-and-slope.md': 'calculus/area-and-slope.md',
 		'/calculus/area-and-slope.md': 'calculus/area-and-slope.md',
 		'higher-order-derivatives.md': 'calculus/higher-order-derivatives.md',
-		'/calculus/higher-order-derivatives.md': 'calculus/higher-order-derivatives.md'
+		'/calculus/higher-order-derivatives.md': 'calculus/higher-order-derivatives.md',
+		'taylor-series.md': 'calculus/taylor-series.md',
+		'/calculus/taylor-series.md': 'calculus/taylor-series.md'
 	},
 	helpExamples: [
 		'whoami',

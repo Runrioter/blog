@@ -81,7 +81,11 @@
 			en: 'Higher order derivatives',
 			route: 'calculus/higher-order-derivatives.md'
 		},
-		{ zh: '泰勒级数', en: 'Taylor series' },
+		{
+			zh: '泰勒级数',
+			en: 'Taylor series',
+			route: 'calculus/taylor-series.md'
+		},
 		{ zh: '泰勒级数的几何视角', en: 'Taylor series (geometric view)' },
 		{ zh: '看导数的另一种方式', en: 'The other way to visualize derivatives' }
 	];

@@ -3083,6 +3083,170 @@ test('calculus chapter 13: the second derivative is the slope of the slope', asy
 	).toBe(0);
 });
 
+test('calculus chapter 14: a Taylor polynomial buys one derivative at a time', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="taylor-series.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/taylor-series\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('泰勒级数');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+	// the sync script owns the in-document TOC: exactly one nav, never two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** both figures relabel themselves as the degree and the input move, so no <text> may leave its box */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.taylor svg, .series svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: the quadratic for cos x, and the coefficient table that produced it
+	const build = page.locator('figure.taylor');
+	await build.scrollIntoViewIfNeeded();
+	const lines = build.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.nth(1)).toContainText('现在取到 2 次：1 − 0.5x²；在 x = 0.10 处误差 4.17e−6');
+	await expect(lines.nth(2)).toContainText('误差已经小到看不出来');
+	const readout = build.locator('.readout');
+	await expect(readout).toContainText('真值 0.995004');
+	await expect(readout).toContainText('多项式 0.995000');
+	// f⁽ⁿ⁾(a), n! and their quotient: 1/1, 0/1, −1/2
+	const table = build.locator('.rows');
+	await expect(table).toContainText('0 1 1 1.0000');
+	await expect(table).toContainText('1 0 1 0.0000');
+	await expect(table).toContainText('2 −1 2 −0.5000');
+
+	// the quartic adds x⁴/24 and drops the error to the ninth decimal
+	await setRange(build, '多项式的次数', '4');
+	await expect(lines.nth(1)).toContainText('1 − 0.5x² + 0.0417x⁴');
+	await expect(lines.nth(1)).toContainText('误差 −1.39e-9');
+	// a coefficient that rounds to zero must not be printed as "0x⁸"
+	await setRange(build, '多项式的次数', '10');
+	const tenth = await lines.nth(1).innerText();
+	expect(tenth).not.toContain('0x');
+	expect(tenth).toContain('1 − 0.5x² + 0.0417x⁴ − 0.0014x⁶');
+
+	// sine has no even terms, so its quadratic is just x
+	await build.getByRole('button', { name: 'sin x（在 0 处）', exact: true }).click();
+	await setRange(build, '多项式的次数', '2');
+	await expect(lines.nth(1)).toContainText('现在取到 2 次：x；');
+	// ln only holds up inside its radius, and the hint says so
+	await build.getByRole('button', { name: 'ln x（在 1 处）', exact: true }).click();
+	await expect(build.locator('.hint')).toContainText('只在 a 附近一个半径之内有效');
+
+	// demo 2: partial sums walking onto the value — and running away outside the radius
+	const series = page.locator('figure.series');
+	await series.scrollIntoViewIfNeeded();
+	const sums = series.locator('.statements li');
+	await expect(sums).toHaveCount(4);
+	await expect(sums.nth(1)).toContainText('eˣ 在 x = 1.00：加到 24 项得 2.7183，真值 2.718282');
+	await expect(sums.nth(2)).toContainText('在收敛半径内');
+	await expect(series.locator('.readout')).toContainText('差 ≈0');
+	const sumTable = series.locator('.rows');
+	await expect(sumTable).toContainText('1 2.0000 −0.7183');
+	await expect(sumTable).toContainText('8 2.7183 −3.06e-6');
+
+	// ln x around 1 converges at 1.5 and blows up at 2.5
+	await series.getByRole('button', { name: 'ln x（在 1 处）', exact: true }).click();
+	await expect(sums.nth(2)).toContainText('在收敛半径内');
+	await setRange(series, '代入的输入 x', '7');
+	await expect(sums.nth(2)).toContainText('在收敛半径外');
+	await expect(sums.nth(2)).toContainText('级数发散');
+	await expect(series.locator('.readout')).toContainText('越加越远');
+
+	// no figure may hand the SVG a NaN while the degree and the input move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.taylor svg *, .series svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['cos x（在 0 处）', 'sin x（在 0 处）', 'eˣ（在 0 处）', 'ln x（在 1 处）']) {
+		await build.getByRole('button', { name: fn, exact: true }).click();
+		for (const deg of ['0', '5', '10']) await setRange(build, '多项式的次数', deg);
+		const bad = await spilledLabels();
+		expect(bad, `taylor labels at ${fn}`).toEqual([]);
+	}
+	for (const fn of ['eˣ（在 0 处）', 'ln x（在 1 处）']) {
+		await series.getByRole('button', { name: fn, exact: true }).click();
+		for (const at of ['0', '4', '8']) await setRange(series, '代入的输入 x', at);
+		const bad = await spilledLabels();
+		expect(bad, `series labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the cubic for sine, why c₃ vanishes, and the alternating sign of −ln(1−x)
+	const picks = [/C x − x³ ÷ 6/, /B 因为 cos 的三阶导数在 0 处等于 0/, /B x \+ x² ÷ 2/];
+	for (let i = 0; i < picks.length; i++) {
+		const quiz = page.locator('.quiz').nth(i);
+		await quiz.scrollIntoViewIfNeeded();
+		await quiz.getByRole('button', { name: picks[i] }).click();
+		await expect(quiz.getByText('对了。'), `quiz ${i}`).toBeVisible();
+	}
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	const last = page.locator('.quiz').nth(2);
+	await last.getByRole('button', { name: /重来/ }).click();
+	await last.getByRole('button', { name: /A x − x² ÷ 2 \+ x³ ÷ 3/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+
+	// mobile: both panels, the coefficient table and the answer blocks stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await build.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -3095,7 +3259,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(13)).toContainText('14');
+	await expect(rows.nth(14)).toContainText('15');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -3108,8 +3272,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(10).locator('a')).toHaveText('积分与微积分基本定理');
 	await expect(rows.nth(11).locator('a')).toHaveText('面积和斜率有什么关系？');
 	await expect(rows.nth(12).locator('a')).toHaveText('高阶导数');
+	await expect(rows.nth(13).locator('a')).toHaveText('泰勒级数');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(13).locator('a')).toHaveCount(0);
+	await expect(rows.nth(14).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -3141,7 +3306,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['lhopitals-rule', '洛必达法则'],
 		['integration', '积分与基本定理'],
 		['area-and-slope', '面积和斜率'],
-		['higher-order-derivatives', '高阶导数']
+		['higher-order-derivatives', '高阶导数'],
+		['taylor-series', '泰勒级数']
 	];
 
 	await page.goto('/');
@@ -3191,7 +3357,7 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open trig-derivative-geometry.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/trig-derivative-geometry\.md$/);
-	await expect(page.locator('.terminal-host')).toContainText('product-and-chain-rules.md');
+	// (the earlier `ls` has scrolled out of xterm's viewport by now — the next one re-lists the directory)
 	await openTerminal(page);
 	await page.locator('.agent-terminal').click();
 	await page.keyboard.type('ls calculus/');
@@ -3282,6 +3448,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open higher-order-derivatives.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/higher-order-derivatives\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('taylor-series.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open taylor-series.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/taylor-series\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

@@ -57,5 +57,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/higher-order-derivatives.md' satisfies TocPath,
 		label: '高阶导数：斜率的变化率，和你被推在座椅上的那种感觉'
+	},
+	{
+		path: 'calculus/taylor-series.md' satisfies TocPath,
+		label: '泰勒级数：把一点上的所有导数，翻译成它附近的一整片函数'
 	}
 ];
