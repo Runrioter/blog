@@ -69,7 +69,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'eulers-number.md',
 			'implicit-differentiation.md',
 			'limits-and-continuity.md',
-			'epsilon-delta-limits.md'
+			'epsilon-delta-limits.md',
+			'lhopitals-rule.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -162,7 +163,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/limits-and-continuity':
 			'Calculus ch.8: draw the difference quotient as a function of h — the derivative is the height of its hole, and ε–δ is the game you must always win.',
 		'/calculus/epsilon-delta-limits':
-			'Calculus ch.9: how wide do the outputs spread inside |x − a| ≤ δ? If that width curve never drops to zero, there is no limit to talk about.'
+			'Calculus ch.9: how wide do the outputs spread inside |x − a| ≤ δ? If that width curve never drops to zero, there is no limit to talk about.',
+		'/calculus/lhopitals-rule':
+			'Calculus ch.10: at a hole both halves leave 0 at their own rate — the shared dx cancels, so the height of the hole is a ratio of two slopes.'
 	},
 	internalRoutes: {
 		home: '',
@@ -252,7 +255,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'limits-and-continuity.md': 'calculus/limits-and-continuity.md',
 		'/calculus/limits-and-continuity.md': 'calculus/limits-and-continuity.md',
 		'epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md',
-		'/calculus/epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md'
+		'/calculus/epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md',
+		'lhopitals-rule.md': 'calculus/lhopitals-rule.md',
+		'/calculus/lhopitals-rule.md': 'calculus/lhopitals-rule.md'
 	},
 	helpExamples: [
 		'whoami',

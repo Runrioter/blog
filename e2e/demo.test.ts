@@ -2337,6 +2337,202 @@ test('calculus chapter 9: a limit is a width curve that falls to zero, and edges
 	).toBe(0);
 });
 
+test('calculus chapter 10: a hole is two slopes racing away from zero, one dx cancelling', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="lhopitals-rule.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/lhopitals-rule\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('洛必达法则');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml (props are not markdown either)
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	/** both figures relabel themselves as the nudge and the rung change, so no <text> may leave its box */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.hopnudge svg, .hopladder svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setNudge = (value: string) =>
+		page
+			.locator('figure.hopnudge input[aria-label="那一推的大小 dx"]')
+			.evaluate((el: HTMLInputElement, v: string) => {
+				el.value = v;
+				el.dispatchEvent(new Event('input', { bubbles: true }));
+			}, value);
+
+	// demo 1: both halves leave 0 at their own rate, and the rates are computable
+	const nudge = page.locator('figure.hopnudge');
+	await nudge.scrollIntoViewIfNeeded();
+	const lines = nudge.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.nth(0)).toContainText('在 x = 1 上，sin(πx) 与 x² − 1 都等于 0');
+	// measured increments next to what each tangent predicts (slope × dx)
+	await expect(lines.nth(1)).toContainText(
+		'分子实到 −0.309017、切线预测 −0.314159；分母实到 0.210000、切线预测 0.200000'
+	);
+	// the shared dx cancels: π·cos(π) ÷ 2 = −π/2, chapter 8's numeric −1.57 made exact
+	await expect(lines.nth(2)).toContainText(
+		'分子 = −3.1416 · dx，分母 = 2.0000 · dx：同一个 dx 一约，剩下 −1.570796；此刻量到的比值差 0.099287'
+	);
+	const readout = nudge.locator('.readout');
+	await expect(readout).toContainText('量到的比 −1.471509 · 斜率之比 −1.570796');
+	// both sides of the hole squeeze onto the same number as |dx| shrinks
+	await expect(readout).toContainText('0.020 −1.554221 −1.585619');
+	await expect(readout).toContainText('0.005 −1.566815 −1.574668');
+
+	await setNudge('8');
+	await expect(readout).toContainText('此刻 dx = 0.0010');
+	await nudge.getByRole('button', { name: '从左边推' }).click();
+	await expect(lines.nth(1)).toContainText('推 dx = −0.001：');
+
+	// the √ preset talks about h, and it is chapter 8's rationalisation exercise
+	await nudge.getByRole('button', { name: '(√(25 + h) − 5) ÷ h', exact: true }).click();
+	await expect(lines.nth(0)).toContainText('在 h = 0 上，√(25 + h) − 5 与 h 都等于 0');
+	await expect(lines.nth(2)).toContainText('同一个 dx 一约，剩下 0.100000');
+
+	for (const fn of ['sin(πx) ÷ (x² − 1)', '(x³ − 1) ÷ (x − 1)', 'sin x ÷ x', 'ln x ÷ (x − 1)']) {
+		await nudge.getByRole('button', { name: fn, exact: true }).click();
+		for (const step of ['0', '4', '8']) await setNudge(step);
+		await nudge.getByRole('button', { name: '从左边推' }).click();
+		await setNudge('2');
+		await nudge.getByRole('button', { name: '从右边推' }).click();
+		const bad = await spilledLabels();
+		expect(bad, `nudge labels at ${fn}`).toEqual([]);
+	}
+
+	// demo 2: still the same hole, climbed one rung at a time
+	const ladder = page.locator('figure.hopladder');
+	await ladder.scrollIntoViewIfNeeded();
+	const rungs = ladder.locator('.statements li');
+	await expect(rungs).toHaveCount(4);
+	await expect(rungs.nth(0)).toContainText('sin(πx) ÷ (x² − 1) 在 x = 1 上是 0 ÷ 0');
+	await expect(rungs.nth(2)).toContainText('手里还只有原式');
+	const ledger = ladder.locator('.rows');
+	await expect(ledger).toContainText('0 0.0000 0.0000 是');
+	await expect(ledger).toContainText('1 −3.1416 2.0000 否');
+	const apply = ladder.getByRole('button', { name: '再上一次洛必达' });
+	await expect(apply).toBeEnabled();
+	await apply.click();
+	await expect(rungs.nth(2)).toContainText('上了 1 次之后分母不再等于 0，比值 = −1.570796');
+	await expect(ladder.locator('.readout')).toContainText('洞上的高度 = −1.570796');
+	// a rung that produced a number has nothing left to ask for
+	await expect(apply).toBeDisabled();
+
+	// (1 − cos x) ÷ x²: the first application is still 0 ÷ 0, which is licence to go on
+	await ladder.getByRole('button', { name: '(1 − cos x) ÷ x²', exact: true }).click();
+	await apply.click();
+	await expect(rungs.nth(2)).toContainText('上了 1 次仍然是 0 ÷ 0');
+	await expect(ledger).toContainText('1 0.0000 0.0000 是');
+	await apply.click();
+	await expect(rungs.nth(2)).toContainText('比值 = 0.500000');
+	await ladder.getByRole('button', { name: '退回一层' }).click();
+	await expect(rungs.nth(1)).toContainText('第 1 层研究的是 (sin x) ÷ (2x)');
+
+	// three rungs deep, and the ledger shows exactly where the rule was still mute
+	await ladder.getByRole('button', { name: '(x − sin x) ÷ x³', exact: true }).click();
+	for (let i = 0; i < 3; i++) await apply.click();
+	await expect(rungs.nth(2)).toContainText('比值 = 0.166667');
+	await expect(ledger.locator('.row')).toHaveCount(5); // header + four rungs
+	await expect(ledger).toContainText('3 1.0000 6.0000 否');
+
+	// |x| ÷ x breaks a hypothesis, not just a calculation: the button stays off
+	await ladder.getByRole('button', { name: '|x| ÷ x', exact: true }).click();
+	await expect(apply).toBeDisabled();
+	await expect(rungs.nth(2)).toContainText('规则用不上：|x| 在 0 处没有切线');
+	await expect(ladder.locator('.hint').first()).toContainText('宽度不肯缩到 0');
+
+	// no figure may hand the SVG a NaN while rungs and nudges move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.hopnudge svg *, .hopladder svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['sin(πx) ÷ (x² − 1)', '(1 − cos x) ÷ x²', '(x − sin x) ÷ x³', '|x| ÷ x']) {
+		await ladder.getByRole('button', { name: fn, exact: true }).click();
+		for (let i = 0; i < 4; i++) {
+			if (await apply.isDisabled()) break;
+			await apply.click();
+		}
+		const bad = await spilledLabels();
+		expect(bad, `ladder labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the circularity trap, the inapplicable form, and "apply again"
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /A 因为三角函数还没学过/ }).click();
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	await expect(first.locator('.option.wrong')).toHaveCount(1);
+	await first.getByRole('button', { name: /B 因为导数的定义本身/ }).click();
+	await expect(first.getByText('对了。')).toBeVisible();
+
+	const second = page.locator('.quiz').nth(1);
+	await second.scrollIntoViewIfNeeded();
+	await second.getByRole('button', { name: /B x 趋 0 时 \(1 − cos x\)/ }).click();
+	await second.getByRole('button', { name: /C x 趋 1 时 \(x² \+ 1\)/ }).click();
+	await expect(second.getByText('对了。')).toBeVisible();
+
+	const last = page.locator('.quiz').nth(2);
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /A 算了，说明极限不存在/ }).click();
+	await last.getByRole('button', { name: /B 再上一次：对 sin x 与 2x/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, the ledger and the answer block stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await nudge.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -2349,7 +2545,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(9)).toContainText('10');
+	await expect(rows.nth(10)).toContainText('11');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -2358,8 +2554,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(6).locator('a')).toHaveText('隐函数求导在做什么');
 	await expect(rows.nth(7).locator('a')).toHaveText('极限、洛必达与连续');
 	await expect(rows.nth(8).locator('a')).toHaveText('（ε, δ）语言下的极限');
+	await expect(rows.nth(9).locator('a')).toHaveText('洛必达法则');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(9).locator('a')).toHaveCount(0);
+	await expect(rows.nth(10).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -2387,7 +2584,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['eulers-number', '费解的常数 e'],
 		['implicit-differentiation', '隐函数求导'],
 		['limits-and-continuity', '极限：把「越来越接近」'],
-		['epsilon-delta-limits', '（ε, δ）语言']
+		['epsilon-delta-limits', '（ε, δ）语言'],
+		['lhopitals-rule', '洛必达法则']
 	];
 
 	await page.goto('/');
@@ -2488,6 +2686,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open epsilon-delta-limits.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/epsilon-delta-limits\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('lhopitals-rule.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open lhopitals-rule.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/lhopitals-rule\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

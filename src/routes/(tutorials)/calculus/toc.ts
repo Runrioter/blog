@@ -41,5 +41,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/epsilon-delta-limits.md' satisfies TocPath,
 		label: '（ε, δ）语言：把「无限接近」换成一条会下降的宽度曲线'
+	},
+	{
+		path: 'calculus/lhopitals-rule.md' satisfies TocPath,
+		label: '洛必达法则：洞上的高度，就是两个斜率之比'
 	}
 ];
