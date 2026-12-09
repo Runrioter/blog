@@ -2906,6 +2906,183 @@ test('calculus chapter 12: the average is area over width, and also the secant s
 	).toBe(0);
 });
 
+test('calculus chapter 13: the second derivative is the slope of the slope', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="higher-order-derivatives.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/higher-order-derivatives\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('高阶导数');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+	// the sync script owns the in-document TOC: exactly one nav, never two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** both figures relabel themselves as the marker and the step move, so no <text> may leave its box */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.stack svg, .twosteps svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: three rungs, and each panel's slope is the next panel's height
+	const stack = page.locator('figure.stack');
+	await stack.scrollIntoViewIfNeeded();
+	const lines = stack.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	// f = x³ − 3x at x = 1: the slope is 0 but it is growing at 6 per unit
+	await expect(lines.nth(1)).toContainText('现在 x = 1.00：f = −2.000、f′ = 0.000、f″ = 6.000');
+	await expect(lines.nth(2)).toContainText('向上弯：斜率在增加，所以二阶导数为正');
+	const readout = stack.locator('.readout');
+	await expect(readout).toContainText('f″ 6.0000');
+	await expect(readout).toContainText('f″ 的斜率（也就是 f‴）= 6.0000');
+	const labels = await stack
+		.locator('svg text')
+		.evaluateAll((els) => els.map((el) => el.textContent));
+	expect(labels).toContain('−2.00');
+	expect(labels).toContain('0.00');
+	expect(labels).toContain('6.00');
+
+	// at the inflection point the bottom rung is zero, and the verdict says so instead of guessing
+	await setRange(stack, '标记的位置', '50');
+	await expect(lines.nth(1)).toContainText('x = 0.00：f = 0.000、f′ = −3.000、f″ = 0.000');
+	await expect(lines.nth(2)).toContainText('这一刻斜率不变');
+
+	// the motion preset opens on its teaching moment: the ship at t = 1 has zero acceleration
+	await stack.getByRole('button', { name: '飞船 s = t⁴ − 4t³ + 6t²', exact: true }).click();
+	await expect(lines.nth(1)).toContainText(
+		't = 1.00：位置 s = 3.000、速度 v = 4.000、加速度 a = 0.000'
+	);
+	await expect(lines.nth(2)).toContainText('这一刻加速度为 0：速度暂时不变，推背感消失');
+	await expect(readout).toContainText('jerk = 0.0000');
+
+	await stack.getByRole('button', { name: '刹车 s = 20t − 2.5t²', exact: true }).click();
+	await expect(lines.nth(2)).toContainText('正在减速：速度在减少（加速度 a = −5.000）');
+	await expect(readout).toContainText('jerk = 0.0000');
+
+	// demo 2: two steps, and the change of the change
+	const steps = page.locator('figure.twosteps');
+	await steps.scrollIntoViewIfNeeded();
+	const stepLines = steps.locator('.statements li');
+	await expect(stepLines).toHaveCount(4);
+	await expect(stepLines.nth(0)).toContainText(
+		'从 1.00 出发走两步，每步 dx = 0.1250：第一步改变 0.0488，第二步改变 0.1543'
+	);
+	await expect(stepLines.nth(1)).toContainText('两次改变之差 d(df) = 0.1055');
+	await expect(stepLines.nth(2)).toContainText('d(df) ÷ dx² = 6.7500，f″ = 6.0000：差 0.7500');
+	await expect(steps.locator('.readout')).toContainText('还差 0.7500');
+	// the table is the point: d(df) shrinks fast while the quotient creeps toward f″
+	const table = steps.locator('.rows');
+	await expect(table).toContainText('0.1250 0.1055 6.7500');
+	await expect(table).toContainText('0.0313 0.0060 6.1875');
+
+	await setRange(steps, '每一步的大小 dx', '4');
+	await expect(stepLines.nth(2)).toContainText('d(df) ÷ dx² = 6.1875');
+
+	// where f″ = 0 the leading term is dx⁴, and the figure says so rather than repeating the dx² story
+	await steps.getByRole('button', { name: '飞船 s = t⁴ − 4t³ + 6t²', exact: true }).click();
+	await expect(stepLines.nth(1)).toContainText('这里 f″ = 0，所以它正比于 dx 的四次方');
+	await expect(steps.locator('.hint')).toContainText('二阶导数确实什么都没说');
+
+	// no figure may hand the SVG a NaN while the marker and the step move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.stack svg *, .twosteps svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of [
+		'f = x³ − 3x',
+		'f = sin x',
+		'飞船 s = t⁴ − 4t³ + 6t²',
+		'刹车 s = 20t − 2.5t²'
+	]) {
+		for (const root of [stack, steps]) {
+			await root.getByRole('button', { name: fn, exact: true }).click();
+		}
+		for (const at of ['0', '50', '100']) await setRange(stack, '标记的位置', at);
+		for (const at of ['0', '50', '95']) await setRange(steps, '起点 x 的位置', at);
+		for (const dx of ['0', '2', '4']) await setRange(steps, '每一步的大小 dx', dx);
+		const bad = await spilledLabels();
+		expect(bad, `figure labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the two derivative steps, the meaning of f″ > 0, and what a = 0 does not mean
+	const picks = [
+		/A 4t³ − 12t² \+ 12t/,
+		/D 12t² − 24t \+ 12/,
+		/C 曲线向上弯/,
+		/C 那一瞬间它不再加速/
+	];
+	for (let i = 0; i < picks.length; i++) {
+		const quiz = page.locator('.quiz').nth(i);
+		await quiz.scrollIntoViewIfNeeded();
+		await quiz.getByRole('button', { name: picks[i] }).click();
+		await expect(quiz.getByText('对了。'), `quiz ${i}`).toBeVisible();
+	}
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	const last = page.locator('.quiz').nth(3);
+	await last.getByRole('button', { name: /重来/ }).click();
+	await last.getByRole('button', { name: /A 飞船停下了/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+
+	// mobile: both panels, the tables and the answer blocks stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await stack.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -2918,7 +3095,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(12)).toContainText('13');
+	await expect(rows.nth(13)).toContainText('14');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -2930,8 +3107,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(9).locator('a')).toHaveText('洛必达法则');
 	await expect(rows.nth(10).locator('a')).toHaveText('积分与微积分基本定理');
 	await expect(rows.nth(11).locator('a')).toHaveText('面积和斜率有什么关系？');
+	await expect(rows.nth(12).locator('a')).toHaveText('高阶导数');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(12).locator('a')).toHaveCount(0);
+	await expect(rows.nth(13).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -2962,7 +3140,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['epsilon-delta-limits', '（ε, δ）语言'],
 		['lhopitals-rule', '洛必达法则'],
 		['integration', '积分与基本定理'],
-		['area-and-slope', '面积和斜率']
+		['area-and-slope', '面积和斜率'],
+		['higher-order-derivatives', '高阶导数']
 	];
 
 	await page.goto('/');
@@ -3093,6 +3272,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open area-and-slope.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/area-and-slope\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('higher-order-derivatives.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open higher-order-derivatives.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/higher-order-derivatives\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

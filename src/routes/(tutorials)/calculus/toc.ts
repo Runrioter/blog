@@ -53,5 +53,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/area-and-slope.md' satisfies TocPath,
 		label: '面积和斜率：连续变量的平均值，为什么两种算法给同一个数'
+	},
+	{
+		path: 'calculus/higher-order-derivatives.md' satisfies TocPath,
+		label: '高阶导数：斜率的变化率，和你被推在座椅上的那种感觉'
 	}
 ];

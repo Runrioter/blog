@@ -76,7 +76,11 @@
 			en: 'What does area have to do with slope?',
 			route: 'calculus/area-and-slope.md'
 		},
-		{ zh: '高阶导数', en: 'Higher order derivatives' },
+		{
+			zh: '高阶导数',
+			en: 'Higher order derivatives',
+			route: 'calculus/higher-order-derivatives.md'
+		},
 		{ zh: '泰勒级数', en: 'Taylor series' },
 		{ zh: '泰勒级数的几何视角', en: 'Taylor series (geometric view)' },
 		{ zh: '看导数的另一种方式', en: 'The other way to visualize derivatives' }

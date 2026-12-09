@@ -72,7 +72,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'epsilon-delta-limits.md',
 			'lhopitals-rule.md',
 			'integration.md',
-			'area-and-slope.md'
+			'area-and-slope.md',
+			'higher-order-derivatives.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -171,7 +172,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/integration':
 			'Calculus ch.11: pretend the velocity is constant on each slice, add the rectangles, and let dt shrink — the area is the distance, and its slope is the curve you started from.',
 		'/calculus/area-and-slope':
-			'Calculus ch.12: the average of a continuous variable is area over width — and also the secant slope of its antiderivative, which is why the two ideas are one.'
+			'Calculus ch.12: the average of a continuous variable is area over width — and also the secant slope of its antiderivative, which is why the two ideas are one.',
+		'/calculus/higher-order-derivatives':
+			'Calculus ch.13: the second derivative is how the slope is changing — curvature on a graph, acceleration in a vehicle, and jerk one rung further down.'
 	},
 	internalRoutes: {
 		home: '',
@@ -267,7 +270,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'integration.md': 'calculus/integration.md',
 		'/calculus/integration.md': 'calculus/integration.md',
 		'area-and-slope.md': 'calculus/area-and-slope.md',
-		'/calculus/area-and-slope.md': 'calculus/area-and-slope.md'
+		'/calculus/area-and-slope.md': 'calculus/area-and-slope.md',
+		'higher-order-derivatives.md': 'calculus/higher-order-derivatives.md',
+		'/calculus/higher-order-derivatives.md': 'calculus/higher-order-derivatives.md'
 	},
 	helpExamples: [
 		'whoami',
