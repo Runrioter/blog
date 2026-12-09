@@ -45,5 +45,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/lhopitals-rule.md' satisfies TocPath,
 		label: '洛必达法则：洞上的高度，就是两个斜率之比'
+	},
+	{
+		path: 'calculus/integration.md' satisfies TocPath,
+		label: '积分与基本定理：把无数个瞬间加起来，只需要看两头'
 	}
 ];

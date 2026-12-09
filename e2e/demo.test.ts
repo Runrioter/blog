@@ -2533,6 +2533,207 @@ test('calculus chapter 10: a hole is two slopes racing away from zero, one dx ca
 	).toBe(0);
 });
 
+test("calculus chapter 11: rectangles walk onto the area, and the area's slope is the curve", async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="integration.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/integration\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('积分与基本定理');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	// the sync script owns the in-document TOC: a note that also asks for one must not render two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** all three figures relabel themselves as sliders move, so no <text> may leave its viewBox */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>(
+				'.riemann svg, .sliver svg, .ftc svg'
+			)) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: eight slices, left edges — the sum is short by exactly 4/3 of a metre
+	const rects = page.locator('figure.riemann');
+	await rects.scrollIntoViewIfNeeded();
+	const lines = rects.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.nth(0)).toContainText('把它切成 8 段');
+	await expect(lines.nth(1)).toContainText('每段宽 dt = 1.0000，面积和 = 84.000000');
+	await expect(lines.nth(2)).toContainText('差 −1.333333');
+	const readout = rects.locator('.readout');
+	await expect(readout).toContainText('真值 85.333333');
+	await expect(readout).toContainText('差 −1.333333（少了）');
+	// the table is the convergence, row by row
+	const table = rects.locator('.rows');
+	await expect(table).toContainText('1 0.0000 −85.3333');
+	await expect(table).toContainText('8 84.0000 −1.3333');
+	await expect(table).toContainText('128 85.3281 −0.0052');
+	// doubling n quarters the error on this parabola, because both of its ends sit on the axis
+	await expect(rects.locator('.hint')).toContainText('1 ÷ 4.00');
+
+	await setRange(rects, '切成的段数', '4');
+	await expect(lines.nth(1)).toContainText('面积和 = 85.000000');
+	await expect(rects.locator('.hint')).toContainText('1 ÷ 4.00');
+
+	// a straight line's left rule only halves, and its midpoint rule is exact from the first slice
+	await rects.getByRole('button', { name: 'v = 20 − 2.5t', exact: true }).click();
+	await setRange(rects, '切成的段数', '3');
+	await expect(lines.nth(2)).toContainText('差 10.000000');
+	await expect(rects.locator('.hint')).toContainText('1 ÷ 2.00');
+	await rects.getByRole('button', { name: '中点' }).click();
+	await setRange(rects, '切成的段数', '0');
+	await expect(readout).toContainText('面积和 80.000000');
+	await expect(readout).toContainText('差 0.000000');
+
+	// reversing first: the area below the axis counts as negative
+	await rects.getByRole('button', { name: '左端点' }).click();
+	await rects.getByRole('button', { name: 'v = 2t³ − 2t²', exact: true }).click();
+	await setRange(rects, '切成的段数', '3');
+	await expect(readout).toContainText('真值 0.281250');
+	await expect(lines.nth(2)).toContainText('差 −0.188965');
+
+	// demo 2: the area function's slope, measured, against the curve it should equal
+	const sliver = page.locator('figure.sliver');
+	await sliver.scrollIntoViewIfNeeded();
+	const sliverLines = sliver.locator('.statements li');
+	await expect(sliverLines).toHaveCount(4);
+	await expect(sliver.locator('.readout')).toContainText('面积 A = 42.666667');
+	await expect(sliver.locator('.readout')).toContainText('面积多出 1.599667');
+	await expect(sliverLines.nth(2)).toContainText(
+		'A 的斜率 ≈ 15.9967，而曲线高度是 16.0000——差 0.003333'
+	);
+	// the whole table converges onto v(T) = 16
+	await expect(sliver.locator('.rows')).toContainText('1.000 15.6667 16.0000');
+	await expect(sliver.locator('.rows')).toContainText('0.010 16.0000 16.0000');
+	await setRange(sliver, '那一推的宽度 dT', '6');
+	await expect(sliver.locator('.readout')).toContainText('斜率 15.999967');
+	await expect(sliver.locator('.readout')).toContainText('还差 0.000033');
+	// at the far end the sliver has no width left; the slope must still be a number, not NaN
+	await setRange(sliver, '右端 T 的位置', '100');
+	await expect(sliverLines.nth(2)).toContainText('A 的斜率 ≈ 0.0000');
+	await setRange(sliver, '右端 T 的位置', '50');
+
+	// demo 3: the area and the antiderivative's two heights, with C dragged around
+	const ftc = page.locator('figure.ftc');
+	await ftc.scrollIntoViewIfNeeded();
+	const ftcLines = ftc.locator('.statements li');
+	await expect(ftcLines).toHaveCount(4);
+	await expect(ftc.locator('.readout')).toContainText('把 1.00 到 7.00 之间所有窄条加起来');
+	await expect(ftc.locator('.readout')).toContainText('F(7.00) − F(1.00) = 81.6667 − 3.6667');
+	await expect(ftc.locator('.readout')).toContainText('两边差 0.000000');
+	for (const c of ['-60', '60']) {
+		await setRange(ftc, '原函数上加的常数 C', c);
+		await expect(ftcLines.nth(2)).toContainText('F(b) − F(a) = 78.000000');
+	}
+	// the source's own total: the whole eight seconds
+	await setRange(ftc, '原函数上加的常数 C', '0');
+	await setRange(ftc, '积分的左端 a', '0');
+	await setRange(ftc, '积分的右端 b', '8');
+	await expect(ftc.locator('.readout')).toContainText('85.333333');
+
+	// no figure may hand the SVG a NaN while sliders and presets move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.riemann svg *, .sliver svg *, .ftc svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['v = t(8 − t)', 'v = 20 − 2.5t', 'v = 2t³ − 2t²']) {
+		for (const root of [rects, sliver, ftc]) {
+			await root.getByRole('button', { name: fn, exact: true }).click();
+		}
+		for (const step of ['0', '3', '7']) await setRange(rects, '切成的段数', step);
+		for (const at of ['0', '50', '100']) await setRange(sliver, '右端 T 的位置', at);
+		for (const d of ['0', '3', '6']) await setRange(sliver, '那一推的宽度 dT', d);
+		const bad = await spilledLabels();
+		expect(bad, `figure labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the strategy, the slice arithmetic, two antiderivatives, two distances, and the return trip
+	const quizAnswers = [1, 0, 1, 3, 2, 1];
+	const quizPicks = [
+		/B 因为常量速度下的距离只是乘法/,
+		/A 1\.75 米/,
+		/B x³ \+ 5x/,
+		/D 80 米/,
+		/C 90\.67 米/,
+		/B t = 4\/3/
+	];
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /A 因为真实的汽车速度本来就是跳变的/ }).click();
+	await expect(first.locator('.option.wrong')).toHaveCount(1);
+
+	for (let i = 0; i < quizAnswers.length; i++) {
+		const quiz = page.locator('.quiz').nth(i);
+		await quiz.scrollIntoViewIfNeeded();
+		await quiz.getByRole('button', { name: quizPicks[i] }).click();
+		await expect(quiz.getByText('对了。'), `quiz ${i}`).toBeVisible();
+	}
+
+	// mobile: three panels, six quizzes and the answer block stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await rects.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -2545,7 +2746,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(10)).toContainText('11');
+	await expect(rows.nth(11)).toContainText('12');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -2555,8 +2756,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(7).locator('a')).toHaveText('极限、洛必达与连续');
 	await expect(rows.nth(8).locator('a')).toHaveText('（ε, δ）语言下的极限');
 	await expect(rows.nth(9).locator('a')).toHaveText('洛必达法则');
+	await expect(rows.nth(10).locator('a')).toHaveText('积分与微积分基本定理');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(10).locator('a')).toHaveCount(0);
+	await expect(rows.nth(11).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -2585,7 +2787,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['implicit-differentiation', '隐函数求导'],
 		['limits-and-continuity', '极限：把「越来越接近」'],
 		['epsilon-delta-limits', '（ε, δ）语言'],
-		['lhopitals-rule', '洛必达法则']
+		['lhopitals-rule', '洛必达法则'],
+		['integration', '积分与基本定理']
 	];
 
 	await page.goto('/');
@@ -2696,6 +2899,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open lhopitals-rule.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/lhopitals-rule\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('integration.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open integration.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/integration\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

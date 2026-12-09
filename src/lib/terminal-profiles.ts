@@ -70,7 +70,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'implicit-differentiation.md',
 			'limits-and-continuity.md',
 			'epsilon-delta-limits.md',
-			'lhopitals-rule.md'
+			'lhopitals-rule.md',
+			'integration.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -165,7 +166,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/epsilon-delta-limits':
 			'Calculus ch.9: how wide do the outputs spread inside |x − a| ≤ δ? If that width curve never drops to zero, there is no limit to talk about.',
 		'/calculus/lhopitals-rule':
-			'Calculus ch.10: at a hole both halves leave 0 at their own rate — the shared dx cancels, so the height of the hole is a ratio of two slopes.'
+			'Calculus ch.10: at a hole both halves leave 0 at their own rate — the shared dx cancels, so the height of the hole is a ratio of two slopes.',
+		'/calculus/integration':
+			'Calculus ch.11: pretend the velocity is constant on each slice, add the rectangles, and let dt shrink — the area is the distance, and its slope is the curve you started from.'
 	},
 	internalRoutes: {
 		home: '',
@@ -257,7 +260,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md',
 		'/calculus/epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md',
 		'lhopitals-rule.md': 'calculus/lhopitals-rule.md',
-		'/calculus/lhopitals-rule.md': 'calculus/lhopitals-rule.md'
+		'/calculus/lhopitals-rule.md': 'calculus/lhopitals-rule.md',
+		'integration.md': 'calculus/integration.md',
+		'/calculus/integration.md': 'calculus/integration.md'
 	},
 	helpExamples: [
 		'whoami',

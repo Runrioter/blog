@@ -224,5 +224,5 @@ $`x-\sin x`$ 除以 $`x^{3}`$ 更极端：一阶、二阶都还是 $`0 \div 0`$�
 路线图在系列首页（终端里 `cd calculus`）；想跳到某一篇，先 `ls calculus/` 看文件名，再 `open <文件名>`。
 
 - 原视频：[L'Hôpital's rule | Chapter 10, Essence of Calculus](https://www.3blue1brown.com/lessons/l-hopitals-rule)（3Blue1Brown，含课后 quiz）
-- 下一章：积分与微积分基本定理（Integration and the fundamental theorem of calculus）——尚未发布，上线后这一行会变成链接
+- 下一章：[积分与基本定理：把无数个瞬间加起来，只需要看两头](integration.md)（Integration and the fundamental theorem of calculus）
 - 上一章：[（ε, δ）语言：把「无限接近」换成一条会下降的宽度曲线](epsilon-delta-limits.md) ｜ 系列首页：终端里 `cd calculus`

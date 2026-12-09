@@ -66,7 +66,11 @@
 			en: "L'Hôpital's rule",
 			route: 'calculus/lhopitals-rule.md'
 		},
-		{ zh: '积分与微积分基本定理', en: 'Integration and the fundamental theorem of calculus' },
+		{
+			zh: '积分与微积分基本定理',
+			en: 'Integration and the fundamental theorem of calculus',
+			route: 'calculus/integration.md'
+		},
 		{ zh: '面积和斜率有什么关系？', en: 'What does area have to do with slope?' },
 		{ zh: '高阶导数', en: 'Higher order derivatives' },
 		{ zh: '泰勒级数', en: 'Taylor series' },
