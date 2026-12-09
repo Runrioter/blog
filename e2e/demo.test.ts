@@ -1768,6 +1768,181 @@ test('calculus chapter 6: the constant does not care where you look, and one bas
 	).toBe(0);
 });
 
+test('calculus chapter 7: a level set, and one step both sides of an equation must survive', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="implicit-differentiation.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/implicit-differentiation\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('隐函数求导');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml (props are not markdown either)
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	/** Both figures relabel themselves as the standing point, direction and step move, so no <text>
+	 *  may leave its viewBox — the same guard that caught figure 6's clipped CJK title. */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.levelset svg, .bothsides svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push((text.textContent ?? '').trim());
+				}
+			}
+			return out;
+		});
+
+	const setRange = (label: string, value: string) =>
+		page.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: the level set — a step has a direction now, and only one direction keeps S still
+	const terrain = page.locator('figure.levelset');
+	await terrain.scrollIntoViewIfNeeded();
+	const lines = terrain.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.nth(0)).toContainText('站在 (3.0000, 4.0000)');
+	await expect(lines.nth(1)).toContainText('(dx, dy) = (0.6000, 0.0000)');
+	await expect(lines.nth(1)).toContainText('= +3.600000');
+	await expect(lines.nth(2)).toContainText('ΔS = +3.960000');
+	await expect(lines.nth(2)).toContainText('+0.360000 = dx² + dy²');
+	await expect(lines.nth(3)).toContainText('dy ÷ dx = −0.7500');
+
+	// the payoff: turn onto the tangent and the linear part is exactly zero…
+	await terrain.getByRole('button', { name: '沿切线走' }).click();
+	await expect(lines.nth(1)).toContainText('(dx, dy) = (0.4800, −0.3600)');
+	await expect(lines.nth(1)).toContainText('= +0.000000');
+	await expect(terrain.getByText('线性部分是 0')).toBeVisible();
+	// …while the real S still climbed by exactly the square of the step
+	await expect(lines.nth(2)).toContainText('ΔS = +0.360000');
+
+	// the opposite direction — straight out along the radius — changes it the most: 2x·dx + 2y·dy
+	// with (dx, dy) = 0.6 · (0.6, 0.8) is 2·3·0.36 + 2·4·0.48
+	await terrain.getByRole('button', { name: '沿半径向外' }).click();
+	await expect(terrain.locator('.line').first()).toContainText('= +6.000000');
+
+	for (const at of ['-4.9', '-3', '0', '1', '2.4', '4.9']) {
+		await setRange('在圆上的位置', at);
+		for (const phi of ['-3.14', '-1.57', '-0.4', '0', '0.8', '2.4'])
+			await setRange('推这一步的方向', phi);
+		for (const len of ['0.05', '0.6', '1.6']) await setRange('推这一步的长度', len);
+		const bad = await spilledLabels();
+		expect(bad, `terrain labels at x = ${at}`).toEqual([]);
+	}
+
+	// demo 2: push both sides and make their changes match
+	await terrain.getByRole('button', { name: '回到 (3, 4)' }).click();
+	const sides = page.locator('figure.bothsides');
+	await sides.scrollIntoViewIfNeeded();
+	const rows = sides.locator('.statements li');
+	await expect(rows).toHaveCount(5);
+	await expect(rows.nth(0)).toContainText('此刻 x = 3.0000 ⇒ y = 4.0000');
+	await expect(rows.nth(1)).toContainText('左边动了 +0.000625');
+	await expect(rows.nth(2)).toContainText('= −0.750000');
+	// the drawn branch's own derivative, measured separately, agrees to six places
+	await expect(rows.nth(3)).toContainText('自己求导得 −0.750000');
+	// and the gap between tangent and curve is second order: 7.8e−5 at dx = 0.02
+	await expect(rows.nth(4)).toContainText('−0.015000');
+	await expect(rows.nth(4)).toContainText('−0.015078');
+
+	// e^y = x is y = ln x: the recipe returns 1/x without ever being told which function it is
+	await sides.getByRole('button', { name: 'e^y = x', exact: true }).click();
+	await expect(rows.nth(0)).toContainText('y = 0.6931');
+	await expect(rows.nth(2)).toContainText('= 0.500000，也就是 1 ÷ e^y = 1 ÷ x');
+
+	// the source's exercise: the hyperbola at (1, √2) has slope exactly 1 ÷ √2
+	await sides.getByRole('button', { name: 'y² − x² = 1', exact: true }).click();
+	await expect(rows.nth(0)).toContainText('y = 1.4142');
+	await expect(rows.nth(2)).toContainText('= 0.707107');
+
+	// chapter 5's product rule is still in the room: sin(x)·y² differentiates as a product
+	await sides.getByRole('button', { name: 'sin(x) · y² = x', exact: true }).click();
+	await expect(rows.nth(1)).toContainText('dx·cos(x)·y² − 1');
+	await expect(rows.nth(2)).toContainText('= 0.710137');
+
+	// a curve has an end; near it there is no room for the whole step, and the figure says so
+	// (the first version walked off the circle and handed the SVG a NaN)
+	await setRange('曲线上的位置 x', '2.75');
+	await setRange('推一步的大小 dx', '0');
+	await expect(sides.locator('.slider').nth(1)).toContainText('曲线到头');
+	const off = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.bothsides [d], .bothsides line'
+		)) {
+			for (const name of ['x1', 'y1', 'x2', 'y2']) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+			if ((el.getAttribute('d') ?? '').includes('NaN')) bad++;
+		}
+		return bad;
+	});
+	expect(off).toBe(0);
+
+	for (const id of ['x² + y² = 25', 'sin(x) · y² = x', 'y² − x² = 1', 'e^y = x']) {
+		await sides.getByRole('button', { name: id, exact: true }).click();
+		const min = await sides.locator('input[aria-label="曲线上的位置 x"]').getAttribute('min');
+		const max = await sides.locator('input[aria-label="曲线上的位置 x"]').getAttribute('max');
+		for (let k = 0; k <= 8; k++) {
+			const at = Number(min) + ((Number(max) - Number(min)) * k) / 8;
+			await setRange('曲线上的位置 x', at.toFixed(3));
+			for (const dx of ['0', '3', '6']) await setRange('推一步的大小 dx', dx);
+			const bad = await spilledLabels();
+			expect(bad, `${id} labels at x = ${at.toFixed(2)}`).toEqual([]);
+		}
+	}
+
+	// quizzes: a circle is not a function; y² needs the chain rule; y³ + y solves in one line
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /A 抛物线/ }).click();
+	await expect(first.getByText('对了。')).toHaveCount(0);
+	await first.getByRole('button', { name: /B 圆 x² \+ y² = 25/ }).click();
+	await expect(first.getByText('对了。')).toBeVisible();
+
+	const second = page.locator('.quiz').nth(1);
+	await second.scrollIntoViewIfNeeded();
+	await second.getByRole('button', { name: /^A 2x/ }).click();
+	// a wrong pick only marks itself — the reader is meant to try again, not to be told the answer
+	await expect(second.locator('.option.wrong')).toHaveCount(1);
+	await second.getByRole('button', { name: /^B 2x \+ 2y/ }).click();
+	await expect(second.getByText('对了。')).toBeVisible();
+
+	const last = page.locator('.quiz').nth(2);
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /A 3y² \+ 1/ }).click();
+	await last.getByRole('button', { name: /B 1 ÷ \(3y² \+ 1\)/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, three tables and the answer block stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await sides.getByRole('button', { name: 'x² + y² = 25', exact: true }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1787,8 +1962,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
 	await expect(rows.nth(4).locator('a')).toHaveText('链式法则与乘法法则');
 	await expect(rows.nth(5).locator('a')).toHaveText('欧拉数 e 有何特别？');
+	await expect(rows.nth(6).locator('a')).toHaveText('隐函数求导在做什么');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(6).locator('a')).toHaveCount(0);
+	await expect(rows.nth(7).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1813,7 +1989,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['power-rule-geometry', '求导公式的几何'],
 		['trig-derivative-geometry', '三角函数的导数'],
 		['product-and-chain-rules', '乘法法则与链式法则'],
-		['eulers-number', '费解的常数 e']
+		['eulers-number', '费解的常数 e'],
+		['implicit-differentiation', '隐函数求导']
 	];
 
 	await page.goto('/');
@@ -1884,6 +2061,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open eulers-number.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/eulers-number\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('implicit-differentiation.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open implicit-differentiation.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/implicit-differentiation\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

@@ -29,5 +29,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/eulers-number.md' satisfies TocPath,
 		label: '费解的常数 e：为什么存在一个函数的导数等于自己'
+	},
+	{
+		path: 'calculus/implicit-differentiation.md' satisfies TocPath,
+		label: '隐函数求导：不是函数的方程，怎么问它的斜率'
 	}
 ];

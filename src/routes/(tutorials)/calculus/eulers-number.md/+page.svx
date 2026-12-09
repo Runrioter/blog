@@ -224,5 +224,5 @@ a^{t} = e^{(\ln a) t} \quad \Longrightarrow \quad \frac{\mathrm{d}(a^{t})}{\math
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open eulers-number.md` 回到本文复习。
 
 - 原视频：[What's so special about Euler's number e? | Chapter 6, Essence of Calculus](https://www.3blue1brown.com/lessons/eulers-number)（3Blue1Brown，含课后 quiz）
-- 下一章：隐函数求导究竟在做什么（Implicit differentiation, what's going on here?）——尚未发布，上线后这一行会变成链接
+- 下一章：[隐函数求导：不是函数的方程，怎么问它的斜率](implicit-differentiation.md)（Implicit differentiation, what's going on here?）
 - 上一章：[乘法法则与链式法则：矩形多出的两条边，与三条数轴间传开的推](product-and-chain-rules.md) ｜ 系列首页：终端里 `cd calculus`

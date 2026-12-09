@@ -46,7 +46,11 @@
 			en: "What's so special about Euler's number e?",
 			route: 'calculus/eulers-number.md'
 		},
-		{ zh: '隐函数求导在做什么', en: "Implicit differentiation, what's going on here?" },
+		{
+			zh: '隐函数求导在做什么',
+			en: "Implicit differentiation, what's going on here?",
+			route: 'calculus/implicit-differentiation.md'
+		},
 		{
 			zh: '极限、洛必达与连续',
 			en: "Limits, L'Hôpital's rule, and epsilon delta definitions of continuity"

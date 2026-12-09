@@ -66,7 +66,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'power-rule-geometry.md',
 			'trig-derivative-geometry.md',
 			'product-and-chain-rules.md',
-			'eulers-number.md'
+			'eulers-number.md',
+			'implicit-differentiation.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -153,7 +154,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/product-and-chain-rules':
 			'Calculus ch.5: a product is a rectangle whose two sides both move; a composition passes one nudge down three number lines.',
 		'/calculus/eulers-number':
-			'Calculus ch.6: a^t pulls t out of the quotient, leaving ln a; e is the one base where that constant is 1, so (e^t)′ = e^t.'
+			'Calculus ch.6: a^t pulls t out of the quotient, leaving ln a; e is the one base where that constant is 1, so (e^t)′ = e^t.',
+		'/calculus/implicit-differentiation':
+			'Calculus ch.7: an equation is a level set — push both sides by the same step, demand the changes match, and dy/dx falls out (radians irrelevant here).'
 	},
 	internalRoutes: {
 		home: '',
@@ -237,7 +240,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'product-and-chain-rules.md': 'calculus/product-and-chain-rules.md',
 		'/calculus/product-and-chain-rules.md': 'calculus/product-and-chain-rules.md',
 		'eulers-number.md': 'calculus/eulers-number.md',
-		'/calculus/eulers-number.md': 'calculus/eulers-number.md'
+		'/calculus/eulers-number.md': 'calculus/eulers-number.md',
+		'implicit-differentiation.md': 'calculus/implicit-differentiation.md',
+		'/calculus/implicit-differentiation.md': 'calculus/implicit-differentiation.md'
 	},
 	helpExamples: [
 		'whoami',
