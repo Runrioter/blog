@@ -71,7 +71,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'limits-and-continuity.md',
 			'epsilon-delta-limits.md',
 			'lhopitals-rule.md',
-			'integration.md'
+			'integration.md',
+			'area-and-slope.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -168,7 +169,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/lhopitals-rule':
 			'Calculus ch.10: at a hole both halves leave 0 at their own rate — the shared dx cancels, so the height of the hole is a ratio of two slopes.',
 		'/calculus/integration':
-			'Calculus ch.11: pretend the velocity is constant on each slice, add the rectangles, and let dt shrink — the area is the distance, and its slope is the curve you started from.'
+			'Calculus ch.11: pretend the velocity is constant on each slice, add the rectangles, and let dt shrink — the area is the distance, and its slope is the curve you started from.',
+		'/calculus/area-and-slope':
+			'Calculus ch.12: the average of a continuous variable is area over width — and also the secant slope of its antiderivative, which is why the two ideas are one.'
 	},
 	internalRoutes: {
 		home: '',
@@ -262,7 +265,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'lhopitals-rule.md': 'calculus/lhopitals-rule.md',
 		'/calculus/lhopitals-rule.md': 'calculus/lhopitals-rule.md',
 		'integration.md': 'calculus/integration.md',
-		'/calculus/integration.md': 'calculus/integration.md'
+		'/calculus/integration.md': 'calculus/integration.md',
+		'area-and-slope.md': 'calculus/area-and-slope.md',
+		'/calculus/area-and-slope.md': 'calculus/area-and-slope.md'
 	},
 	helpExamples: [
 		'whoami',

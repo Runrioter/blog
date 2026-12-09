@@ -71,7 +71,11 @@
 			en: 'Integration and the fundamental theorem of calculus',
 			route: 'calculus/integration.md'
 		},
-		{ zh: '面积和斜率有什么关系？', en: 'What does area have to do with slope?' },
+		{
+			zh: '面积和斜率有什么关系？',
+			en: 'What does area have to do with slope?',
+			route: 'calculus/area-and-slope.md'
+		},
 		{ zh: '高阶导数', en: 'Higher order derivatives' },
 		{ zh: '泰勒级数', en: 'Taylor series' },
 		{ zh: '泰勒级数的几何视角', en: 'Taylor series (geometric view)' },

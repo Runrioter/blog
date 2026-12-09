@@ -2734,6 +2734,178 @@ test("calculus chapter 11: rectangles walk onto the area, and the area's slope i
 	).toBe(0);
 });
 
+test('calculus chapter 12: the average is area over width, and also the secant slope', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="area-and-slope.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/area-and-slope\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('面积和斜率');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+	// the sync script owns the in-document TOC: exactly one nav, never two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** both figures relabel themselves as the sample count changes, so no <text> may leave its viewBox */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.sand svg, .slopes svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: the discrete average walks onto area ÷ width
+	const sand = page.locator('figure.sand');
+	await sand.scrollIntoViewIfNeeded();
+	const lines = sand.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	await expect(lines.nth(0)).toContainText('把 0.00 到 3.14 切成 8 段');
+	// sin on [0, π]: area 2, width π, so the average is 2/π
+	await expect(lines.nth(1)).toContainText(
+		'现在离散平均 = 0.640729；而面积 ÷ 宽度 = 0.636620，差 0.004109'
+	);
+	await expect(lines.nth(2)).toContainText('还差 0.004109');
+	const readout = sand.locator('.readout');
+	await expect(readout).toContainText('面积 ÷ 宽度 = 2.000000 ÷ 3.1416');
+	await expect(readout).toContainText('= 0.636620');
+	// the table is the convergence, row by row
+	const table = sand.locator('.rows');
+	await expect(table).toContainText('1 1.0000 0.3634');
+	await expect(table).toContainText('8 0.6407 0.0041');
+	await expect(table).toContainText('128 0.6366 0.0000');
+
+	await setRange(sand, '采样点的个数', '4');
+	await expect(lines.nth(1)).toContainText('离散平均 = 0.637644');
+	await expect(lines.nth(2)).toContainText('已经贴上了');
+
+	// the symmetric cubic averages its own centre height at every sample count
+	await sand.getByRole('button', { name: '0.1x³ − 0.9x² + 1.8x + 4，0 到 6', exact: true }).click();
+	await expect(lines.nth(1)).toContainText(
+		'离散平均 = 4.000000；而面积 ÷ 宽度 = 4.000000，差 0.000000'
+	);
+	// a whole year of daylight: the sine part cancels, leaving the offset
+	await sand.getByRole('button', { name: '日照 12 + 4sin(2π(t − 80) ÷ 365)', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('离散平均 = 12.000000');
+	await expect(lines.nth(1)).not.toContainText('−0.000000');
+
+	// demo 2: the same number as a slope
+	const slopes = page.locator('figure.slopes');
+	await slopes.scrollIntoViewIfNeeded();
+	const slopeLines = slopes.locator('.statements li');
+	await expect(slopeLines).toHaveCount(4);
+	await expect(slopeLines.nth(0)).toContainText('这条曲线是原函数 F = −cos x');
+	await expect(slopeLines.nth(1)).toContainText(
+		'8 条切线的斜率平均 = 0.640729；两端连起来的割线斜率 = 0.636620，差 0.004109'
+	);
+	await expect(slopes.locator('.readout')).toContainText('两端连线：升高 2.000000 ÷ 水平 3.1416');
+	await expect(slopes.locator('.rows')).toContainText('1 1.0000 0.6366');
+
+	await slopes
+		.getByRole('button', { name: '0.1x³ − 0.9x² + 1.8x + 4，0 到 6', exact: true })
+		.click();
+	await expect(slopeLines.nth(1)).toContainText('割线斜率 = 4.000000，差 0.000000');
+	await expect(slopeLines.nth(2)).toContainText('两者相等');
+
+	// no figure may hand the SVG a NaN while the sample count and presets move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>('.sand svg *, .slopes svg *')) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of [
+		'sin x，0 到 π',
+		'−x² + 4x − 3，1 到 3',
+		'0.1x³ − 0.9x² + 1.8x + 4，0 到 6',
+		'日照 12 + 4sin(2π(t − 80) ÷ 365)'
+	]) {
+		for (const root of [sand, slopes]) {
+			await root.getByRole('button', { name: fn, exact: true }).click();
+		}
+		for (const step of ['0', '2', '7']) {
+			await setRange(sand, '采样点的个数', step);
+			await setRange(slopes, '切线的条数', step);
+		}
+		const bad = await spilledLabels();
+		expect(bad, `figure labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the source's average exercise, a full period cancelling, and a year of daylight
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /A 0\.666/ }).click();
+	await expect(first.getByText('对了。')).toBeVisible();
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	await first.getByRole('button', { name: /重来/ }).click();
+	await first.getByRole('button', { name: /B 0\.5/ }).click();
+	await expect(first.locator('.option.wrong')).toHaveCount(1);
+
+	const second = page.locator('.quiz').nth(1);
+	await second.scrollIntoViewIfNeeded();
+	await second.getByRole('button', { name: /B 0/ }).click();
+	await expect(second.getByText('对了。')).toBeVisible();
+
+	const last = page.locator('.quiz').nth(2);
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /A 12 小时/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, the tables and the answer blocks stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await sand.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -2746,7 +2918,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(11)).toContainText('12');
+	await expect(rows.nth(12)).toContainText('13');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -2757,8 +2929,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(8).locator('a')).toHaveText('（ε, δ）语言下的极限');
 	await expect(rows.nth(9).locator('a')).toHaveText('洛必达法则');
 	await expect(rows.nth(10).locator('a')).toHaveText('积分与微积分基本定理');
+	await expect(rows.nth(11).locator('a')).toHaveText('面积和斜率有什么关系？');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(11).locator('a')).toHaveCount(0);
+	await expect(rows.nth(12).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -2788,7 +2961,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['limits-and-continuity', '极限：把「越来越接近」'],
 		['epsilon-delta-limits', '（ε, δ）语言'],
 		['lhopitals-rule', '洛必达法则'],
-		['integration', '积分与基本定理']
+		['integration', '积分与基本定理'],
+		['area-and-slope', '面积和斜率']
 	];
 
 	await page.goto('/');
@@ -2909,6 +3083,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open integration.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/integration\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('area-and-slope.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open area-and-slope.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/area-and-slope\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

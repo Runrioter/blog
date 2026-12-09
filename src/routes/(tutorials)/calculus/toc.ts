@@ -49,5 +49,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/integration.md' satisfies TocPath,
 		label: '积分与基本定理：把无数个瞬间加起来，只需要看两头'
+	},
+	{
+		path: 'calculus/area-and-slope.md' satisfies TocPath,
+		label: '面积和斜率：连续变量的平均值，为什么两种算法给同一个数'
 	}
 ];
