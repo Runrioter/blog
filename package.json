@@ -28,7 +28,7 @@
 		"@mdsvex/plugin-link-check": "^0.1.1",
 		"@mdsvex/plugin-toc": "^0.2.0",
 		"@neoconfetti/svelte": "^2.2.2",
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-auto": "^9.0.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",
