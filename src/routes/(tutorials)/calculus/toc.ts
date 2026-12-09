@@ -65,5 +65,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/taylor-geometric-view.md' satisfies TocPath,
 		label: '泰勒级数的几何视角：二阶项就是矩形上面那个三角形'
+	},
+	{
+		path: 'calculus/derivatives-as-transforms.md' satisfies TocPath,
+		label: '看导数的另一种方式：它不是斜率，是「这一带被拉开了多少倍」'
 	}
 ];

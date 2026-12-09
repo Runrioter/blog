@@ -91,7 +91,11 @@
 			en: 'Taylor series (geometric view)',
 			route: 'calculus/taylor-geometric-view.md'
 		},
-		{ zh: '看导数的另一种方式', en: 'The other way to visualize derivatives' }
+		{
+			zh: '看导数的另一种方式',
+			en: 'The other way to visualize derivatives',
+			route: 'calculus/derivatives-as-transforms.md'
+		}
 	];
 </script>
 

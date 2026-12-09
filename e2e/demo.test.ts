@@ -3397,6 +3397,176 @@ test('calculus chapter 15: the quadratic term is the triangle above the rectangl
 	).toBe(0);
 });
 
+test('calculus chapter 16: a derivative is a stretch factor, and |f′| decides a fixed point', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="derivatives-as-transforms.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/derivatives-as-transforms\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('看导数的另一种方式');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml — quiz props are not markdown either
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+	// the sync script owns the in-document TOC: exactly one nav, never two
+	await expect(page.locator('.agent-docs nav.toc')).toHaveCount(1);
+
+	/** both figures relabel themselves as the input and the start move, so no <text> may leave its box */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>(
+				'.transform svg, .fixedpoint svg'
+			)) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (root: ReturnType<typeof page.locator>, label: string, value: string) =>
+		root.locator(`input[aria-label="${label}"]`).evaluate((el: HTMLInputElement, v: string) => {
+			el.value = v;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}, value);
+
+	// demo 1: the derivative as how much a little cluster is stretched
+	const stretch = page.locator('figure.transform');
+	await stretch.scrollIntoViewIfNeeded();
+	const lines = stretch.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	// x² at 1: the cluster's spacing doubles, which is what "the derivative is 2" looks like here
+	await expect(lines.nth(1)).toContainText(
+		'现在 x₀ = 1.000、δ = 0.200：输入间距 0.200，输出间距 0.4000，比值 2.0000'
+	);
+	await expect(lines.nth(2)).toContainText('导数是 2.0000，量到 2.0000');
+	const readout = stretch.locator('.readout');
+	await expect(readout).toContainText('f′(1.000) = 2.0000');
+	await expect(readout).toContainText('拉伸：输出比输入更分散');
+
+	// the negative side flips the cluster over as well as stretching it
+	await setRange(stretch, '输入的位置', '0');
+	await expect(readout).toContainText('比值 −4.0000');
+	await expect(readout).toContainText('反向拉伸');
+	// at 0 the whole cluster collapses onto one output
+	await setRange(stretch, '输入的位置', '50');
+	await expect(readout).toContainText('比值 0.0000');
+	await expect(readout).toContainText('塌成一点');
+
+	// sin at 0 barely stretches; 1 + 1÷x at φ squishes and flips, which is the next figure's key number
+	await stretch.getByRole('button', { name: 'f = sin x', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('比值 0.9933');
+	await setRange(stretch, '这一簇的宽度', '4');
+	await expect(lines.nth(1)).toContainText('比值 0.9999');
+	// back to the wider cluster: at δ = 0.02 the ratio is already closer to f′ than the article's −0.3879
+	await setRange(stretch, '这一簇的宽度', '1');
+	await stretch.getByRole('button', { name: 'f = 1 + 1 ÷ x', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('比值 −0.3879');
+
+	// demo 2: the infinite fraction, its two fixed points, and why only one of them holds
+	const fixed = page.locator('figure.fixedpoint');
+	await fixed.scrollIntoViewIfNeeded();
+	const fixedLines = fixed.locator('.statements li');
+	await expect(fixedLines).toHaveCount(4);
+	await expect(fixedLines.nth(1)).toContainText('两个不动点：φ = 1.618 和 −1/φ = −0.618');
+	await expect(fixedLines.nth(2)).toContainText('收敛到 φ：它附近的导数绝对值是 0.382 < 1');
+	const fixedReadout = fixed.locator('.readout');
+	await expect(fixedReadout).toContainText('最后落在 φ 附近');
+	// the table is the whole argument: |f′| below 1 pulls, above 1 pushes
+	const table = fixed.locator('.rows');
+	await expect(table).toContainText('φ −0.382 0.382 吸住');
+	await expect(table).toContainText('−1/φ −2.618 2.618 推开');
+
+	// a start just off the unstable point drifts away from it
+	await setRange(fixed, '迭代的起点', '7');
+	await expect(fixedReadout).toContainText('从 −0.62 出发');
+	await expect(fixedReadout).toContainText('−0.613');
+	// and one that lands on the pole says so instead of printing a 16-digit number
+	await setRange(fixed, '迭代的起点', '6');
+	await expect(fixedReadout).toContainText('第 2 步落到 0');
+	await expect(fixedReadout).not.toContainText('1125899906842625');
+
+	// no figure may hand the SVG a NaN while the sliders move
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.transform svg *, .fixedpoint svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd',
+				'points'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['f = x²', 'f = sin x', 'f = 1 + 1 ÷ x', 'f = eˣ']) {
+		await stretch.getByRole('button', { name: fn, exact: true }).click();
+		for (const at of ['0', '50', '100']) await setRange(stretch, '输入的位置', at);
+		for (const d of ['0', '2', '4']) await setRange(stretch, '这一簇的宽度', d);
+		const bad = await spilledLabels();
+		expect(bad, `transform labels at ${fn}`).toEqual([]);
+	}
+	for (const start of ['0', '4', '7', '10']) {
+		await setRange(fixed, '迭代的起点', start);
+		const bad = await spilledLabels();
+		expect(bad, `fixed-point labels at start ${start}`).toEqual([]);
+	}
+
+	// quizzes: the product rule, dy ÷ dx, and what |f′| < 1 does to a neighbourhood
+	const picks = [/D x²cos\(x\) \+ 2x sin\(x\)/, /B dy ÷ dx/, /C 被吸向 x\*/];
+	for (let i = 0; i < picks.length; i++) {
+		const quiz = page.locator('.quiz').nth(i);
+		await quiz.scrollIntoViewIfNeeded();
+		await quiz.getByRole('button', { name: picks[i] }).click();
+		await expect(quiz.getByText('对了。'), `quiz ${i}`).toBeVisible();
+	}
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	const last = page.locator('.quiz').nth(2);
+	await last.getByRole('button', { name: /重来/ }).click();
+	await last.getByRole('button', { name: /B 停在原地不动/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+
+	// mobile: both panels, the fixed-point table and the answer blocks stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await stretch.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -3410,6 +3580,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
 	await expect(rows.nth(15)).toContainText('16');
+	await expect(rows.nth(15).locator('a')).toHaveText('看导数的另一种方式');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -3424,8 +3595,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(12).locator('a')).toHaveText('高阶导数');
 	await expect(rows.nth(13).locator('a')).toHaveText('泰勒级数');
 	await expect(rows.nth(14).locator('a')).toHaveText('泰勒级数的几何视角');
-	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(15).locator('a')).toHaveCount(0);
+	// the series is complete: all sixteen rows link, so there is no planned row left to check
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -3459,7 +3629,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['area-and-slope', '面积和斜率'],
 		['higher-order-derivatives', '高阶导数'],
 		['taylor-series', '泰勒级数'],
-		['taylor-geometric-view', '泰勒级数的几何视角']
+		['taylor-geometric-view', '泰勒级数的几何视角'],
+		['derivatives-as-transforms', '看导数的另一种方式']
 	];
 
 	await page.goto('/');
@@ -3620,6 +3791,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open taylor-geometric-view.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/taylor-geometric-view\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('derivatives-as-transforms.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open derivatives-as-transforms.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/derivatives-as-transforms\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

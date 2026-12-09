@@ -75,7 +75,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'area-and-slope.md',
 			'higher-order-derivatives.md',
 			'taylor-series.md',
-			'taylor-geometric-view.md'
+			'taylor-geometric-view.md',
+			'derivatives-as-transforms.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -180,7 +181,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/taylor-series':
 			'Calculus ch.14: match the value, then the slope, then the curvature — each term buys one more derivative at a point, and that local data rebuilds the function nearby.',
 		'/calculus/taylor-geometric-view':
-			'Calculus ch.15: the second-order term is a triangle — a rectangle of height f(a), plus half base times height, which is the trapezoid under the tangent.'
+			'Calculus ch.15: the second-order term is a triangle — a rectangle of height f(a), plus half base times height, which is the trapezoid under the tangent.',
+		'/calculus/derivatives-as-transforms':
+			'Calculus ch.16 (finale): a derivative is how much a neighbourhood gets stretched — and |f′| < 1 at a fixed point is why the infinite fraction lands on φ.'
 	},
 	internalRoutes: {
 		home: '',
@@ -282,7 +285,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'taylor-series.md': 'calculus/taylor-series.md',
 		'/calculus/taylor-series.md': 'calculus/taylor-series.md',
 		'taylor-geometric-view.md': 'calculus/taylor-geometric-view.md',
-		'/calculus/taylor-geometric-view.md': 'calculus/taylor-geometric-view.md'
+		'/calculus/taylor-geometric-view.md': 'calculus/taylor-geometric-view.md',
+		'derivatives-as-transforms.md': 'calculus/derivatives-as-transforms.md',
+		'/calculus/derivatives-as-transforms.md': 'calculus/derivatives-as-transforms.md'
 	},
 	helpExamples: [
 		'whoami',
