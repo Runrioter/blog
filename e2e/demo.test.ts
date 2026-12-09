@@ -1419,6 +1419,185 @@ test('calculus chapter 4: the stride triangle on the unit circle, and a ruler ma
 	).toBe(0);
 });
 
+test('calculus chapter 5: a product is a rectangle with two moving sides, a chain is one nudge travelling', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="product-and-chain-rules.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/product-and-chain-rules\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('乘法法则与链式法则');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` means an inline formula never reached temml (props are not markdown either)
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	/** Both figures carry labels that move with x and dx, so no <text> may leave its viewBox. */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>(
+				'.productrect svg, .chainlines svg'
+			)) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push((text.textContent ?? '').trim());
+				}
+			}
+			return out;
+		});
+
+	// demo 1: the rectangle splits into two bands plus a corner — an identity, not an approximation
+	const rect = page.locator('figure.productrect').first();
+	await rect.scrollIntoViewIfNeeded();
+	const lines = rect.locator('.statements');
+	await expect(lines).toContainText(
+		'左边 g = sin x = 0.8415（导数 cos x = 0.5403）｜右边 h = x² = 1.0000（导数 2x = 2.0000）'
+	);
+	await expect(lines).toContainText(
+		'推一下 dx = 0.01：顶上那条 0.016914 ＋ 右边那条 0.005361 ＋ 那个角 0.00010775 ＝ Δ = 0.022382'
+	);
+	await expect(lines).toContainText(
+		'Δ ÷ dx = 2.2382 → 趋近值 g·h′ + h·g′ = 2.2232（也就是「x² sin x」的导数）'
+	);
+	const ledger = rect.locator('.ledger');
+	await expect(ledger).toContainText('左 d 右（高在长）· sin x × d(x²) = 0.016914');
+	await expect(ledger).toContainText('三块相加 ＝ 真实变化 Δ = 0.022382');
+	expect(await spilledLabels()).toEqual([]);
+
+	// shrinking dx buys accuracy: the corner's share of Δ collapses, the ratio walks onto the limit
+	const junkShare = async () => {
+		const text = await ledger.innerText();
+		return Number(/占 Δ 的 ([\d.]+)%/.exec(text)?.[1] ?? Number.NaN);
+	};
+	const coarse = await junkShare();
+	const steps = rect.locator('input[type="range"]').nth(1);
+	await steps.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(lines).toContainText('dx = 0.005：顶上那条 0.008436');
+	expect(await junkShare()).toBeLessThan(coarse);
+
+	// x · x² must reproduce chapter 3's cube, down to the last residue digit — same dx, same residue
+	await steps.fill('5'); // back to dx = 0.01, chapter 3's step
+	await rect.getByRole('button', { name: 'x · x²', exact: true }).click();
+	await expect(lines).toContainText('Δ ÷ dx = 12.0601 → 趋近值 g·h′ + h·g′ = 12.0000');
+
+	// sin · sin is chapter 4's exercise: the two bands are equal, and their sum is 1
+	await rect.getByRole('button', { name: 'sin x · sin x', exact: true }).click();
+	await expect(lines).toContainText('顶上那条 0.004975 ＋ 右边那条 0.004975');
+	await expect(lines).toContainText('Δ ÷ dx = 0.9999 → 趋近值 g·h′ + h·g′ = 1.0000');
+
+	// a constant side does not move, so one band and the corner are exactly zero
+	await rect.getByRole('button', { name: '2 · sin x', exact: true }).click();
+	await expect(lines).toContainText('右边那条 0.000000 ＋ 那个角 0.00000000');
+	await expect(lines).toContainText('趋近值 g·h′ + h·g′ = 1.0806');
+
+	// demo 2: one nudge, three number lines, two sensitivities that cancel dh
+	const chain = page.locator('figure.chainlines').first();
+	await chain.scrollIntoViewIfNeeded();
+	const chainLines = chain.locator('.statements');
+	await expect(chainLines).toContainText(
+		'x = 1.000 推到 1.010 ⇒ 中间那条数轴从 1.0000 动到 1.0201'
+	);
+	await expect(chainLines).toContainText('敏感度₁ = Δh ÷ dx = 2.0100 → 趋近值 2x = 2.0000');
+	await expect(chainLines).toContainText('敏感度₂ = Δf ÷ Δh = 0.5318 → 趋近值 0.5403');
+	await expect(chainLines).toContainText(
+		'整条链 Δf ÷ dx = 1.0689 ＝ 2.0100 × 0.5318 → 趋近值 1.0806'
+	);
+
+	// the ring is 「multiply the two sensitivities」; it lands on the measured bar exactly,
+	// because Δh appears once upstairs and once downstairs — cancellation, not coincidence
+	const landed = await chain.evaluate((root) => {
+		const bars = root.querySelectorAll<SVGLineElement>('line.bar');
+		const ring = root.querySelector<SVGCircleElement>('circle.ring');
+		const last = bars[bars.length - 1];
+		return { ring: Number(ring?.getAttribute('cx')), end: Number(last?.getAttribute('x2')) };
+	});
+	expect(landed.end).toBeGreaterThan(0);
+	expect(Math.abs(landed.ring - landed.end)).toBeLessThan(0.51);
+
+	// swap the order and the answer swaps with it — this is chapter 4's exercise, now explained
+	await chain.getByRole('button', { name: '(sin x)²' }).click();
+	await expect(chainLines).toContainText('敏感度₁ = Δh ÷ dx = 0.7036 → 趋近值 cos x = 0.7071');
+	await expect(chainLines).toContainText('敏感度₂ = Δf ÷ Δh = 1.4212 → 趋近值 1.4142');
+	await expect(chainLines).toContainText(
+		'整条链 Δf ÷ dx = 0.9999 ＝ 0.7036 × 1.4212 → 趋近值 1.0000'
+	);
+
+	// the sweep both figures fear least: every pair, every slider extreme
+	const rectX = rect.locator('input[type="range"]').first();
+	for (const pair of ['sin x · x²', 'x · x²', 'sin x · sin x', '2 · sin x']) {
+		await rect.getByRole('button', { name: pair, exact: true }).click();
+		for (const value of ['0.3', '1', '2.6']) {
+			await rectX.fill(value);
+			for (const step of ['0', '3', '6']) {
+				await steps.fill(step);
+				const bad = await spilledLabels();
+				expect(bad, `product labels spilled for ${pair} at x = ${value}`).toEqual([]);
+			}
+		}
+	}
+	const chainX = chain.locator('input[type="range"]').first();
+	for (const pair of ['sin(x²)', '(sin x)²']) {
+		await chain.getByRole('button', { name: pair }).click();
+		for (const value of ['-1.5', '0', '2.4']) {
+			await chainX.fill(value);
+			for (const step of ['0', '3', '6']) {
+				await chain.locator('input[type="range"]').nth(1).fill(step);
+				const bad = await spilledLabels();
+				expect(bad, `chain labels spilled for ${pair} at x = ${value}`).toEqual([]);
+			}
+		}
+	}
+
+	// sum rule quiz: the sign of cos′ is the trap
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /B 4x³ \+ sin x/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /A 4x³ − sin x/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// inside-out quiz: the middle line computes first, and hands its answer to the outer one
+	const middle = page.locator('.quiz').nth(1);
+	await middle.scrollIntoViewIfNeeded();
+	await middle.getByRole('button', { name: /A sin 2/ }).click();
+	await expect(middle.locator('.option.wrong')).toHaveCount(1);
+	await middle.getByRole('button', { name: /B sin 4/ }).click();
+	await expect(middle.getByText('对了。')).toBeVisible();
+
+	// last quiz: forgetting the shrinking band is exactly the 15 answer
+	const last = page.locator('.quiz').last();
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /B 15/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+	await last.getByRole('button', { name: /A 11/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, the ledger and the term tables stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await rect.getByRole('button', { name: 'x · x²', exact: true }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1436,8 +1615,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
+	await expect(rows.nth(4).locator('a')).toHaveText('链式法则与乘法法则');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(4).locator('a')).toHaveCount(0);
+	await expect(rows.nth(5).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1460,7 +1640,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['essence-of-calculus', '微积分的本质'],
 		['derivative-paradox', '导数的悖论'],
 		['power-rule-geometry', '求导公式的几何'],
-		['trig-derivative-geometry', '三角函数的导数']
+		['trig-derivative-geometry', '三角函数的导数'],
+		['product-and-chain-rules', '乘法法则与链式法则']
 	];
 
 	await page.goto('/');
@@ -1510,6 +1691,17 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open trig-derivative-geometry.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/trig-derivative-geometry\.md$/);
+	await expect(page.locator('.terminal-host')).toContainText('product-and-chain-rules.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('product-and-chain-rules.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open product-and-chain-rules.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/product-and-chain-rules\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

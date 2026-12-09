@@ -36,6 +36,10 @@
 	--accent-hover: #9a3412;
 	--red: #cf222e;
 	--yellow: #9a6700;
+	/* Diagram-only hues. --link intentionally aliases --accent, so a figure that has to tell two
+	   regions apart (chapter 5's two product-rule bands) would otherwise draw both in orange. */
+	--plot-blue: #1d4ed8;
+	--plot-amber: #b45309;
 	--bullet: #6e7781;
 	--code-bg: color-mix(in oklab, var(--accent) 8%, transparent);
 	--inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
@@ -76,6 +80,9 @@
 	--accent-hover: #ff6a33;
 	--red: #f85149;
 	--yellow: #d29922;
+	/* Both hues lift a step lighter on the dark paper, and stay clear of --accent's red-orange. */
+	--plot-blue: #60a5fa;
+	--plot-amber: #f59e0b;
 	--bullet: #484f58;
 	--code-bg: color-mix(in oklab, var(--accent) 10%, transparent);
 	--inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);

@@ -208,5 +208,5 @@ d(\cos \theta) = -\sin \theta \cdot d\theta
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open trig-derivative-geometry.md` 回到本文复习。
 
 - 原视频：[Trig Derivatives through geometry | Chapter 4, Essence of Calculus](https://www.3blue1brown.com/lessons/derivatives-trig-functions)（3Blue1Brown，含课后 quiz）
-- 下一章：链式法则与乘法法则（Visualizing the chain rule and product rule）——尚未发布，上线后这一行会变成链接
+- 下一章：[乘法法则与链式法则：矩形多出的两条边，与三条数轴间传开的推](product-and-chain-rules.md)（Visualizing the chain rule and product rule）
 - 上一章：[求导公式的几何：dx² 凭什么可以直接扔掉](power-rule-geometry.md) ｜ 系列首页：终端里 `cd calculus`

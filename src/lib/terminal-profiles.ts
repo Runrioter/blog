@@ -64,7 +64,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'essence-of-calculus.md',
 			'derivative-paradox.md',
 			'power-rule-geometry.md',
-			'trig-derivative-geometry.md'
+			'trig-derivative-geometry.md',
+			'product-and-chain-rules.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -147,7 +148,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/power-rule-geometry':
 			'Calculus ch.3: nudge a square and a cube — the power rule just counts slabs of x^(n-1)·dx, and 1/x is a puddle of fixed area.',
 		'/calculus/trig-derivative-geometry':
-			'Calculus ch.4: walk the unit circle — the stride triangle is similar to the one defining sin/cos, so d(sin)=cos·dθ (radians only).'
+			'Calculus ch.4: walk the unit circle — the stride triangle is similar to the one defining sin/cos, so d(sin)=cos·dθ (radians only).',
+		'/calculus/product-and-chain-rules':
+			'Calculus ch.5: a product is a rectangle whose two sides both move; a composition passes one nudge down three number lines.'
 	},
 	internalRoutes: {
 		home: '',
@@ -227,7 +230,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'power-rule-geometry.md': 'calculus/power-rule-geometry.md',
 		'/calculus/power-rule-geometry.md': 'calculus/power-rule-geometry.md',
 		'trig-derivative-geometry.md': 'calculus/trig-derivative-geometry.md',
-		'/calculus/trig-derivative-geometry.md': 'calculus/trig-derivative-geometry.md'
+		'/calculus/trig-derivative-geometry.md': 'calculus/trig-derivative-geometry.md',
+		'product-and-chain-rules.md': 'calculus/product-and-chain-rules.md',
+		'/calculus/product-and-chain-rules.md': 'calculus/product-and-chain-rules.md'
 	},
 	helpExamples: [
 		'whoami',

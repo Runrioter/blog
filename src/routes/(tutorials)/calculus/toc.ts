@@ -21,5 +21,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/trig-derivative-geometry.md' satisfies TocPath,
 		label: '三角函数的导数：单位圆上的一小步，怎么走成 cos θ'
+	},
+	{
+		path: 'calculus/product-and-chain-rules.md' satisfies TocPath,
+		label: '乘法法则与链式法则：矩形多出的两条边，与三条数轴间传开的推'
 	}
 ];

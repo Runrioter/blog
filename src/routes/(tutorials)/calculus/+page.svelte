@@ -36,7 +36,11 @@
 			en: 'Trig derivatives through geometry',
 			route: 'calculus/trig-derivative-geometry.md'
 		},
-		{ zh: '链式法则与乘法法则', en: 'Visualizing the chain rule and product rule' },
+		{
+			zh: '链式法则与乘法法则',
+			en: 'Visualizing the chain rule and product rule',
+			route: 'calculus/product-and-chain-rules.md'
+		},
 		{ zh: '欧拉数 e 有何特别？', en: "What's so special about Euler's number e?" },
 		{ zh: '隐函数求导在做什么', en: "Implicit differentiation, what's going on here?" },
 		{
