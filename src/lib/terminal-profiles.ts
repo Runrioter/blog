@@ -68,7 +68,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'product-and-chain-rules.md',
 			'eulers-number.md',
 			'implicit-differentiation.md',
-			'limits-and-continuity.md'
+			'limits-and-continuity.md',
+			'epsilon-delta-limits.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -159,7 +160,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/implicit-differentiation':
 			'Calculus ch.7: an equation is a level set — push both sides by the same step, demand the changes match, and dy/dx falls out (radians irrelevant here).',
 		'/calculus/limits-and-continuity':
-			'Calculus ch.8: draw the difference quotient as a function of h — the derivative is the height of its hole, and ε–δ is the game you must always win.'
+			'Calculus ch.8: draw the difference quotient as a function of h — the derivative is the height of its hole, and ε–δ is the game you must always win.',
+		'/calculus/epsilon-delta-limits':
+			'Calculus ch.9: how wide do the outputs spread inside |x − a| ≤ δ? If that width curve never drops to zero, there is no limit to talk about.'
 	},
 	internalRoutes: {
 		home: '',
@@ -247,7 +250,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'implicit-differentiation.md': 'calculus/implicit-differentiation.md',
 		'/calculus/implicit-differentiation.md': 'calculus/implicit-differentiation.md',
 		'limits-and-continuity.md': 'calculus/limits-and-continuity.md',
-		'/calculus/limits-and-continuity.md': 'calculus/limits-and-continuity.md'
+		'/calculus/limits-and-continuity.md': 'calculus/limits-and-continuity.md',
+		'epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md',
+		'/calculus/epsilon-delta-limits.md': 'calculus/epsilon-delta-limits.md'
 	},
 	helpExamples: [
 		'whoami',

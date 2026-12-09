@@ -37,5 +37,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/limits-and-continuity.md' satisfies TocPath,
 		label: '极限：把「越来越接近」写成一场打得赢的游戏'
+	},
+	{
+		path: 'calculus/epsilon-delta-limits.md' satisfies TocPath,
+		label: '（ε, δ）语言：把「无限接近」换成一条会下降的宽度曲线'
 	}
 ];

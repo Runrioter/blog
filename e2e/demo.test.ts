@@ -2145,6 +2145,198 @@ test('calculus chapter 8: the derivative is the height of a hole, ε–δ is a g
 	).toBe(0);
 });
 
+test('calculus chapter 9: a limit is a width curve that falls to zero, and edges are asymmetric', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="epsilon-delta-limits.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/epsilon-delta-limits\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('（ε, δ）语言');
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml (props are not markdown either)
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	/** Both figures relabel themselves as the window and the tolerance move, so no <text> may leave
+	 *  its viewBox — the guard that already caught figure 6's clipped CJK title. */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.rangeplot svg, .squeeze svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push(text.textContent ?? '');
+				}
+			}
+			return out;
+		});
+
+	const setRange = (label: string, value: string, root?: ReturnType<typeof page.locator>) =>
+		(root ?? page)
+			.locator(`input[aria-label="${label}"]`)
+			.evaluate((el: HTMLInputElement, v: string) => {
+				el.value = v;
+				el.dispatchEvent(new Event('input', { bubbles: true }));
+			}, value);
+
+	// demo 1: how wide the outputs spread is one number, and it can be plotted against δ
+	const widths = page.locator('figure.rangeplot');
+	await widths.scrollIntoViewIfNeeded();
+	const lines = widths.locator('.statements li');
+	await expect(lines).toHaveCount(4);
+	// W = 12δ exactly for the hole quotient: half the window, half the spread
+	await expect(lines.nth(1)).toContainText('δ = 0.0500 时 W = 0.600000');
+	const readout = widths.locator('.readout');
+	await expect(readout).toContainText('输出横跨 11.702500 … 12.302500');
+	await expect(readout).toContainText('宽度变成原来的 2.000×');
+	// the veto needs no guessed limit, and inverts to exactly ε ÷ 6 here (W ≤ 2ε ⇒ 12δ ≤ 2ε)
+	await expect(lines.nth(2)).toContainText('对方要 2ε = 0.4000：把窗口收到 δ ≈ 0.033333');
+	await expect(lines.nth(3)).toContainText('这条判据里没有出现 L');
+
+	// the jump: halving the window changes nothing, so no band can ever hold it
+	await widths.getByRole('button', { name: '1.5 + 0.5·(x ÷ |x|)', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('W(δ) ≡ 1');
+	await expect(readout).toContainText('宽度变成原来的 1.000×');
+	await setRange('对方要求的容差 epsilon', '4', widths);
+	await expect(lines.nth(2)).toContainText('在任何窗口里都不肯低于它');
+
+	// 1 ÷ x + x spreads the other way: a narrower window is a wider spread
+	await widths.getByRole('button', { name: '1 ÷ x + x', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('光端点就张开 2 ÷ δ + 2δ');
+	await setRange('窗口的一半 delta', '4', widths);
+	await expect(readout).toContainText('宽度变成原来的 0.500×');
+
+	// the second fillable hole, from the source's own exercise: limit one third
+	await widths.getByRole('button', { name: '(x − 1) ÷ (x³ − 1)', exact: true }).click();
+	await expect(lines.nth(1)).toContainText('W(δ) ≈ (2 ÷ 3)δ');
+	await setRange('窗口的一半 delta', '4', widths);
+	await expect(readout).toContainText('宽度变成原来的 2.000×');
+
+	for (const fn of ['((2+x)³ − 8) ÷ x', '1.5 + 0.5·(x ÷ |x|)', '1 ÷ x + x', '(x − 1) ÷ (x³ − 1)']) {
+		await widths.getByRole('button', { name: fn, exact: true }).click();
+		for (const d of ['0', '4', '9']) await setRange('窗口的一半 delta', d, widths);
+		for (const e of ['0', '3', '6']) await setRange('对方要求的容差 epsilon', e, widths);
+		const bad = await spilledLabels();
+		expect(bad, `width-curve labels at ${fn}`).toEqual([]);
+	}
+
+	// demo 2: the textbook rectangle, honest about a symmetric window giving an asymmetric interval
+	const rect = page.locator('figure.squeeze');
+	await rect.scrollIntoViewIfNeeded();
+	const rows = rect.locator('.statements li');
+	await expect(rows).toHaveCount(4);
+	await expect(rows.nth(0)).toContainText('|x − 0| ≤ 0.0200，其中 0 本身不算');
+	await expect(rows.nth(1)).toContainText('11.880400 … 12.120400，宽 W = 0.240000');
+	// the two edges are 6δ + δ² and 6δ − δ² apart from the mid-line: never equal
+	await expect(rows.nth(2)).toContainText('+0.120400 与 −0.119600：较远那条还在带子外');
+	// and the widest band-winning window is exactly chapter 8's closed form √(9+ε) − 3 at ε = 0.1
+	await expect(rect.locator('.readout')).toContainText('最宽能赢的是 δ ≈ 0.016621');
+	const labels = await rect
+		.locator('svg text')
+		.evaluateAll((els) => els.map((el) => el.textContent));
+	expect(labels).toContain('上沿离中线 +0.120400');
+	expect(labels).toContain('下沿离中线 −0.119600');
+
+	// filling the hole changes nothing: that is what 0 < |x − a| buys
+	const windowLine = await rows.nth(1).innerText();
+	await rect.getByRole('button', { name: /定义 f\(0\) = 500/ }).click();
+	await expect(rows.nth(1)).toHaveText(windowLine);
+	await expect(rect.locator('.hint').last()).toContainText('它从不看那一点');
+	await rect.getByRole('button', { name: /重新拿掉/ }).click();
+
+	// the other hole leans the opposite way (the curve descends, so the left edge is the high one)
+	await rect.getByRole('button', { name: '(x − 1) ÷ (x³ − 1)', exact: true }).click();
+	await setRange('窗口的一半 delta', '4', rect);
+	await expect(rows.nth(2)).toContainText('+0.006756 与 −0.006579：都进了 ±0.1000 的带子');
+
+	// the jump keeps its width whatever the window is
+	await rect.getByRole('button', { name: '1.5 + 0.5·(x ÷ |x|)', exact: true }).click();
+	for (const d of ['0', '4', '8']) {
+		await setRange('窗口的一半 delta', d, rect);
+		await expect(rows.nth(1)).toContainText('宽 W = 1.000000');
+	}
+
+	// no figure may hand the SVG a NaN while sliders slide past comfortable settings
+	const broken = await page.evaluate(() => {
+		let bad = 0;
+		for (const el of document.querySelectorAll<SVGGraphicsElement>(
+			'.rangeplot svg *, .squeeze svg *'
+		)) {
+			for (const name of [
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'width',
+				'height',
+				'cx',
+				'cy',
+				'r',
+				'd'
+			]) {
+				if ((el.getAttribute(name) ?? '').includes('NaN')) bad++;
+			}
+		}
+		return bad;
+	});
+	expect(broken).toBe(0);
+
+	for (const fn of ['((2+x)³ − 8) ÷ x', '1.5 + 0.5·(x ÷ |x|)', '(x − 1) ÷ (x³ − 1)']) {
+		await rect.getByRole('button', { name: fn, exact: true }).click();
+		for (const d of ['0', '4', '8']) await setRange('窗口的一半 delta', d, rect);
+		for (const e of ['0', '3', '6']) await setRange('带子的半径 epsilon', e, rect);
+		await rect.getByRole('button', { name: /定义|拿掉/ }).click();
+		const bad = await spilledLabels();
+		expect(bad, `squeeze-window labels at ${fn}`).toEqual([]);
+	}
+
+	// quizzes: the veto needs no L; δ is the boundary not ε ÷ 6; and the order of quantifiers is the point
+	const first = page.locator('.quiz').first();
+	await first.scrollIntoViewIfNeeded();
+	await first.getByRole('button', { name: /A 那个极限不是我以为的数/ }).click();
+	// a wrong pick only marks itself — the reader retries instead of being told the answer
+	await expect(first.locator('.option.wrong')).toHaveCount(1);
+	await first.getByRole('button', { name: /B 极限不存在/ }).click();
+	await expect(first.getByText('对了。')).toBeVisible();
+
+	const second = page.locator('.quiz').nth(1);
+	await second.scrollIntoViewIfNeeded();
+	await second.getByRole('button', { name: /^B 0\.01/ }).click();
+	await second.getByRole('button', { name: /C 比 0\.001 再小一丝/ }).click();
+	await expect(second.getByText('对了。')).toBeVisible();
+
+	const last = page.locator('.quiz').nth(2);
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /C 先取一个很小的 δ/ }).click();
+	await last.getByRole('button', { name: /B 对方先出多小都行/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, the table and the answer block stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await widths.scrollIntoViewIfNeeded();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -2157,7 +2349,7 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows).toHaveCount(16);
 	await expect(rows.nth(0)).toContainText('01');
 	await expect(rows.nth(0).locator('a')).toHaveText('微积分的本质：圆的面积');
-	await expect(rows.nth(8)).toContainText('09');
+	await expect(rows.nth(9)).toContainText('10');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
@@ -2165,8 +2357,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(5).locator('a')).toHaveText('欧拉数 e 有何特别？');
 	await expect(rows.nth(6).locator('a')).toHaveText('隐函数求导在做什么');
 	await expect(rows.nth(7).locator('a')).toHaveText('极限、洛必达与连续');
+	await expect(rows.nth(8).locator('a')).toHaveText('（ε, δ）语言下的极限');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(8).locator('a')).toHaveCount(0);
+	await expect(rows.nth(9).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -2193,7 +2386,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['product-and-chain-rules', '乘法法则与链式法则'],
 		['eulers-number', '费解的常数 e'],
 		['implicit-differentiation', '隐函数求导'],
-		['limits-and-continuity', '极限：把「越来越接近」']
+		['limits-and-continuity', '极限：把「越来越接近」'],
+		['epsilon-delta-limits', '（ε, δ）语言']
 	];
 
 	await page.goto('/');
@@ -2284,6 +2478,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open limits-and-continuity.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/limits-and-continuity\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('epsilon-delta-limits.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open epsilon-delta-limits.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/epsilon-delta-limits\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {
