@@ -281,5 +281,5 @@ e^{y}\,dy=dx\quad\Longrightarrow\quad \frac{dy}{dx}=\frac{1}{e^{y}}=\frac{1}{x}
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open implicit-differentiation.md` 回到本文复习。
 
 - 原视频：[Implicit differentiation, what's going on here? | Chapter 7, Essence of Calculus](https://www.3blue1brown.com/lessons/implicit-differentiation)（3Blue1Brown，含课后 quiz）
-- 下一章：可视化的极限（Limits, L’Hôpital’s rule, and epsilon delta definitions of limits）——尚未发布，上线后这一行会变成链接
+- 下一章：[极限：把「越来越接近」写成一场打得赢的游戏](limits-and-continuity.md)（Limits, L'Hôpital's rule, and epsilon delta definitions）
 - 上一章：[费解的常数 e：为什么存在一个函数的导数等于自己](eulers-number.md) ｜ 系列首页：终端里 `cd calculus`

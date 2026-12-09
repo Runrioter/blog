@@ -33,5 +33,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/implicit-differentiation.md' satisfies TocPath,
 		label: '隐函数求导：不是函数的方程，怎么问它的斜率'
+	},
+	{
+		path: 'calculus/limits-and-continuity.md' satisfies TocPath,
+		label: '极限：把「越来越接近」写成一场打得赢的游戏'
 	}
 ];

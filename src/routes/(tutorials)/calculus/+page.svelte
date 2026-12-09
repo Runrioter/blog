@@ -53,7 +53,8 @@
 		},
 		{
 			zh: '极限、洛必达与连续',
-			en: "Limits, L'Hôpital's rule, and epsilon delta definitions of continuity"
+			en: "Limits, L'Hôpital's rule, and epsilon delta definitions of limits",
+			route: 'calculus/limits-and-continuity.md'
 		},
 		{ zh: '（ε, δ）语言下的极限', en: '(ε, δ) "epsilon delta" definitions of limits' },
 		{ zh: '洛必达法则', en: "L'Hôpital's rule" },

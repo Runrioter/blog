@@ -67,7 +67,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'trig-derivative-geometry.md',
 			'product-and-chain-rules.md',
 			'eulers-number.md',
-			'implicit-differentiation.md'
+			'implicit-differentiation.md',
+			'limits-and-continuity.md'
 		],
 		'/about': ['profile.txt', 'focus.txt', 'writing-style.txt', 'links.txt']
 	},
@@ -156,7 +157,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/calculus/eulers-number':
 			'Calculus ch.6: a^t pulls t out of the quotient, leaving ln a; e is the one base where that constant is 1, so (e^t)′ = e^t.',
 		'/calculus/implicit-differentiation':
-			'Calculus ch.7: an equation is a level set — push both sides by the same step, demand the changes match, and dy/dx falls out (radians irrelevant here).'
+			'Calculus ch.7: an equation is a level set — push both sides by the same step, demand the changes match, and dy/dx falls out (radians irrelevant here).',
+		'/calculus/limits-and-continuity':
+			'Calculus ch.8: draw the difference quotient as a function of h — the derivative is the height of its hole, and ε–δ is the game you must always win.'
 	},
 	internalRoutes: {
 		home: '',
@@ -242,7 +245,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'eulers-number.md': 'calculus/eulers-number.md',
 		'/calculus/eulers-number.md': 'calculus/eulers-number.md',
 		'implicit-differentiation.md': 'calculus/implicit-differentiation.md',
-		'/calculus/implicit-differentiation.md': 'calculus/implicit-differentiation.md'
+		'/calculus/implicit-differentiation.md': 'calculus/implicit-differentiation.md',
+		'limits-and-continuity.md': 'calculus/limits-and-continuity.md',
+		'/calculus/limits-and-continuity.md': 'calculus/limits-and-continuity.md'
 	},
 	helpExamples: [
 		'whoami',
