@@ -25,5 +25,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/product-and-chain-rules.md' satisfies TocPath,
 		label: '乘法法则与链式法则：矩形多出的两条边，与三条数轴间传开的推'
+	},
+	{
+		path: 'calculus/eulers-number.md' satisfies TocPath,
+		label: '费解的常数 e：为什么存在一个函数的导数等于自己'
 	}
 ];

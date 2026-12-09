@@ -245,5 +245,5 @@ $`f(x) = \sin(x^{2})`$ 不该看成一条曲线，而是**三条数轴**：第�
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open product-and-chain-rules.md` 回到本文复习。
 
 - 原视频：[Visualizing the chain rule and product rule | Chapter 5, Essence of Calculus](https://www.3blue1brown.com/lessons/chain-rule-and-product-rule)（3Blue1Brown，含课后 quiz）
-- 下一章：费解的常数 e——为什么要求导数等于自己的函数？（What's so special about Euler's number e?）——尚未发布，上线后这一行会变成链接
+- 下一章：[费解的常数 e：为什么存在一个函数的导数等于自己](eulers-number.md)（What's so special about Euler's number e?）
 - 上一章：[三角函数的导数：单位圆上的一小步，怎么走成 cos θ](trig-derivative-geometry.md) ｜ 系列首页：终端里 `cd calculus`

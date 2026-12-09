@@ -1598,6 +1598,176 @@ test('calculus chapter 5: a product is a rectangle with two moving sides, a chai
 	).toBe(0);
 });
 
+test('calculus chapter 6: the constant does not care where you look, and one base makes it 1', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="eulers-number.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/eulers-number\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('费解的常数 e');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` or backtick means a formula never reached temml (props are not markdown either)
+	const docs = await page.locator('.agent-docs').innerText();
+	expect(docs).not.toContain('$');
+	expect(docs).not.toContain('`');
+
+	/** Both figures relabel themselves as the base, moment and step move, so no <text> may leave
+	 *  its viewBox — this caught a title clipped by the CJK ascent and a label under the ln curve. */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>('.expnudge svg, .findeuler svg')) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push((text.textContent ?? '').trim());
+				}
+			}
+			return out;
+		});
+
+	// demo 1: the nudge factors into 当前高度 × a constant that has no t left in it
+	const nudge = page.locator('figure.expnudge').first();
+	await nudge.scrollIntoViewIfNeeded();
+	const lines = nudge.locator('.statements');
+	await expect(lines).toContainText(
+		'a = 2.0000，t = 1.000，dt = 0.01 ⇒ 高度 a^t = 2.000000，推一下 Δ = 0.013911'
+	);
+	await expect(lines).toContainText(
+		'Δ = 高度 × (a^dt − 1) = 2.000000 × 0.00695555 = 0.013911 —— 恒等式'
+	);
+	await expect(lines).toContainText('Δ ÷ dt = 1.3911（量到的斜率）→ 趋近值 a^t · ln a = 1.3863');
+	await expect(lines).toContainText(
+		'括号里那一坨 (a^dt − 1) ÷ dt = 0.695555 → 极限 ln a = 0.693147'
+	);
+
+	// five moments, one number: the bars are equal because t pulled all the way out
+	const spread = await nudge.evaluate((root) => {
+		const bars = [...root.querySelectorAll<SVGRectElement>('rect.bar')];
+		const hs = bars.map((r) => r.getBBox().height);
+		return { n: hs.length, max: Math.max(...hs) - Math.min(...hs) };
+	});
+	expect(spread.n).toBe(5);
+	expect(spread.max).toBeLessThan(0.01);
+
+	// a finer nudge walks the measured constant down onto ln 2
+	const steps = nudge.locator('input[type="range"]').nth(1);
+	await steps.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(lines).toContainText('(a^dt − 1) ÷ dt = 0.694350 → 极限 ln a = 0.693147');
+
+	// base e is the one whose constant is 1, and the demo says so — at the opening step size again
+	await steps.fill('5'); // back to dt = 0.01, the step the article quotes
+	await nudge.getByRole('button', { name: 'e^t', exact: true }).click();
+	await expect(lines).toContainText('(a^dt − 1) ÷ dt = 1.005017 → 极限 ln a = 1.000000');
+	await expect(lines).toContainText('这正是 e 的定义：常数是 1');
+
+	// base 8 is the log-arithmetic showcase: three times ln 2, blurred only by first-order error
+	await nudge.getByRole('button', { name: '8^t', exact: true }).click();
+	await expect(lines).toContainText('→ 极限 ln a = 2.079442');
+
+	// demo 2: scan the base until its constant is exactly 1
+	const find = page.locator('figure.findeuler').first();
+	await find.scrollIntoViewIfNeeded();
+	const hunt = find.locator('.statements');
+	await expect(hunt).toContainText(
+		'底数 a = 3.0000：量到的常数 (a^dt − 1) ÷ dt = 1.104669（dt = 0.01）→ 极限 ln a = 1.098612'
+	);
+	await expect(hunt).toContainText('此刻 |ln a − 1| = 0.098612');
+	await expect(hunt).toContainText('一直拖到常数为 1：那个位置就是 e');
+	await expect(hunt).toContainText('换底只是水平缩放：a^t = e^(1.098612·t) ⇒ (a^t)′ = ln a · a^t');
+	await expect(hunt).toContainText('长到 2 要 ln 2 ÷ ln a = 0.630930');
+
+	// rewriting base 3 as e^(ln 3 · t) is not an approximation: the two curves are the same points,
+	// so their path data agrees exactly once coordinates are rounded to hundredths
+	const paths = await find.evaluate((root) => {
+		const svg = root.querySelectorAll<SVGSVGElement>('svg')[0];
+		const d = (sel: string) => svg.querySelector(sel)?.getAttribute('d') ?? '';
+		return { solid: d('path.curve'), twin: d('path.twin') };
+	});
+	expect(paths.solid.length).toBeGreaterThan(100);
+	expect(paths.solid).toBe(paths.twin);
+
+	// parked on e: the gap closes, and the figure says so in the good tone
+	await find.getByRole('button', { name: 'e^t', exact: true }).click();
+	await expect(hunt).toContainText('此刻 |ln a − 1| = 0.000000');
+	await expect(hunt).toContainText('你正站在 e = 2.718281828… 上');
+
+	// base 2 needs exactly one unit of time to double — the definition, read back off the figure
+	await find.getByRole('button', { name: '2^t', exact: true }).click();
+	await expect(hunt).toContainText('长到 2 要 ln 2 ÷ ln a = 1.000000');
+
+	// the sweep both figures must survive: every base, every moment, every step size
+	const moments = nudge.locator('input[type="range"]').first();
+	for (const name of ['2^t', '3^t', 'e^t', '8^t', '10^t']) {
+		await nudge.getByRole('button', { name, exact: true }).click();
+		for (const value of ['-2', '-0.5', '1.5', '3']) {
+			await moments.fill(value);
+			for (const step of ['0', '3', '6']) {
+				await steps.fill(step);
+				const bad = await spilledLabels();
+				expect(bad, `nudge labels spilled for ${name} at t = ${value}`).toEqual([]);
+			}
+		}
+	}
+	const baseSlider = find.locator('input[type="range"]').first();
+	const findSteps = find.locator('input[type="range"]').nth(1);
+	for (const value of ['1.05', '1.2', '2', '2.718281828', '4', '7', '10.5']) {
+		await baseSlider.fill(value);
+		for (const step of ['0', '3', '6']) {
+			await findSteps.fill(step);
+			const bad = await spilledLabels();
+			expect(bad, `hunt labels spilled at base ${value}`).toEqual([]);
+		}
+	}
+
+	// the direction quiz: a whole day's average is not the derivative
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /C 正好等于高度/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /A 斜率小于高度/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// exponential vs power: the two rules people mix up (chapter 3 versus this chapter)
+	const middle = page.locator('.quiz').nth(1);
+	await middle.scrollIntoViewIfNeeded();
+	await middle.getByRole('button', { name: /A t · 3/ }).click();
+	await expect(middle.locator('.option.wrong')).toHaveCount(1);
+	await middle.getByRole('button', { name: /B .{0,3}ln 3/ }).click();
+	await expect(middle.getByText('对了。')).toBeVisible();
+
+	// the log-arithmetic quiz: cubing the base triples its constant
+	const last = page.locator('.quiz').last();
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /D 正好等于 3/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+	await last.getByRole('button', { name: /C 2\.0794/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both panels, the two tables and the answer block stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await find.getByRole('button', { name: '10^t', exact: true }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1616,8 +1786,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
 	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
 	await expect(rows.nth(4).locator('a')).toHaveText('链式法则与乘法法则');
+	await expect(rows.nth(5).locator('a')).toHaveText('欧拉数 e 有何特别？');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(5).locator('a')).toHaveCount(0);
+	await expect(rows.nth(6).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1641,7 +1812,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 		['derivative-paradox', '导数的悖论'],
 		['power-rule-geometry', '求导公式的几何'],
 		['trig-derivative-geometry', '三角函数的导数'],
-		['product-and-chain-rules', '乘法法则与链式法则']
+		['product-and-chain-rules', '乘法法则与链式法则'],
+		['eulers-number', '费解的常数 e']
 	];
 
 	await page.goto('/');
@@ -1702,6 +1874,16 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open product-and-chain-rules.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/product-and-chain-rules\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('ls calculus/');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.terminal-host')).toContainText('eulers-number.md');
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open eulers-number.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/eulers-number\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {

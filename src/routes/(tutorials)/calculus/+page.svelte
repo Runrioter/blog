@@ -41,7 +41,11 @@
 			en: 'Visualizing the chain rule and product rule',
 			route: 'calculus/product-and-chain-rules.md'
 		},
-		{ zh: '欧拉数 e 有何特别？', en: "What's so special about Euler's number e?" },
+		{
+			zh: '欧拉数 e 有何特别？',
+			en: "What's so special about Euler's number e?",
+			route: 'calculus/eulers-number.md'
+		},
 		{ zh: '隐函数求导在做什么', en: "Implicit differentiation, what's going on here?" },
 		{
 			zh: '极限、洛必达与连续',
