@@ -101,6 +101,16 @@
 		content: none;
 	}
 
+	/* Blockquotes: the typography plugin wraps the first paragraph in
+	 * open-quote and the last in close-quote, which puts a lone ASCII `"`
+	 * outside the CJK 「」 the prose already uses. The quote block is already
+	 * marked by the rule and the indent, so both pseudo-elements are cleared
+	 * here for the same reason the code ticks are. */
+	.doc-prose :global(blockquote p:first-of-type::before),
+	.doc-prose :global(blockquote p:last-of-type::after) {
+		content: none;
+	}
+
 	/* In-document table of contents (@mdsvex/plugin-toc, rendered into the
 	 * article body by the `::toc` directive). Wrapped in :global because the
 	 * nav tree is generated page markup, not a component of this library. */
