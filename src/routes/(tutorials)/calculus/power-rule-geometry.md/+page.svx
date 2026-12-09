@@ -249,5 +249,5 @@ $`\frac{1}{x}`$ 问的是"什么数乘上 $`x`$ 等于 $`1`$"。所以它有天�
 整章的路线图在系列首页，终端里 `cd calculus` 能看到当前文件；也可以直接 `open power-rule-geometry.md` 回到本文复习。
 
 - 原视频：[Derivative formulas through geometry | Chapter 3, Essence of Calculus](https://www.3blue1brown.com/lessons/derivatives-power-rule)（3Blue1Brown，含课后 quiz）
-- 下一章：三角函数的导数（Trig derivatives through geometry）——尚未发布，上线后这一行会变成链接
+- 下一章：[三角函数的导数：单位圆上的一小步，怎么走成 cos θ](trig-derivative-geometry.md)（Trig derivatives through geometry）
 - 上一章：[导数的悖论：一个瞬间里哪来的变化率](derivative-paradox.md) ｜ 系列首页：终端里 `cd calculus`

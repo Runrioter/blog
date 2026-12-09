@@ -31,7 +31,11 @@
 			en: 'Derivative formulas through geometry',
 			route: 'calculus/power-rule-geometry.md'
 		},
-		{ zh: '三角函数的导数（图解）', en: 'Trig derivatives through geometry' },
+		{
+			zh: '三角函数的导数（图解）',
+			en: 'Trig derivatives through geometry',
+			route: 'calculus/trig-derivative-geometry.md'
+		},
 		{ zh: '链式法则与乘法法则', en: 'Visualizing the chain rule and product rule' },
 		{ zh: '欧拉数 e 有何特别？', en: "What's so special about Euler's number e?" },
 		{ zh: '隐函数求导在做什么', en: "Implicit differentiation, what's going on here?" },

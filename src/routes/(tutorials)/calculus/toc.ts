@@ -17,5 +17,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'calculus/power-rule-geometry.md' satisfies TocPath,
 		label: '求导公式的几何：dx² 凭什么可以直接扔掉'
+	},
+	{
+		path: 'calculus/trig-derivative-geometry.md' satisfies TocPath,
+		label: '三角函数的导数：单位圆上的一小步，怎么走成 cos θ'
 	}
 ];

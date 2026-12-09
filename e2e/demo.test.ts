@@ -1282,6 +1282,143 @@ test('calculus chapter 3: the power rule counts slabs, and 1/x trades equal area
 	).toBe(0);
 });
 
+test('calculus chapter 4: the stride triangle on the unit circle, and a ruler made of degrees', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: '微积分', exact: true }).click();
+	const chapter = page.locator('.desc + ul a[href$="trig-derivative-geometry.md"]');
+	await expect(chapter).toHaveCount(1);
+	await chapter.click();
+	await expect(page).toHaveURL(/\/calculus\/trig-derivative-geometry\.md$/);
+
+	await expect(page.locator('article h1')).toHaveCount(1);
+	await expect(page.locator('article h1')).toContainText('三角函数的导数');
+	await expect(page.locator('math').first()).toBeVisible();
+	expect(await page.locator('merror').count()).toBe(0);
+	// a stray `$` means an inline formula never reached temml
+	expect(await page.locator('.agent-docs').innerText()).not.toContain('$');
+
+	/** Every <text> must stay inside its own viewBox — the labels of this figure move with θ, so
+	 *  one angle that pushes a tag off-canvas is a real bug (it happened at 2π/3). */
+	const spilledLabels = () =>
+		page.evaluate(() => {
+			const out: string[] = [];
+			for (const svg of document.querySelectorAll<SVGSVGElement>(
+				'.sinenudge svg, .waveslopes svg'
+			)) {
+				const box = svg.viewBox.baseVal;
+				for (const text of svg.querySelectorAll('text')) {
+					const b = text.getBBox();
+					if (
+						b.x < box.x ||
+						b.y < box.y ||
+						b.x + b.width > box.x + box.width ||
+						b.y + b.height > box.y + box.height
+					)
+						out.push((text.textContent ?? '').trim());
+				}
+			}
+			return out;
+		});
+
+	// demo 1: walk the circle, and read cos off a pair of similar triangles
+	const circle = page.locator('figure.sinenudge').first();
+	await circle.scrollIntoViewIfNeeded();
+	const lines = circle.locator('.statements');
+	await expect(lines).toContainText('θ = π/6 = 0.5236 rad ⇒ sin θ = 0.5000，cos θ = 0.8660');
+	await expect(lines).toContainText('沿圆周走 dθ = 0.01 ⇒ 高度变化 d(sin θ) = 0.008635');
+	await expect(lines).toContainText('d(sin θ) ÷ dθ = 0.8635 → 趋近值 cos θ = 0.8660');
+	expect(await spilledLabels()).toEqual([]);
+
+	// a finer stride walks the measured ratio onto cos θ
+	const steps = circle.locator('input[type="range"]').nth(1);
+	await steps.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(lines).toContainText('dθ = 0.005 ⇒ 高度变化 d(sin θ) = 0.004324');
+	await expect(lines).toContainText('d(sin θ) ÷ dθ = 0.8648 → 趋近值 cos θ = 0.8660');
+
+	// past π/2 the height falls — the same ratio, now negative, no sign case-work
+	await circle.getByRole('button', { name: '2π/3', exact: true }).click();
+	await expect(lines).toContainText('sin θ = 0.8660，cos θ = −0.5000');
+	await expect(lines).toContainText('沿圆周走 dθ = 0.005 ⇒ 高度变化 d(sin θ) = −0.002511');
+	await expect(lines).toContainText('d(sin θ) ÷ dθ = −0.5022 → 趋近值 cos θ = −0.5000');
+	await expect(lines).toContainText('此刻 cos θ < 0');
+
+	// the whole circle, sampled: no label may leave its panel
+	const angle = circle.locator('input[type="range"]').first();
+	for (const value of ['0', '0.79', '1.57', '2.36', '3.14', '3.93', '4.71', '5.5', '6.28']) {
+		await angle.fill(value);
+		const bad = await spilledLabels();
+		expect(bad, `labels spilled at θ = ${value}`).toEqual([]);
+	}
+
+	// demo 2: measure a slope everywhere and see what shape comes out
+	const waves = page.locator('figure.waveslopes').first();
+	await waves.scrollIntoViewIfNeeded();
+	const waveLines = waves.locator('.statements');
+	await expect(waveLines).toContainText('量到的斜率');
+	await expect(waveLines).toContainText('0.8635');
+	await expect(waveLines).toContainText('cos θ = 0.8660，−sin θ = −0.5000，sin θ = 0.5000');
+
+	// the cosine overlay and the hand-measured curve are the same ink at this step size
+	const near = await waves.evaluate((root) => {
+		const svg = root.querySelector('svg')!;
+		const y = (sel: string) => {
+			const b = (svg.querySelector(sel) as SVGGraphicsElement).getBBox();
+			return [b.y, b.y + b.height];
+		};
+		return { slope: y('path.slope'), ghost: y('path.ghost') };
+	});
+	expect(Math.abs(near.slope[0] - near.ghost[0])).toBeLessThan(3);
+	expect(Math.abs(near.slope[1] - near.ghost[1])).toBeLessThan(3);
+
+	await waves.getByRole('button', { name: '只看测量值' }).click();
+	expect(await waves.locator('path.ghost').count()).toBe(0);
+	await waves.getByRole('button', { name: '对照 −sin θ' }).click();
+	expect(await waves.locator('path.ghost').count()).toBe(1);
+
+	// at the trough of the descent the tangent is as steep downward as it gets
+	await waves.getByRole('button', { name: 'π', exact: true }).click();
+	await expect(waveLines).toContainText('−1.0000');
+
+	// degrees: same shape, one number shorter everywhere — the stride is no longer dθ of arc
+	await waves.getByRole('button', { name: 'π/6' }).click();
+	await waves.getByRole('button', { name: '按度量' }).click();
+	await expect(waveLines).toContainText('θ = 30°');
+	await expect(waveLines).toContainText('0.0151');
+	await expect(waveLines).toContainText('(π/180)·cos θ');
+	await expect(waveLines).toContainText('矮了 1 ÷ (π/180) = 57.29578 倍');
+	expect(await spilledLabels()).toEqual([]);
+	await waves.getByRole('button', { name: '按弧度量' }).click();
+
+	// the identity quiz (mirrors the Check widget on the original lesson)
+	const quiz = page.locator('.quiz').first();
+	await quiz.scrollIntoViewIfNeeded();
+	await quiz.getByRole('button', { name: /A 圆心角/ }).click();
+	await expect(quiz.locator('.option.wrong')).toHaveCount(1);
+	await quiz.getByRole('button', { name: /B 沿半径/ }).click();
+	await expect(quiz.getByText('对了。')).toBeVisible();
+
+	// the footnote quiz, whose whole point is the ruler
+	const last = page.locator('.quiz').last();
+	await last.scrollIntoViewIfNeeded();
+	await last.getByRole('button', { name: /A cos θ/ }).click();
+	await expect(last.locator('.option.wrong')).toHaveCount(1);
+	await last.getByRole('button', { name: /B .{0,2}π\/180/ }).click();
+	await expect(last.getByText('对了。')).toBeVisible();
+
+	// mobile: both figures, the ruler table and the term table stay inside 390px
+	await page.setViewportSize({ width: 390, height: 844 });
+	await circle.getByRole('button', { name: 'π/4' }).click();
+	expect(
+		await page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		})
+	).toBe(0);
+});
+
 test('calculus roadmap carries the source chapter numbers and links only what shipped', async ({
 	page
 }) => {
@@ -1298,8 +1435,9 @@ test('calculus roadmap carries the source chapter numbers and links only what sh
 	await expect(rows.nth(7).locator('.zh')).toHaveText('极限、洛必达与连续');
 	await expect(rows.nth(1).locator('a')).toHaveText('导数的悖论：一个瞬间里哪来的变化率');
 	await expect(rows.nth(2).locator('a')).toHaveText('用几何推出求导公式');
+	await expect(rows.nth(3).locator('a')).toHaveText('三角函数的导数（图解）');
 	// planned chapters stay plain text — a future path cannot go through resolve() yet
-	await expect(rows.nth(3).locator('a')).toHaveCount(0);
+	await expect(rows.nth(4).locator('a')).toHaveCount(0);
 
 	// the roadmap's links are exactly the published chapters, in TOC order
 	const tocHrefs = await page
@@ -1321,7 +1459,8 @@ test('the calculus chapters form a walkable chain via the footer 下一章 link'
 	const chain: [string, string][] = [
 		['essence-of-calculus', '微积分的本质'],
 		['derivative-paradox', '导数的悖论'],
-		['power-rule-geometry', '求导公式的几何']
+		['power-rule-geometry', '求导公式的几何'],
+		['trig-derivative-geometry', '三角函数的导数']
 	];
 
 	await page.goto('/');
@@ -1357,6 +1496,7 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.terminal-host')).toContainText('derivative-paradox.md');
 	await expect(page.locator('.terminal-host')).toContainText('power-rule-geometry.md');
+	await expect(page.locator('.terminal-host')).toContainText('trig-derivative-geometry.md');
 	await page.keyboard.type('open essence-of-calculus.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/essence-of-calculus\.md$/);
@@ -1365,6 +1505,11 @@ test('terminal lists and opens the calculus chapter (terminal-profiles wiring)',
 	await page.keyboard.type('open power-rule-geometry.md');
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/calculus\/power-rule-geometry\.md$/);
+	await openTerminal(page);
+	await page.locator('.agent-terminal').click();
+	await page.keyboard.type('open trig-derivative-geometry.md');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/calculus\/trig-derivative-geometry\.md$/);
 });
 
 test('every row of the shell shares one inline inset', async ({ page }) => {
