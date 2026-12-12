@@ -2,3 +2,8 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# pi-managed project config (pi install / pi mcp add rewrite these)
+.pi/settings.json
+.pi/mcp.json
+.pi/npm/

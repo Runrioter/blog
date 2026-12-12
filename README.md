@@ -27,6 +27,15 @@ make preflight   # validation gates only
 make release     # gates → version bump + tag → push (BUMP=minor|major)
 ```
 
+## Debugging model I/O
+
+`pi --pie-rawlog` (or `/pie rawlog on` in a running session) writes the exact provider request
+payload, response headers, parsed stream events and the final assistant message to
+`.pi/logs/raw/*.jsonl`. Logs are git-ignored. The extension is published as
+[`@megorich/pie`](https://www.npmjs.com/package/@megorich/pie) (source:
+[Runrioter/pie](https://github.com/Runrioter/pie)) and wired in project-locally through
+`.pi/settings.json` (`pi install --local npm:@megorich/pie`).
+
 ## Contributing
 
 This README is for people; architecture invariants, xterm details and SvelteKit 3 gotchas live in
