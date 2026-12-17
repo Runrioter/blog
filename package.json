@@ -29,7 +29,7 @@
 		"@mdsvex/plugin-toc": "^0.2.0",
 		"@neoconfetti/svelte": "^2.2.2",
 		"@playwright/test": "^1.66.0",
-		"@sveltejs/adapter-auto": "^9.0.0",
+		"@sveltejs/adapter-auto": "^10.0.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.5.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
