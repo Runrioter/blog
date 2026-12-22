@@ -21,5 +21,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 'dev/typescript-type-system.md' satisfies TocPath,
 		label: 'TypeScript 类型构造全景：从字面量类型到分发式条件类型'
+	},
+	{
+		path: 'dev/pi-roam.md' satisfies TocPath,
+		label: 'Pi Roam 是什么——一个 Pi、地点与事物、角色、会话与智能体'
 	}
 ];

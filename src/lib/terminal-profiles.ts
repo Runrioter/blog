@@ -45,6 +45,7 @@ export const shellTerminalProfile: TerminalProfile = {
 			'makefile-shell-quoting.md',
 			'mdsvex.md',
 			'pi-packages.md',
+			'pi-roam.md',
 			'typescript-type-system.md'
 		],
 		'/linear-algebra': [
@@ -128,6 +129,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'mdsvex: markdown with Svelte in it — parser/render pipeline, plugin bundles, the 36-construct atlas.',
 		'/dev/pi-packages':
 			'Pi packages: authoring guide — directory conventions, pi manifest, dependency rules, changelog protocol, resource filters.',
+		'/dev/pi-roam':
+			'Pi Roam: the platform model — a Pi, places and things, roles and ticks, sessions and agents, apps and plugins.',
 		'/dev/typescript-type-system':
 			'TypeScript type construction, layered: literals → mapped/conditional types → inference limits, then a real resolve() ts(2345) post-mortem.',
 		'/linear-algebra/vectors':
@@ -232,6 +235,8 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/dev/mdsvex.md': 'dev/mdsvex.md',
 		'pi-packages.md': 'dev/pi-packages.md',
 		'/dev/pi-packages.md': 'dev/pi-packages.md',
+		'pi-roam.md': 'dev/pi-roam.md',
+		'/dev/pi-roam.md': 'dev/pi-roam.md',
 		'typescript-type-system.md': 'dev/typescript-type-system.md',
 		'/dev/typescript-type-system.md': 'dev/typescript-type-system.md',
 		'vectors.md': 'linear-algebra/vectors.md',
