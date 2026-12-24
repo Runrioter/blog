@@ -80,6 +80,35 @@ test('typescript type-system article: dense code samples stay inside the mobile 
 	expect(await overflow()).toBe(0);
 });
 
+test('t2i model article: the model table scrolls inside its own box on mobile', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	await page.getByRole('link', { name: '文生图（T2I）', exact: true }).first().click();
+	await expect(page).toHaveURL(/\/t2i$/);
+	await page.getByRole('link', { name: '开源文生图模型全景', exact: false }).first().click();
+	await expect(page).toHaveURL(/\/t2i\/open-source-text-to-image-models\.md$/);
+	await expect(page.locator('.agent-docs h1').last()).toContainText('开源文生图模型全景');
+	// one table holds every model; the TableScroll wrapper scrolls it horizontally
+	await expect(page.locator('.agent-docs table')).toHaveCount(1);
+	const overflow = () =>
+		page.evaluate(() => {
+			const doc = document.querySelector('.doc-scroll');
+			return doc ? doc.scrollWidth - doc.clientWidth : 0;
+		});
+	const wrapper = page.locator('.table-scroll');
+	await wrapper.scrollIntoViewIfNeeded();
+	const dims = await wrapper.evaluate((el) => ({
+		client: el.clientWidth,
+		scroll: el.scrollWidth
+	}));
+	expect(dims.scroll).toBeGreaterThan(dims.client);
+	expect(await overflow()).toBe(0);
+	await page.locator('.agent-docs h1').last().scrollIntoViewIfNeeded();
+	expect(await overflow()).toBe(0);
+});
+
 test('footer badges link to the real official sites', async ({ page }) => {
 	await page.goto('/');
 	// regression guard: this badge once pointed at sveltejs.dev, which does not resolve

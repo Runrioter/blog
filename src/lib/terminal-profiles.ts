@@ -23,6 +23,7 @@ export const shellTerminalProfile: TerminalProfile = {
 	dirs: {
 		'/': [
 			'ai',
+			't2i',
 			'css',
 			'aws',
 			'dev',
@@ -37,8 +38,9 @@ export const shellTerminalProfile: TerminalProfile = {
 			'writing-style.txt',
 			'links.txt'
 		],
-		'/topics': ['ai', 'css', 'aws', 'dev', 'linear-algebra', 'calculus', 'about.md'],
+		'/topics': ['ai', 't2i', 'css', 'aws', 'dev', 'linear-algebra', 'calculus', 'about.md'],
 		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
+		'/t2i': ['open-source-text-to-image-models.md', 'text-to-image-leaderboards.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': [
@@ -85,7 +87,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/README.md': [
 			'Runrioter Blog',
 			'',
-			'- Topics: calculus / linear algebra / AI / CSS / AWS',
+			'- Topics: calculus / linear algebra / AI / T2I / CSS / AWS',
 			'- Style: terminal-inspired, practical, source-driven',
 			"- Navigate with 'open <route>', or click the document pane",
 			"- Try 'help' for available commands"
@@ -104,6 +106,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/links.txt': ['GitHub: https://github.com/Runrioter'].join('\n'),
 		'/ai/intro': 'AI prompt engineering: from first principles to agent-ready prompts.',
 		'/ai/llm': 'LLM: token, next-token prediction, sampling, and how prompts steer generation.',
+		'/t2i/intro': 'Text-to-image: open-weight models, companies, licenses, and leaderboards.',
 		'/css/intro': 'CSS layout: BFC, contain, flexbox, positioning, predictable behavior.',
 		'/aws/intro': 'AWS: deployable and rollback-friendly infrastructure notes.',
 		'/dev/intro': 'Dev engineering: build tooling, make/shell syntax boundaries, debugging notes.',
@@ -117,6 +120,10 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai/agent-design':
 			'Agent design: tool usage rules, failure handling, and retry/validation strategy.',
 		'/ai/formatting': 'Formatting: output schema, markdown structure, and parseable sections.',
+		'/t2i/open-source-text-to-image-models':
+			'Open-source text-to-image models: families, companies, licenses, and official links.',
+		'/t2i/text-to-image-leaderboards':
+			'Text-to-image leaderboards: Artificial Analysis, arena.ai, DesignArena, OpenCompass, benchmarks, and how to read them.',
 		'/css/bfc': 'BFC: isolate float interaction and avoid margin-collapsing surprises.',
 		'/css/contain': 'Contain: use layout/paint/style containment to reduce side effects.',
 		'/css/flex': 'Flexbox: main axis, cross axis, alignment, and shrink/grow trade-offs.',
@@ -193,6 +200,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/': '',
 		// directories (sections and the about pseudo-dir) keep bare names
 		ai: 'ai',
+		t2i: 't2i',
 		css: 'css',
 		aws: 'aws',
 		dev: 'dev',
@@ -200,6 +208,7 @@ export const shellTerminalProfile: TerminalProfile = {
 		calculus: 'calculus',
 		about: 'about.md',
 		'/ai': 'ai',
+		'/t2i': 't2i',
 		'/css': 'css',
 		'/aws': 'aws',
 		'/dev': 'dev',
@@ -214,11 +223,15 @@ export const shellTerminalProfile: TerminalProfile = {
 		'agent-design.md': 'ai/agent-design.md',
 		'formatting.md': 'ai/formatting.md',
 		'llm.md': 'ai/llm.md',
+		'open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
+		'text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
 		'/ai/basics.md': 'ai/basics.md',
 		'/ai/system-instructions.md': 'ai/system-instructions.md',
 		'/ai/agent-design.md': 'ai/agent-design.md',
 		'/ai/formatting.md': 'ai/formatting.md',
 		'/ai/llm.md': 'ai/llm.md',
+		'/t2i/open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
+		'/t2i/text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
 		'bfc.md': 'css/bfc.md',
 		'contain.md': 'css/contain.md',
 		'flex.md': 'css/flex.md',

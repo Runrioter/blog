@@ -3,6 +3,7 @@
 	import type { Path } from '$app/types';
 	import { resolveArgs } from '#lib/routes.ts';
 	import { tocItems as aiToc } from './(tutorials)/ai/toc';
+	import { tocItems as t2iToc } from './(tutorials)/t2i/toc';
 	import { tocItems as awsToc } from './(tutorials)/aws/toc';
 	import { tocItems as cssToc } from './(tutorials)/css/toc';
 	import { tocItems as devToc } from './(tutorials)/dev/toc';
@@ -22,6 +23,12 @@
 			path: 'ai',
 			description: '从基础概念到 Agent 行为设计：为代码智能体编写高质量提示词。',
 			items: aiToc
+		},
+		{
+			name: '文生图（T2I）',
+			path: 't2i',
+			description: '开源文生图模型与评测榜单：模型家族、背后公司、许可证与排行榜。',
+			items: t2iToc
 		},
 		{
 			name: 'CSS 布局',
@@ -61,7 +68,7 @@
 	<title>Runrioter Blog</title>
 	<meta
 		name="description"
-		content="Calculus, linear algebra, AI prompt engineering, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
+		content="Calculus, linear algebra, AI prompt engineering, open-source text-to-image models, CSS layout, AWS infrastructure, and dev tooling notes. Browse the table of contents, or open the terminal for command navigation."
 	/>
 </svelte:head>
 
