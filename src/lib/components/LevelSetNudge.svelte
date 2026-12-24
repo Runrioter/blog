@@ -237,7 +237,7 @@
 	</div>
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
-		<button class="ctrl" class:on={onTangent} onclick={() => (phi = tangentPhi)}>沿切线走</button>
+		<button class={['ctrl', { on: onTangent }]} onclick={() => (phi = tangentPhi)}>沿切线走</button>
 		<button
 			class="ctrl"
 			onclick={() => {

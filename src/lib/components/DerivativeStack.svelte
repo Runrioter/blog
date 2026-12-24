@@ -149,8 +149,7 @@
 					y1={yy(i, 0)}
 					x2={W - PAD.r}
 					y2={yy(i, 0)}
-					class="axis"
-					class:outside={0 < boxes[i].lo || 0 > boxes[i].hi}
+					class={['axis', { outside: 0 < boxes[i].lo || 0 > boxes[i].hi }]}
 				/>
 				<path d={curves[i]} class="curve" clip-path="url(#stack-panel-{i})" />
 				<line
@@ -237,7 +236,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

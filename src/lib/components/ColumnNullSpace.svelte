@@ -230,7 +230,7 @@
 
 			<!-- the preimage, drawn from the origin: what b came from (or one particular answer) -->
 			{#if solution.kind === 'unique' || solution.kind === 'line'}
-				{@const answer = solution.kind === 'unique' ? solution.x : solution.particular}
+				{const answer = $derived(solution.kind === 'unique' ? solution.x : solution.particular)}
 				<g class="text-[var(--accent)]">
 					<line
 						x1={px(0)}

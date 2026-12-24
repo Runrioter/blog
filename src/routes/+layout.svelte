@@ -146,7 +146,7 @@
 			<Breadcrumb onNavigate={() => (navSource = 'terminal')} />
 		</div>
 
-		<div class="agent-body" class:dragging bind:this={body}>
+		<div class={['agent-body', { dragging }]} bind:this={body}>
 			<div class="agent-docs">
 				{#key page.url.pathname}
 					<article class="doc-scroll" transition:fade={{ duration: 140 }}>
@@ -156,8 +156,7 @@
 			</div>
 
 			<button
-				class="pane-divider"
-				class:hidden={!terminalVisible}
+				class={['pane-divider', { hidden: !terminalVisible }]}
 				aria-label="Resize terminal height"
 				onpointerdown={startDrag}
 				onpointermove={moveDrag}
@@ -168,8 +167,7 @@
 			</button>
 
 			<aside
-				class="agent-terminal"
-				class:collapsed={!terminalVisible}
+				class={['agent-terminal', { collapsed: !terminalVisible }]}
 				aria-label="Command terminal"
 				style:height={`${terminalPct}%`}
 			>

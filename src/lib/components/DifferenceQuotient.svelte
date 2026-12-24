@@ -127,9 +127,9 @@
 					<span>差商</span>
 				</div>
 				{#each [1, 0.2, 0.05, 0.01, 0.005] as m (m)}
-					{@const rv = quotient(active, m)}
-					{@const lv = quotient(active, -m)}
-					<div class="row" class:now={m === magnitude}>
+					{const rv = $derived(quotient(active, m))}
+					{const lv = $derived(quotient(active, -m))}
+					<div class={['row', { now: m === magnitude }]}>
 						<span class="mono">+{num(m, 3)}</span>
 						<span class="mono">{num(rv, 6)}</span>
 						<span class="mono">−{num(m, 3)}</span>
@@ -187,12 +187,12 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as p (p.id)}
-			<button class="ctrl" class:on={p.id === fnId} onclick={() => pick(p)} title={p.note}>
+			<button class={['ctrl', { on: p.id === fnId }]} onclick={() => pick(p)} title={p.note}>
 				{p.fnName} @ {p.at}
 			</button>
 		{/each}
-		<button class="ctrl side" class:on={sign < 0} onclick={() => (sign = -1)}>从左边推</button>
-		<button class="ctrl side" class:on={sign > 0} onclick={() => (sign = 1)}>从右边推</button>
+		<button class={['ctrl side', { on: sign < 0 }]} onclick={() => (sign = -1)}>从左边推</button>
+		<button class={['ctrl side', { on: sign > 0 }]} onclick={() => (sign = 1)}>从右边推</button>
 	</div>
 
 	<figcaption class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">{caption}</figcaption>

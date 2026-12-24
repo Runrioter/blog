@@ -276,7 +276,7 @@
 			<!-- the B-coordinate construction: c₁·b₁ then + c₂·b₂ reaches v -->
 			{#if coords}
 				<!-- tip to tail: c₁·b₁, then +c₂·b₂, lands on v -->
-				{@const alongFirst: Vec2 = [basis[0][0] * coords[0], basis[0][1] * coords[0]]}
+				{const alongFirst: Vec2 = $derived([basis[0][0] * coords[0], basis[0][1] * coords[0]])}
 				<g class="text-[var(--accent)]">
 					<line
 						x1={px(0)}

@@ -117,8 +117,7 @@
 					y={bar.y}
 					width={bar.w}
 					height={bar.h}
-					class="bar"
-					class:neg={!bar.up}
+					class={['bar', { neg: !bar.up }]}
 					opacity={n > 32 ? 0.55 : 0.4}
 				/>
 			{/each}
@@ -155,8 +154,8 @@
 					<span>误差</span>
 				</div>
 				{#each COUNTS as c (c)}
-					{@const s = riemann(active, c, rule)}
-					<div class="row" class:now={c === n}>
+					{const s = $derived(riemann(active, c, rule))}
+					<div class={['row', { now: c === n }]}>
 						<span class="mono">{c}</span>
 						<span class="mono">{num(s, 4)}</span>
 						<span class="mono">{num(s - want, 4)}</span>
@@ -206,14 +205,20 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}
-		<button class="ctrl side" class:on={rule === 'left'} onclick={() => (rule = 'left')}>
+		<button class={['ctrl side', { on: rule === 'left' }]} onclick={() => (rule = 'left')}>
 			左端点
 		</button>
-		<button class="ctrl side" class:on={rule === 'mid'} onclick={() => (rule = 'mid')}>中点</button>
+		<button class={['ctrl side', { on: rule === 'mid' }]} onclick={() => (rule = 'mid')}>
+			中点
+		</button>
 	</div>
 
 	<figcaption class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">{caption}</figcaption>

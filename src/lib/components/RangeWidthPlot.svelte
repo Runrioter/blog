@@ -134,10 +134,7 @@
 				{#each paths as p (p.id)}
 					<path
 						d={p.d}
-						class="width"
-						class:off={p.id !== fnId}
-						class:loose={p.edgesOnly}
-						class:bold={p.id === fnId}
+						class={['width', { off: p.id !== fnId, loose: p.edgesOnly, bold: p.id === fnId }]}
 					/>
 				{/each}
 			</g>
@@ -172,7 +169,7 @@
 			<div class="gauge">
 				<div class="track">
 					<i class="need" style="left: 62.5%"></i>
-					<b class="fill" class:bad={here.width > budget} style="width: {barPct.toFixed(1)}%"></b>
+					<b class={['fill', { bad: here.width > budget }]} style="width: {barPct.toFixed(1)}%"></b>
 				</div>
 				<p class="verdict {room === 0 ? 'tone-junk' : 'tone-good'}">
 					{room === 0
@@ -246,7 +243,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as p (p.id)}
-			<button class="ctrl" class:on={p.id === fnId} onclick={() => pick(p)} title={p.note}>
+			<button class={['ctrl', { on: p.id === fnId }]} onclick={() => pick(p)} title={p.note}>
 				{p.name}
 			</button>
 		{/each}

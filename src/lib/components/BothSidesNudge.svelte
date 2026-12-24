@@ -245,7 +245,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as r (r.id)}
-			<button class="ctrl" class:on={r.id === relId} onclick={() => pick(r)} title={r.note}>
+			<button class={['ctrl', { on: r.id === relId }]} onclick={() => pick(r)} title={r.note}>
 				{r.name}
 			</button>
 		{/each}

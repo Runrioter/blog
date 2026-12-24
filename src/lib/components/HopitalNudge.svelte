@@ -215,9 +215,9 @@
 					<span>从左推</span>
 				</div>
 				{#each TABLE_STEPS as m (m)}
-					{@const r = probe(active, m)}
-					{@const l = probe(active, -m)}
-					<div class="row" class:now={m === magnitude}>
+					{const r = $derived(probe(active, m))}
+					{const l = $derived(probe(active, -m))}
+					<div class={['row', { now: m === magnitude }]}>
 						<span class="mono">{num(m, 3)}</span>
 						<span class="mono">{num(r.ratioMeasured, 6)}</span>
 						<span class="mono">{num(l.ratioMeasured, 6)}</span>
@@ -266,12 +266,16 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.ratio}
 			</button>
 		{/each}
-		<button class="ctrl side" class:on={sign < 0} onclick={() => (sign = -1)}>从左边推</button>
-		<button class="ctrl side" class:on={sign > 0} onclick={() => (sign = 1)}>从右边推</button>
+		<button class={['ctrl side', { on: sign < 0 }]} onclick={() => (sign = -1)}>从左边推</button>
+		<button class={['ctrl side', { on: sign > 0 }]} onclick={() => (sign = 1)}>从右边推</button>
 	</div>
 
 	<figcaption class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">{caption}</figcaption>

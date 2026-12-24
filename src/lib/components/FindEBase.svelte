@@ -232,8 +232,7 @@
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as b (b.id)}
 			<button
-				class="ctrl"
-				class:on={Math.abs(b.a - aBase) < 1e-9}
+				class={['ctrl', { on: Math.abs(b.a - aBase) < 1e-9 }]}
 				onclick={() => pick(b)}
 				title={b.note}
 			>

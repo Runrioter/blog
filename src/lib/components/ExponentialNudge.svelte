@@ -146,8 +146,8 @@
 			</text>
 
 			{#each rows as row, i (row.t)}
-				{@const x = RPAD.l + slot * i + slot * 0.2}
-				{@const w = slot * 0.6}
+				{const x = $derived(RPAD.l + slot * i + slot * 0.2)}
+				{const w = $derived(slot * 0.6)}
 				<rect {x} y={by(row.constant)} width={w} height={by(0) - by(row.constant)} class="bar" />
 				<text x={x + w / 2} y={H - RPAD.b + 14} class="lab faint" text-anchor="middle">
 					t = {num(row.t, 0)}
@@ -217,7 +217,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as b (b.id)}
-			<button class="ctrl" class:on={b.id === baseId} onclick={() => pick(b)} title={b.note}>
+			<button class={['ctrl', { on: b.id === baseId }]} onclick={() => pick(b)} title={b.note}>
 				{b.name}
 			</button>
 		{/each}

@@ -140,7 +140,7 @@
 			{/if}
 
 			{#each strokeList as s (s.lv)}
-				<path d={s.d} class="curve" class:ghost={s.lv < level} class:blocked />
+				<path d={s.d} class={['curve', { ghost: s.lv < level, blocked }]} />
 			{/each}
 			{#if answer !== null}
 				<!-- every rung leaves its hole on the same vertical line, at the same height -->
@@ -206,8 +206,8 @@
 					<span>还是 0 ÷ 0？</span>
 				</div>
 				{#each rungIndex as lv (lv)}
-					{@const row = formAt(active, lv)}
-					<div class="row" class:now={lv === level}>
+					{const row = $derived(formAt(active, lv))}
+					<div class={['row', { now: lv === level }]}>
 						<span class="mono">{lv}</span>
 						<span class="mono">{num(row?.num, 4)}</span>
 						<span class="mono">{num(row?.den, 4)}</span>
@@ -253,8 +253,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		<button
-			class="ctrl go"
-			class:off={blocked || answer !== null || exhausted}
+			class={['ctrl go', { off: blocked || answer !== null || exhausted }]}
 			disabled={blocked || answer !== null || exhausted}
 			onclick={() => (applied = Math.min(applied + 1, levels - 1))}
 		>
@@ -268,7 +267,11 @@
 			退回一层
 		</button>
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.ratio}
 			</button>
 		{/each}

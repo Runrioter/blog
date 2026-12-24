@@ -257,7 +257,7 @@
 		</label>
 		<div class="flex flex-wrap items-center gap-2 self-end">
 			{#each CURVES as c (c.id)}
-				<button class="ctrl" class:on={c.id === curveId} onclick={() => pick(c.id)}>
+				<button class={['ctrl', { on: c.id === curveId }]} onclick={() => pick(c.id)}>
 					{c.button}
 				</button>
 			{/each}

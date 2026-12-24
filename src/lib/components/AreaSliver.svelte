@@ -188,8 +188,8 @@
 					<span>v(T)</span>
 				</div>
 				{#each SLIVER_STEPS as width (width)}
-					{@const probe = sliver(active, T, Math.max(Math.min(width, active.b - T), 1e-9))}
-					<div class="row" class:now={width === dT}>
+					{const probe = $derived(sliver(active, T, Math.max(Math.min(width, active.b - T), 1e-9)))}
+					<div class={['row', { now: width === dT }]}>
 						<span class="mono">{num(width, 3)}</span>
 						<span class="mono">{num(probe.measuredSlope, 4)}</span>
 						<span class="mono">{num(probe.height, 4)}</span>
@@ -246,7 +246,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

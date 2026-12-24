@@ -142,8 +142,8 @@
 					<span>二次误差</span>
 				</div>
 				{#each RIGHT_ENDS as s (s)}
-					{@const at = Math.min(active.a + s, active.hi)}
-					<div class="row" class:now={at === x}>
+					{const at = $derived(Math.min(active.a + s, active.hi))}
+					<div class={['row', { now: at === x }]}>
 						<span class="mono">{num(at - active.a, 2)}</span>
 						<span class="mono">
 							{num(trueArea(active, at) - (constant + rectangle(active, at)), 4)}
@@ -188,7 +188,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

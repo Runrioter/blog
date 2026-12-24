@@ -235,7 +235,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each SIDES as s (s)}
-			<button class="ctrl" class:on={side === s} onclick={() => (side = s)}>x = {s}</button>
+			<button class={['ctrl', { on: side === s }]} onclick={() => (side = s)}>x = {s}</button>
 		{/each}
 	</div>
 

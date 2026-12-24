@@ -297,11 +297,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as p (p.id)}
-			<button class="ctrl" class:on={p.id === fnId} onclick={() => pick(p)} title={p.note}>
+			<button class={['ctrl', { on: p.id === fnId }]} onclick={() => pick(p)} title={p.note}>
 				{p.name}
 			</button>
 		{/each}
-		<button class="ctrl fill-btn" class:on={filled} onclick={() => (filled = !filled)}>
+		<button class={['ctrl fill-btn', { on: filled }]} onclick={() => (filled = !filled)}>
 			{filled ? `把 f(${num(active.at, 0)}) 重新拿掉` : `定义 f(${num(active.at, 0)}) = ${FILL}`}
 		</button>
 	</div>

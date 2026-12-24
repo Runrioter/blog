@@ -16,8 +16,7 @@
 </script>
 
 <button
-	class="term-toggle"
-	class:active
+	class={['term-toggle', { active }]}
 	aria-pressed={active}
 	aria-label={active ? 'Close terminal' : 'Open terminal'}
 	title={active ? 'Close terminal' : 'Open terminal'}

@@ -88,7 +88,7 @@
 			{/each}
 
 			{#each reachable as v, i (i)}
-				<circle cx={xx(v)} cy={LINE} r={i === 0 ? 3.6 : 2.8} class="dot" class:first={i === 0} />
+				<circle cx={xx(v)} cy={LINE} r={i === 0 ? 3.6 : 2.8} class={['dot', { first: i === 0 }]} />
 			{/each}
 
 			<text x={PAD.l} y={LINE + 24} class="lab faint">数轴 · 每一步都回到这条线上</text>
@@ -120,16 +120,13 @@
 					<span>行为</span>
 				</div>
 				{#each [{ v: PHI, d: dPhi, name: 'φ' }, { v: NEG_PHI, d: dBrother, name: '−1/φ' }] as row (row.name)}
+					{const st = $derived(stability(row.d))}
 					<div class="row">
 						<span class="mono">{row.name}</span>
 						<span class="mono">{num(row.d, 3)}</span>
 						<span class="mono">{num(Math.abs(row.d), 3)}</span>
-						<span
-							class="mono"
-							class:ok={stability(row.d) === 'stable'}
-							class:bad={stability(row.d) === 'unstable'}
-						>
-							{stability(row.d) === 'stable' ? '吸住' : '推开'}
+						<span class={['mono', { ok: st === 'stable', bad: st === 'unstable' }]}>
+							{st === 'stable' ? '吸住' : '推开'}
 						</span>
 					</div>
 				{/each}

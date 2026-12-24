@@ -253,8 +253,8 @@
 
 			<!-- the invariant lines, drawn as lines because a line is what survives -->
 			{#each eigen as line, i (i)}
-				{@const shape = eigenShape(line.direction, line.value)}
-				{@const at = eigenLabel(line.direction, i)}
+				{const shape = $derived(eigenShape(line.direction, line.value))}
+				{const at = $derived(eigenLabel(line.direction, i))}
 				<g class="text-[var(--accent)]">
 					<line
 						x1={px(-shape.far[0])}

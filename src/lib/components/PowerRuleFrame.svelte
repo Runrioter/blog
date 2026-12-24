@@ -211,7 +211,7 @@
 		<div class="ledger">
 			<div class="ledger-title">Δ 的成分（按大小）</div>
 			{#each terms as term (term.k)}
-				<div class="row" class:junk={term.k > 1}>
+				<div class={['row', { junk: term.k > 1 }]}>
 					<span class="term">{term.text}</span>
 					<span class="barwrap">
 						<span
@@ -284,12 +284,12 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each DEGREES as d (d)}
-			<button class="ctrl" class:on={degree === d} onclick={() => (degree = d)}>
+			<button class={['ctrl', { on: degree === d }]} onclick={() => (degree = d)}>
 				{`x${sup(d)}`}
 			</button>
 		{/each}
 		{#each SIDES as s (s)}
-			<button class="ctrl" class:on={side === s} onclick={() => (side = s)}>x = {s}</button>
+			<button class={['ctrl', { on: side === s }]} onclick={() => (side = s)}>x = {s}</button>
 		{/each}
 	</div>
 

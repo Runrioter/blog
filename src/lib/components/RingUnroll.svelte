@@ -135,8 +135,7 @@
 					cy={cc}
 					r={(i + 0.5) * dr * cu}
 					fill="none"
-					class="ring"
-					class:marked={i === mark && i < rings}
+					class={['ring', { marked: i === mark && i < rings }]}
 					stroke-width={dr * cu}
 				/>
 			{/each}
@@ -165,7 +164,7 @@
 				class="triangle"
 			/>
 			{#each strips() as strip (strip.i)}
-				<polygon points={strip.points} class="strip" class:marked={strip.i === mark} />
+				<polygon points={strip.points} class={['strip', { marked: strip.i === mark }]} />
 			{/each}
 			{#each slivers() as sliver (sliver.i)}
 				<polygon points={sliver.points} class="sliver" />
@@ -228,10 +227,12 @@
 	</div>
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
-		<button class="ctrl" class:on={!exact} onclick={() => (exact = false)}>近似矩形 2πr·dr</button>
-		<button class="ctrl" class:on={exact} onclick={() => (exact = true)}>精确梯形</button>
+		<button class={['ctrl', { on: !exact }]} onclick={() => (exact = false)}>
+			近似矩形 2πr·dr
+		</button>
+		<button class={['ctrl', { on: exact }]} onclick={() => (exact = true)}>精确梯形</button>
 		{#each RADII as r (r)}
-			<button class="ctrl" class:on={R === r} onclick={() => (R = r)}>R = {r}</button>
+			<button class={['ctrl', { on: R === r }]} onclick={() => (R = r)}>R = {r}</button>
 		{/each}
 	</div>
 

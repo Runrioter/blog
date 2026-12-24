@@ -268,15 +268,17 @@
 	</div>
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
-		<button class="ctrl" class:on={unit === 'rad'} onclick={() => (unit = 'rad')}>按弧度量</button>
-		<button class="ctrl" class:on={unit === 'deg'} onclick={() => (unit = 'deg')}>按度量</button>
+		<button class={['ctrl', { on: unit === 'rad' }]} onclick={() => (unit = 'rad')}>
+			按弧度量
+		</button>
+		<button class={['ctrl', { on: unit === 'deg' }]} onclick={() => (unit = 'deg')}>按度量</button>
 		<span class="divider"></span>
 		{#each CANDIDATES as c (c.id)}
-			<button class="ctrl" class:on={candidate === c.id} onclick={() => (candidate = c.id)}>
+			<button class={['ctrl', { on: candidate === c.id }]} onclick={() => (candidate = c.id)}>
 				对照 {c.label}
 			</button>
 		{/each}
-		<button class="ctrl" class:on={candidate === ''} onclick={() => (candidate = '')}>
+		<button class={['ctrl', { on: candidate === '' }]} onclick={() => (candidate = '')}>
 			只看测量值
 		</button>
 		<span class="divider"></span>

@@ -174,8 +174,8 @@
 					<span>差</span>
 				</div>
 				{#each SAMPLE_COUNTS as c (c)}
-					{@const s = sampleAverage(active, c)}
-					<div class="row" class:now={c === n}>
+					{const s = $derived(sampleAverage(active, c))}
+					<div class={['row', { now: c === n }]}>
 						<span class="mono">{c}</span>
 						<span class="mono">{num(s, 4)}</span>
 						<span class="mono">{num(s - flat.height, 4)}</span>
@@ -225,7 +225,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

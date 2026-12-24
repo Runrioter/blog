@@ -141,7 +141,7 @@
 					<span>与真值差</span>
 				</div>
 				{#each [1, 2, 4, 8, 12, 16, 20, 24] as n (n)}
-					<div class="row" class:now={n === COUNT}>
+					<div class={['row', { now: n === COUNT }]}>
 						<span class="mono">{n}</span>
 						<span class="mono">{big(sums[n])}</span>
 						<span class="mono">{big(sums[n] - truth)}</span>
@@ -189,7 +189,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

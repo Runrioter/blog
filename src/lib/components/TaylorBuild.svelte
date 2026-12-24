@@ -111,8 +111,7 @@
 				y1={yy(0)}
 				x2={W - PAD.r}
 				y2={yy(0)}
-				class="axis"
-				class:outside={0 < active.yMin || 0 > active.yMax}
+				class={['axis', { outside: 0 < active.yMin || 0 > active.yMax }]}
 			/>
 			<line x1={xx(active.a)} y1={PAD.t - 4} x2={xx(active.a)} y2={H - PAD.b} class="marker" />
 
@@ -166,7 +165,7 @@
 					<span>系数</span>
 				</div>
 				{#each rows as n (n)}
-					<div class="row" class:now={n === degree}>
+					<div class={['row', { now: n === degree }]}>
 						<span class="mono">{n}</span>
 						<span class="mono">{active.derivText(n)}</span>
 						<span class="mono">{factorial(n)}</span>
@@ -215,7 +214,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

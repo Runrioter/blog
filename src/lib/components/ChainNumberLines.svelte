@@ -169,7 +169,7 @@
 			)}，底下动 {num(probe.outChange, 4)}"
 		>
 			{#each lines as line, i (line.id)}
-				{@const y = PAD.t + 26 + i * ROW}
+				{const y = $derived(PAD.t + 26 + i * ROW)}
 				<text x={PAD.l} y={y - 20} class="lab">
 					{line.label}｜{num(line.before, 4)} → {num(line.after, 4)}
 				</text>
@@ -211,7 +211,7 @@
 				敏感度量尺（同一把尺 ±{num(gmax, 2)}）
 			</text>
 			{#each gauges as gauge, i (gauge.id)}
-				{@const y = G.t + 26 + i * 70}
+				{const y = $derived(G.t + 26 + i * 70)}
 				<text x={G.l} y={y - 18} class="lab">{gauge.label}</text>
 				<line x1={gx(0)} y1={y - 10} x2={gx(0)} y2={y + 10} class="zero" />
 				<line x1={G.l} y1={y} x2={G.w - G.r} y2={y} class="axis" />
@@ -294,7 +294,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each PAIRS as p (p.id)}
-			<button class="ctrl" class:on={p.id === pairId} onclick={() => pick(p)}>{p.name}</button>
+			<button class={['ctrl', { on: p.id === pairId }]} onclick={() => pick(p)}>{p.name}</button>
 		{/each}
 	</div>
 

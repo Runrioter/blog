@@ -118,8 +118,7 @@
 				y1={yy(0)}
 				x2={W - PAD.r}
 				y2={yy(0)}
-				class="axis"
-				class:outside={0 < lo || 0 > hi}
+				class={['axis', { outside: 0 < lo || 0 > hi }]}
 			/>
 			<path d={curve} class="curve" />
 
@@ -169,9 +168,9 @@
 					<span>d(df) ÷ dx²</span>
 				</div>
 				{#each DX_STEPS as w (w)}
-					{@const effective = Math.min(w, room)}
-					{@const probe = twoSteps(active, x, effective)}
-					<div class="row" class:now={effective === step}>
+					{const effective = $derived(Math.min(w, room))}
+					{const probe = $derived(twoSteps(active, x, effective))}
+					<div class={['row', { now: effective === step }]}>
 						<span class="mono">{num(effective, 4)}</span>
 						<span class="mono">{num(probe.ddf, 4)}</span>
 						<span class="mono">{num(probe.ratio, 4)}</span>
@@ -237,7 +236,11 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as item (item.id)}
-			<button class="ctrl" class:on={item.id === fnId} onclick={() => pick(item)} title={item.note}>
+			<button
+				class={['ctrl', { on: item.id === fnId }]}
+				onclick={() => pick(item)}
+				title={item.note}
+			>
 				{item.label}
 			</button>
 		{/each}

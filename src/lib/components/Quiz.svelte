@@ -22,12 +22,12 @@
 	let picked = $state<number | null>(null);
 	let revealed = $state(false);
 
-	const solved = () => picked !== null && picked === answer;
-	const done = () => solved() || revealed;
+	const solved = $derived(picked !== null && picked === answer);
+	const done = $derived(solved || revealed);
 	const letters = 'ABCDEF';
 
 	function pick(i: number) {
-		if (done()) return;
+		if (done) return;
 		picked = i;
 	}
 
@@ -47,17 +47,18 @@
 			<li>
 				<button
 					type="button"
-					class="option"
-					class:wrong={picked === i && !solved()}
-					class:right={(solved() || revealed) && i === answer}
-					disabled={done()}
+					class={[
+						'option',
+						{ wrong: picked === i && !solved, right: (solved || revealed) && i === answer }
+					]}
+					disabled={done}
 					onclick={() => pick(i)}
 				>
 					<span class="mark">{letters[i]}</span>
 					<span class="flex-1 text-left">{option}</span>
-					{#if (solved() || revealed) && i === answer}
+					{#if (solved || revealed) && i === answer}
 						<span class="font-bold">✓</span>
-					{:else if picked === i && !solved()}
+					{:else if picked === i && !solved}
 						<span class="font-bold">✕</span>
 					{/if}
 				</button>
@@ -66,23 +67,20 @@
 	</ul>
 
 	<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-		{#if !done()}
+		{#if !done}
 			<button type="button" class="ctrl" onclick={() => (revealed = true)}>看答案</button>
 			{#if hint}
 				<span class="text-xs text-[var(--fg-faint)]">{hint}</span>
 			{/if}
 		{:else}
-			<span
-				role="status"
-				class="text-sm {solved() ? 'text-emerald-600 dark:text-emerald-400' : ''}"
-			>
-				{solved() ? '对了。' : '正确答案已标出。'}
+			<span role="status" class="text-sm {solved ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+				{solved ? '对了。' : '正确答案已标出。'}
 			</span>
 			<button type="button" class="ctrl" onclick={reset}>重来</button>
 		{/if}
 	</div>
 
-	{#if done() && explain}
+	{#if done && explain}
 		<p class="explain mt-2 border-t text-sm">{explain}</p>
 	{/if}
 </div>

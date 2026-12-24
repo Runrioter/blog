@@ -245,7 +245,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each PRESETS as p (p.id)}
-			<button class="ctrl" class:on={presetName === p.name} onclick={() => (at = p.theta)}>
+			<button class={['ctrl', { on: presetName === p.name }]} onclick={() => (at = p.theta)}>
 				{p.name}
 			</button>
 		{/each}

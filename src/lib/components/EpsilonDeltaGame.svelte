@@ -182,7 +182,7 @@
 			<div class="gauge">
 				<div class="track">
 					<i class="need" style="left: 62.5%"></i>
-					<b class="fill" class:bad={!winnable} style="width: {barPct.toFixed(1)}%"></b>
+					<b class={['fill', { bad: !winnable }]} style="width: {barPct.toFixed(1)}%"></b>
 				</div>
 				<p class="verdict {winnable ? 'tone-good' : 'tone-junk'}">
 					{winnable
@@ -257,7 +257,7 @@
 
 	<div class="mt-2 flex flex-wrap items-center gap-2">
 		{#each LIST as p (p.id)}
-			<button class="ctrl" class:on={p.id === fnId} onclick={() => pick(p)} title={p.note}>
+			<button class={['ctrl', { on: p.id === fnId }]} onclick={() => pick(p)} title={p.note}>
 				{p.name}
 			</button>
 		{/each}
