@@ -23,6 +23,18 @@ export const tocItems: TocItem[] = [
 		label: '输出格式规范'
 	},
 	{
+		path: 'ai/transformers.md' satisfies TocPath,
+		label: 'Hugging Face Transformers 是什么：模型定义框架与 v5 全景'
+	},
+	{
+		path: 'ai/paged-attention.md' satisfies TocPath,
+		label: 'PagedAttention 是什么：用操作系统的分页思想管理 KV cache'
+	},
+	{
+		path: 'ai/training-parallelism.md' satisfies TocPath,
+		label: '大模型训练并行全景：DP、DDP、TP、PP、EP、FSDP 与 ZeRO'
+	},
+	{
 		path: 'ai/llm.md' satisfies TocPath,
 		label: 'LLM 是什么：理解大语言模型的工作方式'
 	}

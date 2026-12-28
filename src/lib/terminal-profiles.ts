@@ -39,7 +39,16 @@ export const shellTerminalProfile: TerminalProfile = {
 			'links.txt'
 		],
 		'/topics': ['ai', 't2i', 'css', 'aws', 'dev', 'linear-algebra', 'calculus', 'about.md'],
-		'/ai': ['basics.md', 'system-instructions.md', 'agent-design.md', 'formatting.md', 'llm.md'],
+		'/ai': [
+			'basics.md',
+			'system-instructions.md',
+			'agent-design.md',
+			'formatting.md',
+			'transformers.md',
+			'paged-attention.md',
+			'training-parallelism.md',
+			'llm.md'
+		],
 		'/t2i': ['open-source-text-to-image-models.md', 'text-to-image-leaderboards.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
@@ -106,6 +115,12 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/links.txt': ['GitHub: https://github.com/Runrioter'].join('\n'),
 		'/ai/intro': 'AI prompt engineering: from first principles to agent-ready prompts.',
 		'/ai/llm': 'LLM: token, next-token prediction, sampling, and how prompts steer generation.',
+		'/ai/transformers':
+			'Transformers v5: model-definition framework — pipeline, serve, Trainer, quantization, parallelism, modular models.',
+		'/ai/paged-attention':
+			'PagedAttention: OS-style paging for KV cache — blocks, block table, copy-on-write sharing, continuous batching.',
+		'/ai/training-parallelism':
+			'Training parallelism: DP, DDP, ZeRO, FSDP2, TP, PP, EP, SP/CP — what each shards, communication cost, how to combine.',
 		'/t2i/intro': 'Text-to-image: open-weight models, companies, licenses, and leaderboards.',
 		'/css/intro': 'CSS layout: BFC, contain, flexbox, positioning, predictable behavior.',
 		'/aws/intro': 'AWS: deployable and rollback-friendly infrastructure notes.',
@@ -223,6 +238,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'agent-design.md': 'ai/agent-design.md',
 		'formatting.md': 'ai/formatting.md',
 		'llm.md': 'ai/llm.md',
+		'transformers.md': 'ai/transformers.md',
+		'paged-attention.md': 'ai/paged-attention.md',
+		'training-parallelism.md': 'ai/training-parallelism.md',
 		'open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
 		'text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
 		'/ai/basics.md': 'ai/basics.md',
@@ -230,6 +248,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai/agent-design.md': 'ai/agent-design.md',
 		'/ai/formatting.md': 'ai/formatting.md',
 		'/ai/llm.md': 'ai/llm.md',
+		'/ai/transformers.md': 'ai/transformers.md',
+		'/ai/paged-attention.md': 'ai/paged-attention.md',
+		'/ai/training-parallelism.md': 'ai/training-parallelism.md',
 		'/t2i/open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
 		'/t2i/text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
 		'bfc.md': 'css/bfc.md',
