@@ -53,6 +53,7 @@
 	let terminalPct = $state(32);
 	let dragging = $state(false);
 	let body: HTMLElement;
+	let docsPane: HTMLElement;
 
 	const clampPct = (v: number) => Math.min(70, Math.max(25, v));
 
@@ -115,6 +116,11 @@
 		const current = page.url.pathname;
 		if (current === prevPath) return;
 		prevPath = current;
+		// The document pane is the inner scroller (.agent-docs) and survives the
+		// route swap, so a new page would otherwise open at the previous page's
+		// scroll offset. Reset to the top on every pathname change (hash-only
+		// changes keep the same pathname and are left to the browser).
+		if (docsPane) docsPane.scrollTop = 0;
 		if (navSource !== null) {
 			// Terminal or breadcrumb navigation — the terminal already showed it.
 			navSource = null;
@@ -147,7 +153,7 @@
 		</div>
 
 		<div class={['agent-body', { dragging }]} bind:this={body}>
-			<div class="agent-docs">
+			<div class="agent-docs" bind:this={docsPane}>
 				{#key page.url.pathname}
 					<article class="doc-scroll" transition:fade={{ duration: 140 }}>
 						{@render children()}

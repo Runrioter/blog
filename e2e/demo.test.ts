@@ -158,6 +158,23 @@ test('clicking a TOC link navigates the document pane and echoes in the terminal
 	await expect(page.locator('.xterm-rows')).toContainText('open ai/basics.md');
 });
 
+test('navigating to a new page resets the document pane scroll to the top', async ({ page }) => {
+	await page.goto('/');
+	const pane = page.locator('.agent-docs');
+	// scroll the home TOC down, then follow a document-pane link
+	await pane.evaluate((el) => (el.scrollTop = 600));
+	expect(await pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+	await page.getByRole('link', { name: 'TypeScript 类型构造全景', exact: false }).first().click();
+	await expect(page).toHaveURL(/\/dev\/typescript-type-system\.md$/);
+	await expect.poll(async () => pane.evaluate((el) => el.scrollTop)).toBe(0);
+	// scroll the article down, then navigate away through the breadcrumb
+	await pane.evaluate((el) => (el.scrollTop = 800));
+	expect(await pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+	await page.locator('.breadcrumb .crumb').filter({ hasText: '~' }).click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect.poll(async () => pane.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
 test('terminal open command navigates', async ({ page }) => {
 	await page.goto('/');
 	await openTerminal(page);
