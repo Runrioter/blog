@@ -13,5 +13,9 @@ export const tocItems: TocItem[] = [
 	{
 		path: 't2i/text-to-image-leaderboards.md' satisfies TocPath,
 		label: '文生图评测与排行榜指南：去哪查、怎么看'
+	},
+	{
+		path: 't2i/dit.md' satisfies TocPath,
+		label: 'DiT 是什么：从 U-Net 到 Transformer 的扩散模型演进'
 	}
 ];

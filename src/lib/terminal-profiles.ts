@@ -47,9 +47,10 @@ export const shellTerminalProfile: TerminalProfile = {
 			'transformers.md',
 			'paged-attention.md',
 			'training-parallelism.md',
+			'splash.md',
 			'llm.md'
 		],
-		'/t2i': ['open-source-text-to-image-models.md', 'text-to-image-leaderboards.md'],
+		'/t2i': ['open-source-text-to-image-models.md', 'text-to-image-leaderboards.md', 'dit.md'],
 		'/css': ['bfc.md', 'contain.md', 'flex.md', 'position.md'],
 		'/aws': ['cloudformation.md'],
 		'/dev': [
@@ -121,6 +122,8 @@ export const shellTerminalProfile: TerminalProfile = {
 			'PagedAttention: OS-style paging for KV cache — blocks, block table, copy-on-write sharing, continuous batching.',
 		'/ai/training-parallelism':
 			'Training parallelism: DP, DDP, ZeRO, FSDP2, TP, PP, EP, SP/CP — what each shards, communication cost, how to combine.',
+		'/ai/splash':
+			'Splash: Inco AI local inference engine for Apple silicon — model-specialized kernels, DFlash 2 drafting, paged KV, benchmarks.',
 		'/t2i/intro': 'Text-to-image: open-weight models, companies, licenses, and leaderboards.',
 		'/css/intro': 'CSS layout: BFC, contain, flexbox, positioning, predictable behavior.',
 		'/aws/intro': 'AWS: deployable and rollback-friendly infrastructure notes.',
@@ -138,7 +141,9 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/t2i/open-source-text-to-image-models':
 			'Open-source text-to-image models: families, companies, licenses, and official links.',
 		'/t2i/text-to-image-leaderboards':
-			'Text-to-image leaderboards: Artificial Analysis, arena.ai, DesignArena, OpenCompass, benchmarks, and how to read them.',
+			'T2I leaderboards: Artificial Analysis, arena.ai, DesignArena, OpenCompass, benchmarks, and how to read them.',
+		'/t2i/dit':
+			'DiT: from U-Net diffusion to Transformer backbones — patchify, adaLN-Zero, Gflops scaling, MMDiT, FLUX, Sora.',
 		'/css/bfc': 'BFC: isolate float interaction and avoid margin-collapsing surprises.',
 		'/css/contain': 'Contain: use layout/paint/style containment to reduce side effects.',
 		'/css/flex': 'Flexbox: main axis, cross axis, alignment, and shrink/grow trade-offs.',
@@ -241,8 +246,10 @@ export const shellTerminalProfile: TerminalProfile = {
 		'transformers.md': 'ai/transformers.md',
 		'paged-attention.md': 'ai/paged-attention.md',
 		'training-parallelism.md': 'ai/training-parallelism.md',
+		'splash.md': 'ai/splash.md',
 		'open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
 		'text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
+		'dit.md': 't2i/dit.md',
 		'/ai/basics.md': 'ai/basics.md',
 		'/ai/system-instructions.md': 'ai/system-instructions.md',
 		'/ai/agent-design.md': 'ai/agent-design.md',
@@ -251,8 +258,10 @@ export const shellTerminalProfile: TerminalProfile = {
 		'/ai/transformers.md': 'ai/transformers.md',
 		'/ai/paged-attention.md': 'ai/paged-attention.md',
 		'/ai/training-parallelism.md': 'ai/training-parallelism.md',
+		'/ai/splash.md': 'ai/splash.md',
 		'/t2i/open-source-text-to-image-models.md': 't2i/open-source-text-to-image-models.md',
 		'/t2i/text-to-image-leaderboards.md': 't2i/text-to-image-leaderboards.md',
+		'/t2i/dit.md': 't2i/dit.md',
 		'bfc.md': 'css/bfc.md',
 		'contain.md': 'css/contain.md',
 		'flex.md': 'css/flex.md',

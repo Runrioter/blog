@@ -35,6 +35,10 @@ export const tocItems: TocItem[] = [
 		label: '大模型训练并行全景：DP、DDP、TP、PP、EP、FSDP 与 ZeRO'
 	},
 	{
+		path: 'ai/splash.md' satisfies TocPath,
+		label: 'Splash 是什么：围绕模型构建的本地推理引擎'
+	},
+	{
 		path: 'ai/llm.md' satisfies TocPath,
 		label: 'LLM 是什么：理解大语言模型的工作方式'
 	}
