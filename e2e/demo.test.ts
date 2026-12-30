@@ -175,6 +175,20 @@ test('navigating to a new page resets the document pane scroll to the top', asyn
 	await expect.poll(async () => pane.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
+test('sitemap.xml lists every page from the route tree', async ({ request }) => {
+	const res = await request.get('/sitemap.xml');
+	expect(res.status()).toBe(200);
+	expect(res.headers()['content-type']).toContain('xml');
+	const xml = await res.text();
+	// the base is empty in the local preview build (BASE_PATH is unset)
+	expect(xml).toContain('<loc>https://www.megorich.com/</loc>');
+	expect(xml).toContain('<loc>https://www.megorich.com/about.md</loc>');
+	expect(xml).toContain('<loc>https://www.megorich.com/ai/basics.md</loc>');
+	expect(xml).toContain('<loc>https://www.megorich.com/t2i/dit.md</loc>');
+	// one <url> per +page file in the route tree
+	expect((xml.match(/<url>/g) ?? []).length).toBeGreaterThan(50);
+});
+
 test('terminal open command navigates', async ({ page }) => {
 	await page.goto('/');
 	await openTerminal(page);

@@ -131,6 +131,7 @@ The site shell is a code-agent style TUI inside a macOS-like terminal window.
 - Math-heavy prose: keep every inline formula short enough to wrap inside a narrow (390px) document pane — one long unbreakable MathML span pushes the pane into horizontal scroll (the e2e suite asserts `doc-scroll` never overflows). Diagram components cap their own width (`.plane { max-width: 32rem }`) so a square plane reads as a diagram, not a hero.
 - Wide markdown tables wrap in `<TableScroll>` (import from `#lib/components/TableScroll.svelte` at the top of the vault note): it scrolls horizontally inside its own box on narrow screens with the first column pinned, so `doc-scroll` never overflows. The t2i model table uses it.
 - Article chrome styles live in DocProse, not pages: inline code pills use `--code-bg` and must keep clearing typography's fake backticks (`code::before/::after { content: none }`); the plugin-generated `nav.toc` (from `::toc`) is styled as the paper TOC (no card; heading injected via `::before`).
+- The page index is generated at build time as `/sitemap.xml` (`src/routes/sitemap.xml/+server.ts` derives every route from the `+page.{svelte,svx}` files, so it never drifts). README must not enumerate sections/articles — it goes stale; point to the sitemap instead.
 
 ## Styling Guidelines
 
